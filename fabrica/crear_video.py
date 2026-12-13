@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""Fábrica de videos cortos: un tema JSON -> video vertical de 30 s (3 clips de 10 s) por idioma.
+
+Uso:  python3 fabrica/crear_video.py temas/001-cleopatra-luna.json [--idiomas es,en]
+
+Pasos por tema:
+  1. Imágenes IA (Pollinations, gratis) -> 2 por clip, compartidas entre idiomas.
+  2. Voz ElevenLabs con marcas de tiempo por carácter (la clave la inyecta el proxy).
+  3. Cada clip: 2 imágenes con zoom lento + voz ajustada a 10 s + subtítulos palabra a palabra.
+  4. Une los 3 clips con transición, música ambiente y "whoosh" -> salida/<slug>/<idioma>.mp4
+"""
+import argparse
+import base64
+import json
+import random
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+W, H, FPS = 1080, 1920, 30
+CLIP = 10.0          # segundos por clip
+TRANS = 0.4          # duración de la transición entre clips
+VOCES = {
+    "es": "nPczCjzI2devNBz1zQrb",  # Brian – grave, multilingüe (voz premade: plan gratis)
+    "en": "JBFqnCBsd6RMkjVDRZzb",  # George – narrador, inglés
+}
+ESTILO = ", cinematic, dramatic lighting, ultra detailed, photorealistic, vertical composition, no text"
+FUENTE = "Inter Black"
+
+
+def sh(*args):
+    r = subprocess.run(args, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"Falló: {' '.join(map(str, args))[:300]}\n{r.stderr[-2000:]}")
+    return r.stdout
+
+
+def duracion(f):
+    return float(sh("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)))
+
+
+# ---------- 1. Imágenes ----------
+def imagen(prompt, destino, seed):
+    if destino.exists():
+        return
+    url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt + ESTILO)
+           + f"?width=1080&height=1920&nologo=true&seed={seed}")
+    for intento in range(5):
+        try:
+            with urllib.request.urlopen(url, timeout=180) as r:
+                datos = r.read()
+            if len(datos) > 20000:
+                destino.write_bytes(datos)
+                return
+        except Exception as e:  # noqa: BLE001
+            print(f"  imagen reintento {intento + 1}: {e}")
+        time.sleep(8 * (intento + 1))
+    sys.exit(f"No se pudo generar la imagen: {prompt}")
+
+
+# ---------- 2. Voz ----------
+def voz(texto, idioma, destino_mp3):
+    """Devuelve lista de palabras [(palabra, inicio, fin)] y guarda el mp3."""
+    meta = destino_mp3.with_suffix(".json")
+    if not meta.exists():
+        cuerpo = json.dumps({
+            "text": texto,
+            "model_id": "eleven_multilingual_v2",
+            "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.35},
+        }).encode()
+        req = urllib.request.Request(
+            f"https://api.elevenlabs.io/v1/text-to-speech/{VOCES[idioma]}/with-timestamps"
+            "?output_format=mp3_44100_128",
+            data=cuerpo, headers={"Content-Type": "application/json", "xi-api-key": "proxy-injected"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            d = json.load(r)
+        destino_mp3.write_bytes(base64.b64decode(d["audio_base64"]))
+        meta.write_text(json.dumps(d["alignment"]))
+    al = json.loads(meta.read_text())
+    palabras, actual, ini = [], "", None
+    for ch, t0, t1 in zip(al["characters"], al["character_start_times_seconds"],
+                          al["character_end_times_seconds"]):
+        if ch.isspace():
+            if actual:
+                palabras.append([actual, ini, fin])
+            actual, ini = "", None
+            continue
+        if ini is None:
+            ini = t0
+        actual += ch
+        fin = t1
+    if actual:
+        palabras.append([actual, ini, fin])
+    return palabras
+
+
+# ---------- 3. Subtítulos ----------
+def ass_tiempo(t):
+    t = max(t, 0)
+    return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
+
+
+def subtitulos(palabras, factor, destino):
+    """Grupos de hasta 3 palabras; la palabra que se dice en amarillo."""
+    cab = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {W}
+PlayResY: {H}
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: S,{FUENTE},92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,7,3,5,60,60,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    lineas = []
+    grupos = [palabras[i:i + 3] for i in range(0, len(palabras), 3)]
+    for g in grupos:
+        for j, (_, ini, fin) in enumerate(g):
+            sig = g[j + 1][1] if j + 1 < len(g) else fin + 0.05
+            txt = " ".join(
+                ("{\\c&H00E5FF&\\fscx110\\fscy110}" + p.upper() + "{\\r}") if k == j else p.upper()
+                for k, (p, _, _) in enumerate(g))
+            lineas.append(f"Dialogue: 0,{ass_tiempo(ini * factor)},{ass_tiempo(sig * factor)},S,,0,0,0,,"
+                          "{\\pos(" + f"{W // 2},{int(H * 0.68)}" + ")}" + txt)
+    destino.write_text(cab + "\n".join(lineas) + "\n", encoding="utf-8")
+
+
+# ---------- 4. Clips ----------
+def toma(img, segundos, destino, acercar):
+    """Una imagen con zoom lento (Ken Burns). Recorta la marca de agua inferior."""
+    n = int(round(segundos * FPS))
+    z = f"1+0.12*on/{n}" if acercar else f"1.12-0.12*on/{n}"
+    filtro = (f"crop=iw*0.94:ih*0.94:iw*0.03:0,scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase,"
+              f"crop={W * 2}:{H * 2},zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+              f":d={n}:s={W}x{H}:fps={FPS},format=yuv420p")
+    sh("ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-vf", filtro, "-frames:v", str(n),
+       "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", str(destino))
+
+
+def clip(i, imgs, palabras, mp3, trabajo, idioma, ultimo):
+    dur_voz = duracion(mp3)
+    objetivo = CLIP - 0.5
+    tempo = max(1.0, dur_voz / objetivo)          # acelera si la voz no cabe
+    if tempo > 1.25:
+        print(f"  AVISO clip {i + 1}: la voz dura {dur_voz:.1f}s, conviene acortar el texto")
+    factor = 1 / tempo
+    largo = CLIP + (0 if ultimo else TRANS)
+    mitad = largo / 2
+    a, b = trabajo / f"t{i}a.mp4", trabajo / f"t{i}b.mp4"
+    toma(imgs[0], mitad, a, True)
+    toma(imgs[1], largo - mitad, b, False)
+    ass = trabajo / f"sub_{idioma}_{i}.ass"
+    subtitulos(palabras, factor, ass)
+    salida = trabajo / f"clip_{idioma}_{i}.mp4"
+    sh("ffmpeg", "-y", "-loglevel", "error", "-i", str(a), "-i", str(b), "-i", str(mp3),
+       "-filter_complex",
+       f"[0:v][1:v]concat=n=2:v=1[v0];[v0]ass={ass}[v];"
+       f"[2:a]atempo={tempo:.4f},adelay=150|150,apad,atrim=0:{CLIP},asetpts=N/SR/TB[a]",
+       "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+       "-c:a", "aac", "-b:a", "192k", "-ar", "44100", str(salida))
+    return salida
+
+
+def unir(clips, destino, trabajo):
+    """Transición entre clips + música ambiente sintetizada + whoosh en cada corte."""
+    total = CLIP * len(clips)
+    entradas = sum((["-i", str(c)] for c in clips), [])
+    f, ult = [], "[0:v]"
+    for k in range(1, len(clips)):
+        f.append(f"{ult}[{k}:v]xfade=transition=slideup:duration={TRANS}:offset={CLIP * k:.4f}[x{k}]")
+        ult = f"[x{k}]"
+    voz = "".join(f"[{k}:a]" for k in range(len(clips))) + f"concat=n={len(clips)}:v=0:a=1[voz]"
+    musica = (f"aevalsrc='0.05*sin(2*PI*55*t)*(0.6+0.4*sin(2*PI*0.1*t))"
+              f"+0.035*sin(2*PI*82.41*t)*(0.6+0.4*sin(2*PI*0.13*t+1))"
+              f"+0.025*sin(2*PI*110*t)*(0.5+0.5*sin(2*PI*0.07*t+2))':s=44100:d={total},"
+              f"afade=t=in:d=1.5,afade=t=out:st={total - 2}:d=2[mus]")
+    whoosh = "".join(
+        f"anoisesrc=d=0.6:c=pink:a=0.5,highpass=f=600,lowpass=f=5000,afade=t=in:d=0.25,"
+        f"afade=t=out:st=0.25:d=0.35,adelay={int((CLIP * k - 0.3) * 1000)}|{int((CLIP * k - 0.3) * 1000)}[w{k}];"
+        for k in range(1, len(clips)))
+    mezcla = ("[voz][mus]" + "".join(f"[w{k}]" for k in range(1, len(clips)))
+              + f"amix=inputs={1 + len(clips)}:duration=first:normalize=0,"
+              "loudnorm=I=-14:TP=-1.5:LRA=11[a]")
+    grafo = ";".join(f + [voz, musica]) + ";" + whoosh + mezcla
+    sh("ffmpeg", "-y", "-loglevel", "error", *entradas, "-filter_complex", grafo,
+       "-map", ult, "-map", "[a]", "-t", f"{total}", "-c:v", "libx264", "-preset", "medium",
+       "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+       str(destino))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("tema")
+    ap.add_argument("--idiomas", default="es,en")
+    args = ap.parse_args()
+    tema = json.loads(Path(args.tema).read_text(encoding="utf-8"))
+    slug = tema["slug"]
+    trabajo = RAIZ / "trabajo" / slug
+    salida = RAIZ / "salida" / slug
+    trabajo.mkdir(parents=True, exist_ok=True)
+    salida.mkdir(parents=True, exist_ok=True)
+
+    rnd = random.Random(slug)
+    imgs = []
+    for i, c in enumerate(tema["clips"]):
+        par = []
+        for j, p in enumerate(c["imagenes"]):
+            dest = trabajo / f"img{i}{j}.jpg"
+            print(f"Imagen {i + 1}.{j + 1}: {p[:60]}…")
+            imagen(p, dest, rnd.randint(1, 999999))
+            par.append(dest)
+        imgs.append(par)
+
+    for idioma in args.idiomas.split(","):
+        clips = []
+        for i, c in enumerate(tema["clips"]):
+            print(f"[{idioma}] clip {i + 1}: voz…")
+            mp3 = trabajo / f"voz_{idioma}_{i}.mp3"
+            palabras = voz(c[idioma], idioma, mp3)
+            clips.append(clip(i, imgs[i], palabras, mp3, trabajo, idioma, i == len(tema["clips"]) - 1))
+        final = salida / f"{slug}-{idioma}.mp4"
+        unir(clips, final, trabajo)
+        (salida / f"{slug}-{idioma}.json").write_text(json.dumps({
+            "titulo": tema["titulo"][idioma], "descripcion": tema["descripcion"][idioma]},
+            ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"LISTO: {final} ({duracion(final):.1f}s)")
+
+
+if __name__ == "__main__":
+    main()

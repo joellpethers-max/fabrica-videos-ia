@@ -1,0 +1,43 @@
+{
+  "slug": "001-cleopatra-luna",
+  "fuentes": [
+    "https://www.britannica.com/topic/Pyramids-of-Giza",
+    "https://www.britannica.com/biography/Cleopatra-queen-of-Egypt",
+    "https://www.nasa.gov/mission/apollo-11/"
+  ],
+  "verificacion": "Gran Pirámide terminada hacia 2560 a. C.; Cleopatra VII murió en el 30 a. C. (~2530 años después); Apolo 11 alunizó en julio de 1969 (~1999 años después de Cleopatra).",
+  "clips": [
+    {
+      "imagenes": [
+        "portrait of Cleopatra queen of ancient Egypt, golden headdress, kohl eyes, looking at camera, dramatic torchlight",
+        "astronaut standing on the moon surface, earth rising in black sky, Apollo era spacesuit"
+      ],
+      "es": "¿Sabías que Cleopatra vivió más cerca de la llegada del hombre a la Luna que de la construcción de la Gran Pirámide? Suena imposible, pero es verdad.",
+      "en": "Did you know Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid? It sounds impossible, but it's true."
+    },
+    {
+      "imagenes": [
+        "thousands of ancient egyptian workers building the great pyramid of giza, ramps and limestone blocks, golden sunset, epic wide shot",
+        "ruins of ancient egyptian temple in desert, cleopatra era alexandria, sand and columns, warm light"
+      ],
+      "es": "La Gran Pirámide se terminó hacia el año dos mil quinientos sesenta antes de Cristo. Cleopatra murió en el año treinta antes de Cristo: más de dos mil quinientos años después.",
+      "en": "The Great Pyramid was finished around twenty-five sixty BC. Cleopatra died in thirty BC, more than two and a half thousand years later."
+    },
+    {
+      "imagenes": [
+        "Saturn V rocket launching at night, Apollo 11 1969, fire and smoke, cinematic",
+        "great pyramid of giza at night under starry sky with the full moon above, mysterious atmosphere"
+      ],
+      "es": "Y desde Cleopatra hasta el Apolo once, en mil novecientos sesenta y nueve, pasaron menos de dos mil años. Para ella, las pirámides ya eran ruinas antiguas.",
+      "en": "And from Cleopatra to Apollo eleven in nineteen sixty-nine, less than two thousand years passed. To her, the pyramids were already ancient ruins."
+    }
+  ],
+  "titulo": {
+    "es": "Cleopatra vivió más cerca de la Luna que de las pirámides 🤯 #shorts",
+    "en": "Cleopatra lived closer to the Moon landing than the pyramids 🤯 #shorts"
+  },
+  "descripcion": {
+    "es": "La Gran Pirámide (~2560 a. C.), Cleopatra (murió en el 30 a. C.) y el Apolo 11 (1969). El tiempo es más raro de lo que crees.\n\nImágenes y voz generadas con IA.\n\n#historia #curiosidades #egipto #cleopatra #sabiasque",
+    "en": "The Great Pyramid (~2560 BC), Cleopatra (died 30 BC) and Apollo 11 (1969). Time is weirder than you think.\n\nImages and voice generated with AI.\n\n#history #facts #egypt #cleopatra #didyouknow"
+  }
+}
