@@ -24,10 +24,16 @@ Responde al usuario en español.
    (privacidad por defecto `private`; usa `--privacidad public` solo cuando la app de YouTube esté auditada:
    mira `config.json`).
 8. **Commit y push** a `main` con un mensaje claro: tema, enlaces de YouTube.
-9. **Resumen** de 3 líneas al usuario: tema, enlaces y caracteres de ElevenLabs que quedan
-   (`curl -s https://api.elevenlabs.io/v1/user/subscription`). Si quedan menos de 900, no produzcas y avisa.
+9. **Resumen** de 3 líneas al usuario: tema, enlaces, qué voz se usó (Gemini o ElevenLabs, sale en la consola)
+   y caracteres de ElevenLabs que quedan (`curl -s https://api.elevenlabs.io/v1/user/subscription`).
+
+## Voz
+- Principal: **Gemini TTS** (gratis, 10 peticiones al día por modelo; la fábrica prueba varios modelos en orden).
+  Un tema = 6 peticiones. Es solo texto: no añadas instrucciones de estilo, porque las lee en voz alta.
+- Respaldo automático: **ElevenLabs** (10.000 caracteres al mes). Si Gemini no tiene cupo y a ElevenLabs le quedan
+  menos de 900 caracteres, no produzcas ese día y avísalo en el resumen.
 
 ## Credenciales (no las escribas nunca en archivos ni commits)
-- ElevenLabs: la inyecta el proxy (no hace falta variable).
+- ElevenLabs y Gemini: las inyecta el proxy (no hace falta variable).
 - YouTube: variables `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` del entorno `fabrica-videos-ia`.
 - TikTok: pendiente. Los videos quedan en `videos/` para subirlos a mano desde el móvil.

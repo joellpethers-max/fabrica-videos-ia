@@ -63,10 +63,95 @@ def imagen(prompt, destino, seed):
 
 
 # ---------- 2. Voz ----------
+# Cada modelo tiene su propio cupo gratis (10 peticiones/día); se prueban en orden.
+# Solo texto: los modelos nuevos leen en voz alta cualquier instrucción de estilo.
+GEMINI_TTS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-preview-tts",
+              "gemini-3.1-flash-tts-preview"]
+GEMINI_VOZ = {"es": "Charon", "en": "Charon"}
+
+
+def tiempos_estimados(texto, duracion_voz, inicio=0.0):
+    """Gemini no da marcas de tiempo: reparte la duración por letras, con pausa extra en la puntuación."""
+    palabras = texto.split()
+    pesos = [len(p) + 1.5 + (4 if p[-1] in ".?!:" else 2 if p[-1] in ",;" else 0) for p in palabras]
+    escala = duracion_voz / sum(pesos)
+    res, t = [], inicio
+    for p, w in zip(palabras, pesos):
+        dur = w * escala
+        pausa = (4 if p[-1] in ".?!:" else 2 if p[-1] in ",;" else 0) * escala
+        res.append([p, t, t + dur - pausa])
+        t += dur
+    return res
+
+
+def voz_gemini(texto, idioma, destino_mp3):
+    cuerpo = json.dumps({
+        "contents": [{"parts": [{"text": texto}]}],
+        "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
+            "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": GEMINI_VOZ[idioma]}}}},
+    }).encode()
+    parte = None
+    for modelo in GEMINI_TTS:
+        req = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
+            data=cuerpo, headers={"Content-Type": "application/json", "x-goog-api-key": "proxy-injected"})
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                parte = json.load(r)["candidates"][0]["content"]["parts"][0]["inlineData"]
+            break
+        except urllib.error.HTTPError as e:
+            print(f"  {modelo}: {e.code}, pruebo el siguiente")
+    if parte is None:
+        raise RuntimeError("todos los modelos de voz de Gemini sin cupo hoy")
+    crudo = destino_mp3.with_suffix(".raw")
+    crudo.write_bytes(base64.b64decode(parte["data"]))
+    entrada = ["-i", str(crudo)] if "wav" in parte["mimeType"] else ["-f", "s16le", "-ar", "24000", "-ac", "1",
+                                                                    "-i", str(crudo)]
+    # quita el silencio del principio y del final para que los subtítulos cuadren
+    sh("ffmpeg", "-y", "-loglevel", "error", *entrada, "-af",
+       "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+       "silenceremove=start_periods=1:start_threshold=-45dB,areverse",
+       "-ar", "44100", "-b:a", "192k", str(destino_mp3))
+    crudo.unlink()
+    dur = duracion(destino_mp3)
+    return {"motor": "gemini", "palabras": alinear_con_pausas(tiempos_estimados(texto, dur), destino_mp3, dur)}
+
+
+def alinear_con_pausas(palabras, mp3, dur):
+    """Corrige la estimación: cada palabra con puntuación se ancla a la pausa real más cercana."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mp3), "-af", "silencedetect=n=-35dB:d=0.12",
+                        "-f", "null", "-"], capture_output=True, text=True)
+    import re
+    silencios = [float(x) for x in re.findall(r"silence_start: ([0-9.]+)", r.stderr)]
+    anclas, usados = [(0.0, 0.0)], set()
+    for _, _, fin in [p for p in palabras if p[0][-1] in ",.?!:;"]:
+        cand = [s for s in silencios if abs(s - fin) < 0.8 and s not in usados and s > anclas[-1][1]]
+        if cand:
+            s = min(cand, key=lambda s: abs(s - fin))
+            if fin > anclas[-1][0]:
+                anclas.append((fin, s))
+                usados.add(s)
+    anclas.append((max(dur, anclas[-1][0] + 0.01), max(dur, anclas[-1][1] + 0.01)))
+
+    def mapa(t):
+        for (a0, b0), (a1, b1) in zip(anclas, anclas[1:]):
+            if t <= a1:
+                return b0 + (t - a0) * (b1 - b0) / (a1 - a0)
+        return t
+    return [[p, mapa(i), mapa(f)] for p, i, f in palabras]
+
+
 def voz(texto, idioma, destino_mp3):
-    """Devuelve lista de palabras [(palabra, inicio, fin)] y guarda el mp3."""
+    """Devuelve lista de palabras [(palabra, inicio, fin)] y guarda el mp3.
+    Voz principal: Gemini TTS (gratis). Respaldo: ElevenLabs (con marcas de tiempo exactas)."""
     meta = destino_mp3.with_suffix(".json")
     if not meta.exists():
+        try:
+            res = voz_gemini(texto, idioma, destino_mp3)
+            meta.write_text(json.dumps(res, ensure_ascii=False))
+            return res["palabras"]
+        except Exception as e:  # noqa: BLE001
+            print(f"  Gemini TTS falló ({e}); uso ElevenLabs")
         cuerpo = json.dumps({
             "text": texto,
             "model_id": "eleven_multilingual_v2",
@@ -81,6 +166,8 @@ def voz(texto, idioma, destino_mp3):
         destino_mp3.write_bytes(base64.b64decode(d["audio_base64"]))
         meta.write_text(json.dumps(d["alignment"]))
     al = json.loads(meta.read_text())
+    if "palabras" in al:
+        return al["palabras"]
     palabras, actual, ini = [], "", None
     for ch, t0, t1 in zip(al["characters"], al["character_start_times_seconds"],
                           al["character_end_times_seconds"]):
