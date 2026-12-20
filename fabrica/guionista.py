@@ -46,15 +46,27 @@ REGLAS
 - Si algo es una afirmación aún no confirmada (por ejemplo, una demostración sin revisar), dilo así:
   "afirma", "según", "todavía se está revisando". Nada de exagerar ni inventar.
 - No hables de política ni de personas privadas. No des consejos médicos ni financieros.
-- Imágenes: 2 prompts por clip, en inglés, cinematográficos y detallados, SIN texto, letras, logotipos ni
-  personas reales reconocibles (usa escenas simbólicas: laboratorios, servidores, pizarras, galaxias, robots
-  abstractos, figuras geométricas...). Coherentes con lo que dice ese clip.
+- ESCENAS: cada clip se divide en exactamente 3 escenas seguidas. Cada escena es un trozo de la narración
+  (es y en, de 4 a 10 palabras cada uno) y lleva SU PROPIA imagen, que aparece justo cuando la voz dice ese
+  trozo. El texto del clip es la unión de sus 3 trozos, en orden.
+- La IMAGEN de cada escena (prompt en inglés) debe mostrar LITERALMENTE lo que dice ese trozo, como un ejemplo
+  visual súper gráfico que un niño entendería al instante: el objeto real del que se habla, una analogía
+  física (por ejemplo, "un millón de dólares" = una montaña de billetes; "siglos sin resolver" = pizarra
+  polvorienta llena de telarañas; "la IA lo resolvió en horas" = robot frente a una pizarra con un reloj de
+  arena casi vacío), escalas y comparaciones (montones, filas, tamaños), diagramas en 3D de colores vivos,
+  piezas de rompecabezas, máquinas, mapas... Nada genérico ni abstracto ("glowing network", "quantum energy").
+  Describe composición, objetos concretos, colores y luz. SIN letras, palabras, números escritos, logotipos ni
+  personas reales reconocibles (las figuras humanas, anónimas o de espaldas).
+- ROTULO de cada escena (es y en): el dato clave de ese trozo en 1-3 palabras, máximo 18 caracteres, para
+  mostrarlo en grande en pantalla (una cifra con unidades, una palabra fuerte, una comparación: "1 MILLÓN $",
+  "300 AÑOS", "¡EN 2 HORAS!", "IA vs HUMANOS"). Aquí sí se pueden usar cifras. Sin emojis.
 - Título (es/en): máximo 80 caracteres, con un emoji y #shorts al final.
 - Resumen (es/en): 2-3 frases que resuman el video, sin enlaces ni hashtags.
 
 Responde SOLO con este JSON:
 {{"slug": "kebab-case-corto-en-español",
-  "clips": [{{"imagenes": ["...", "..."], "es": "...", "en": "..."}}, ... {clips} clips],
+  "clips": [{{"escenas": [{{"es": "trozo 1", "en": "chunk 1", "imagen": "prompt", "rotulo": {{"es": "...", "en": "..."}}}},
+                          {{...escena 2...}}, {{...escena 3...}}]}}, ... {clips} clips],
   "titulo": {{"es": "...", "en": "..."}},
   "resumen": {{"es": "...", "en": "..."}}}}"""
 
@@ -62,7 +74,9 @@ PLANTILLA_VERIFICAR = """Eres verificador de datos. Compara el GUION con la FUEN
 Para cada clip, comprueba que cada afirmación (cifras, fechas, nombres, qué se logró) esté respaldada por la
 fuente. Si algo no lo está o exagera, reescribe ese clip (es y en, {pmin}-{pmax} palabras) para que sea fiel,
 manteniendo el tono. Si una afirmación de la fuente no está confirmada, el guion debe decirlo.
-Revisa también el TÍTULO y el RESUMEN: nada de exageraciones (por ejemplo, "resuelve" si solo lo resolvió en
+Las cifras deben ser las mismas en todos los clips (nada de "miles" en uno y "cientos" en otro).
+Cada ROTULO debe entenderse en su idioma (sin palabras en otro idioma salvo nombres propios) y usar cifras
+exactas de la fuente. Revisa también el TÍTULO y el RESUMEN: nada de exageraciones (por ejemplo, "resuelve" si solo lo resolvió en
 parte). No cambies lo que ya es correcto.
 
 FUENTE:
@@ -103,9 +117,23 @@ def _desenvolver(g):
     return g
 
 
+def normalizar(g):
+    """El texto de cada clip = unión de los trozos de sus escenas (así voz, imágenes y rótulos cuadran)."""
+    if not isinstance(g, dict) or not isinstance(g.get("clips"), list):
+        return g
+    for c in g["clips"]:
+        esc = c.get("escenas") if isinstance(c, dict) else None
+        if isinstance(esc, list) and esc and all(isinstance(e, dict) for e in esc):
+            for idioma in ("es", "en"):
+                c[idioma] = " ".join(str(e.get(idioma, "")).strip() for e in esc).strip()
+            c["imagenes"] = [str(e.get("imagen", "")) for e in esc]
+    return g
+
+
 def problemas_formato(g):
     if not isinstance(g, dict):
         return ["la respuesta no es un objeto JSON"]
+    normalizar(g)
     errores = []
     clips = g.get("clips") if isinstance(g.get("clips"), list) else []
     if len(clips) != CLIPS:
@@ -118,9 +146,20 @@ def problemas_formato(g):
             n = len(str(c.get(idioma, "")).split())
             if not TOLERANCIA_MIN <= n <= TOLERANCIA_MAX:
                 errores.append(f"clip {i + 1} '{idioma}' tiene {n} palabras (deben ser {PALABRAS_MIN}-{PALABRAS_MAX})")
-        imgs = c.get("imagenes")
-        if not (isinstance(imgs, list) and len(imgs) == 2 and all(isinstance(x, str) and x for x in imgs)):
-            errores.append(f"clip {i + 1} necesita 2 imágenes")
+        esc = c.get("escenas")
+        if not (isinstance(esc, list) and 2 <= len(esc) <= 4 and all(isinstance(e, dict) for e in esc)):
+            errores.append(f"clip {i + 1} necesita 3 escenas")
+            continue
+        for k, e in enumerate(esc):
+            if not (isinstance(e.get("imagen"), str) and len(e["imagen"]) > 15):
+                errores.append(f"clip {i + 1} escena {k + 1}: falta el prompt de imagen")
+            if not all(isinstance(e.get(x), str) and len(e[x].split()) >= 2 for x in ("es", "en")):
+                errores.append(f"clip {i + 1} escena {k + 1}: faltan los trozos de texto es/en")
+            r = e.get("rotulo")
+            if isinstance(r, dict):
+                for x in ("es", "en"):
+                    if len(str(r.get(x, ""))) > 24:
+                        r[x] = str(r[x])[:24]  # se recorta: no merece repetir el guion por esto
     for k in ("titulo", "resumen"):
         d = g.get(k)
         if not (isinstance(d, dict) and all(isinstance(d.get(i), str) and d.get(i).strip() for i in ("es", "en"))):

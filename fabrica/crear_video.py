@@ -33,7 +33,8 @@ VOCES = {
     "es": "nPczCjzI2devNBz1zQrb",  # Brian – grave, multilingüe (voz premade: plan gratis)
     "en": "JBFqnCBsd6RMkjVDRZzb",  # George – narrador, inglés
 }
-ESTILO = ", cinematic, dramatic lighting, ultra detailed, photorealistic, vertical composition, no text"
+ESTILO = (", vivid saturated colors, high contrast, one clear main subject, cinematic lighting, ultra detailed, "
+          "3D render, vertical composition, no text, no letters, no watermark")
 FUENTE = "Inter Black"
 FUENTES_DIR = Path(__file__).resolve().parent / "fuentes"  # Inter incluida: igual en GitHub y aquí
 
@@ -236,8 +237,9 @@ def ass_tiempo(t):
     return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
 
 
-def subtitulos(palabras, factor, destino):
-    """Grupos de hasta 3 palabras; la palabra que se dice en amarillo."""
+def subtitulos(palabras, factor, destino, rotulos=()):
+    """Grupos de hasta 3 palabras; la palabra que se dice en amarillo.
+    rotulos: [(texto, inicio, fin)] = dato clave grande arriba, uno por escena, con animación de entrada."""
     cab = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -246,6 +248,7 @@ PlayResY: {H}
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: S,{FUENTE},92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,7,3,5,60,60,0,1
+Style: R,{FUENTE},104,&H00111111,&H00111111,&H0000E5FF,&H00000000,1,0,0,0,100,100,1,0,3,22,0,5,80,80,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -253,7 +256,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     lineas = []
     palabras = [[re.sub(r"[{}\\]", "", p), i, f] for p, i, f in palabras]
     palabras = [w for w in palabras if w[0]]
-    grupos = [palabras[i:i + 3] for i in range(0, len(palabras), 3)]
+    grupos, actual = [], []
+    for w in palabras:  # hasta 3 palabras, sin mezclar dos frases en un mismo grupo
+        actual.append(w)
+        if len(actual) == 3 or w[0][-1] in ".?!:;":
+            grupos.append(actual)
+            actual = []
+    if actual:
+        grupos.append(actual)
     for g in grupos:
         for j, (_, ini, fin) in enumerate(g):
             sig = g[j + 1][1] if j + 1 < len(g) else fin + 0.05
@@ -262,6 +272,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 for k, (p, _, _) in enumerate(g))
             lineas.append(f"Dialogue: 0,{ass_tiempo(ini * factor)},{ass_tiempo(sig * factor)},S,,0,0,0,,"
                           "{\\pos(" + f"{W // 2},{int(H * 0.68)}" + ")}" + txt)
+    for k, (txt, ini, fin) in enumerate(rotulos):
+        txt = re.sub(r"[{}\\]", "", txt or "").strip().upper()[:26]
+        if not txt:
+            continue
+        giro = -2 if k % 2 else 2
+        lineas.append(f"Dialogue: 1,{ass_tiempo(ini + 0.05)},{ass_tiempo(fin - 0.05)},R,,0,0,0,,"
+                      "{\\pos(" + f"{W // 2},{int(H * 0.2)}" + f")\\frz{giro}\\fad(60,120)\\fscx40\\fscy40"
+                      "\\t(0,160,\\fscx108\\fscy108)\\t(160,260,\\fscx100\\fscy100)}" + txt)
     destino.write_text(cab + "\n".join(lineas) + "\n", encoding="utf-8")
 
 
@@ -277,7 +295,29 @@ def toma(img, segundos, destino, acercar):
        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", str(destino))
 
 
-def clip(i, imgs, palabras, mp3, trabajo, idioma, ultimo):
+def _palabras_limpias(texto):
+    return [p for p in (re.sub(r"[{}\\]", "", w) for w in str(texto).split()) if p]
+
+
+def cortes(escenas, idioma, palabras, factor, largo):
+    """Momento (en el clip) en que empieza cada escena: cuando la voz dice su primera palabra."""
+    n = len(escenas)
+    if all(e.get(idioma) for e in escenas) and palabras:
+        tiempos, idx = [0.0], 0
+        for e in escenas[:-1]:
+            idx += len(_palabras_limpias(e[idioma]))
+            t = palabras[min(idx, len(palabras) - 1)][1] * factor + 0.15 - 0.12
+            tiempos.append(t)
+    else:
+        tiempos = [largo * k / n for k in range(n)]
+    tiempos.append(largo)
+    # cada escena dura al menos 1 s y el orden se respeta
+    for k in range(1, n):
+        tiempos[k] = min(max(tiempos[k], tiempos[k - 1] + 1.0), largo - (n - k) * 1.0)
+    return tiempos
+
+
+def clip(i, escenas, imgs, palabras, mp3, trabajo, idioma, ultimo):
     dur_voz = duracion(mp3)
     objetivo = CLIP - 0.5
     tempo = max(1.0, dur_voz / objetivo)          # acelera si la voz no cabe
@@ -285,17 +325,23 @@ def clip(i, imgs, palabras, mp3, trabajo, idioma, ultimo):
         print(f"  AVISO clip {i + 1}: la voz dura {dur_voz:.1f}s, conviene acortar el texto")
     factor = 1 / tempo
     largo = CLIP + (0 if ultimo else TRANS)
-    mitad = largo / 2
-    a, b = trabajo / f"t{i}a.mp4", trabajo / f"t{i}b.mp4"
-    toma(imgs[0], mitad, a, True)
-    toma(imgs[1], largo - mitad, b, False)
+    t = cortes(escenas, idioma, palabras, factor, largo)
+    tomas = []
+    for k, img in enumerate(imgs):
+        dest = trabajo / f"t_{idioma}_{i}_{k}.mp4"
+        toma(img, t[k + 1] - t[k], dest, (i + k) % 2 == 0)
+        tomas.append(dest)
+    rotulos = [((e.get("rotulo") or {}).get(idioma, "") if isinstance(e.get("rotulo"), dict) else "",
+                t[k], t[k + 1]) for k, e in enumerate(escenas)]
     ass = trabajo / f"sub_{idioma}_{i}.ass"
-    subtitulos(palabras, factor, ass)
+    subtitulos(palabras, factor, ass, rotulos)
     salida = trabajo / f"clip_{idioma}_{i}.mp4"
-    sh("ffmpeg", "-y", "-loglevel", "error", "-i", str(a), "-i", str(b), "-i", str(mp3),
+    entradas = sum((["-i", str(x)] for x in tomas), [])
+    n = len(tomas)
+    sh("ffmpeg", "-y", "-loglevel", "error", *entradas, "-i", str(mp3),
        "-filter_complex",
-       f"[0:v][1:v]concat=n=2:v=1[v0];[v0]ass={ass}:fontsdir={FUENTES_DIR}[v];"
-       f"[2:a]atempo={tempo:.4f},adelay=150|150,apad,atrim=0:{CLIP},asetpts=N/SR/TB[a]",
+       "".join(f"[{k}:v]" for k in range(n)) + f"concat=n={n}:v=1[v0];[v0]ass={ass}:fontsdir={FUENTES_DIR}[v];"
+       f"[{n}:a]atempo={tempo:.4f},adelay=150|150,apad,atrim=0:{CLIP},asetpts=N/SR/TB[a]",
        "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
        "-c:a", "aac", "-b:a", "192k", "-ar", "44100", str(salida))
     return salida
@@ -328,6 +374,13 @@ def unir(clips, destino, trabajo):
        str(destino))
 
 
+def escenas_de(c):
+    """Formato nuevo: clip con 'escenas' (frase es/en + imagen + rótulo). Antiguo: 2 'imagenes' a partes iguales."""
+    if c.get("escenas"):
+        return c["escenas"]
+    return [{"imagen": p} for p in c["imagenes"]]
+
+
 def producir(ruta_tema, idiomas=("es", "en")):
     """Crea los videos de un tema. Devuelve {idioma: ruta_mp4}."""
     tema = json.loads(Path(ruta_tema).read_text(encoding="utf-8"))
@@ -338,13 +391,14 @@ def producir(ruta_tema, idiomas=("es", "en")):
     salida.mkdir(parents=True, exist_ok=True)
 
     rnd = random.Random(slug)
+    escenas = [escenas_de(c) for c in tema["clips"]]
     imgs = []
-    for i, c in enumerate(tema["clips"]):
+    for i, esc in enumerate(escenas):
         par = []
-        for j, p in enumerate(c["imagenes"]):
+        for j, e in enumerate(esc):
             dest = trabajo / f"img{i}{j}.jpg"
-            print(f"Imagen {i + 1}.{j + 1}: {p[:60]}…")
-            imagen(p, dest, rnd.randint(1, 999999))
+            print(f"Imagen {i + 1}.{j + 1}: {e['imagen'][:60]}…")
+            imagen(e["imagen"], dest, rnd.randint(1, 999999))
             par.append(dest)
         imgs.append(par)
 
@@ -354,8 +408,10 @@ def producir(ruta_tema, idiomas=("es", "en")):
         for i, c in enumerate(tema["clips"]):
             print(f"[{idioma}] clip {i + 1}: voz…")
             mp3 = trabajo / f"voz_{idioma}_{i}.mp3"
-            palabras = voz(c[idioma], idioma, mp3)
-            clips.append(clip(i, imgs[i], palabras, mp3, trabajo, idioma, i == len(tema["clips"]) - 1))
+            texto = " ".join(e[idioma] for e in escenas[i]) if all(e.get(idioma) for e in escenas[i]) else c[idioma]
+            palabras = voz(texto, idioma, mp3)
+            clips.append(clip(i, escenas[i], imgs[i], palabras, mp3, trabajo, idioma,
+                              i == len(tema["clips"]) - 1))
         final = salida / f"{slug}-{idioma}.mp4"
         unir(clips, final, trabajo)
         (salida / f"{slug}-{idioma}.json").write_text(json.dumps({

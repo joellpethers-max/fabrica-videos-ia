@@ -15,6 +15,11 @@ La fábrica corre cada día en **GitHub Actions** (`.github/workflows/diario.yml
 | 3. Video | `fabrica/crear_video.py` | Imágenes de Pollinations (gratis: 1 cada 45 s), voz Gemini TTS (respaldo ElevenLabs), subtítulos palabra a palabra, transiciones, música, 1080x1920. |
 | 4. Subir | `fabrica/subir_youtube.py` | YouTube, privado hasta que la app esté auditada (`config.json` → `youtube_publico`). |
 
+**Formato del tema:** cada clip tiene 3 `escenas`. Cada escena trae su trozo de narración (`es`/`en`),
+una `imagen` que muestra literalmente ese trozo con un ejemplo visual concreto, y un `rotulo` (el dato clave en grande).
+La imagen y el rótulo cambian justo cuando la voz empieza ese trozo (marcas de tiempo por palabra).
+Si Pollinations no responde, la imagen se sustituye por un fondo fractal (respaldo).
+
 La categoría alterna por día (par: IA, impar: matemáticas). Los mp4 quedan 30 días como artefacto del run;
 el tema (`temas/`) y el registro de subidas (`videos/subidos.json`) se guardan en el repo.
 
@@ -29,7 +34,7 @@ el tema (`temas/`) y el registro de subidas (`videos/subidos.json`) se guardan e
 - Gemini TTS: 10 peticiones al día por modelo (4 modelos); un video = 12 peticiones (6 clips × 2 idiomas).
   Es solo texto: no añadas instrucciones de estilo, porque las lee en voz alta.
 - ElevenLabs (respaldo): 10.000 caracteres al mes.
-- Pollinations: 1 imagen cada 45 s → 12 imágenes ≈ 10 min.
+- Pollinations: 1 imagen cada 45 s → 18 imágenes ≈ 15 min (con `POLLINATIONS_API_KEY` no hay espera).
 
 ## Credenciales (no las escribas nunca en archivos ni commits)
 - GitHub Actions: secretos del repo `GEMINI_API_KEY`, `ELEVENLABS_API_KEY` (opcional), `YT_CLIENT_ID`,
