@@ -32,7 +32,13 @@ jobs:
           persist-credentials: false  # el script lee webs externas: que no tenga acceso al token de git
 
       - name: Instalar ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        run: |
+          for i in 1 2 3; do
+            sudo apt-get update -qq || true
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg && break
+            sleep 15
+          done
+          ffmpeg -version | head -1
 
       - name: Crear y subir el video del día
         env:
