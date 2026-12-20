@@ -12,6 +12,7 @@ Pasos por tema:
 import argparse
 import base64
 import json
+import os
 import random
 import re
 import subprocess
@@ -53,18 +54,36 @@ POLLINATIONS_PAUSA = 47  # plan gratis: 1 imagen cada 45 s por red
 _ultima_imagen = [0.0]
 
 
+def imagen_respaldo(destino, seed):
+    """Si Pollinations no responde: fondo fractal (Mandelbrot) generado con ffmpeg, distinto en cada seed."""
+    rnd = random.Random(seed)
+    zonas = [(-0.743643887, 0.131825904), (-0.7453, 0.1127), (-1.25066, 0.02012), (-0.1592, -1.0317),
+             (0.2549, 0.0005), (-1.7685, 0.0017), (-0.7269, 0.1889), (0.3015, -0.0200)]
+    x, y = rnd.choice(zonas)
+    escala = 10 ** rnd.uniform(-4.5, -1.5)
+    sh("ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+       f"mandelbrot=s=1080x1920:start_x={x}:start_y={y}:start_scale={escala:.8f}:maxiter=1500:inner=period",
+       "-vf", f"hue=h={rnd.randint(0, 359)}:s=0.75,eq=brightness=-0.22:contrast=1.25:gamma=0.8,"
+       "gblur=sigma=0.8,vignette=PI/3.5",
+       "-frames:v", "1", "-q:v", "2", str(destino))
+    print(f"  AVISO: imagen de respaldo (fractal) para {destino.name}")
+
+
 def imagen(prompt, destino, seed):
     if destino.exists():
         return
     url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote((prompt[:300] + ESTILO), safe="")
            + f"?width=1080&height=1920&nologo=true&seed={seed}")
-    for intento in range(8):
+    cabeceras = {"User-Agent": "fabrica-videos-ia"}
+    if os.environ.get("POLLINATIONS_API_KEY"):
+        cabeceras["Authorization"] = "Bearer " + os.environ["POLLINATIONS_API_KEY"].strip()
+    for intento in range(int(os.environ.get("INTENTOS_IMAGEN", "6"))):
         espera = _ultima_imagen[0] + POLLINATIONS_PAUSA - time.time()
         if espera > 0:
             time.sleep(espera)
         _ultima_imagen[0] = time.time()
         try:
-            with urllib.request.urlopen(url, timeout=180) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=cabeceras), timeout=180) as r:
                 datos = r.read(30_000_000)
             if len(datos) > 20000:
                 destino.write_bytes(datos)
@@ -79,7 +98,7 @@ def imagen(prompt, destino, seed):
         except Exception as e:  # noqa: BLE001
             print(f"  imagen reintento {intento + 1}: {e}")
             time.sleep(10)
-    raise RuntimeError(f"No se pudo generar la imagen: {prompt[:120]}")
+    imagen_respaldo(destino, seed)
 
 
 # ---------- 2. Voz ----------
