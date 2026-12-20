@@ -1,0 +1,231 @@
+"""Guionista y verificador con Gemini (sin Claude).
+
+1. EDITOR: entre los candidatos, elige el que más potencial viral tiene y no se haya hecho ya.
+2. GUIONISTA: escribe un video de 1 minuto = 6 clips de 10 s, en español e inglés, SOLO con datos del artículo.
+3. VERIFICADOR: revisa frase por frase contra el artículo; corrige o elimina lo que no esté respaldado.
+4. Comprobaciones automáticas (número de clips, palabras por clip, campos) antes de guardar.
+"""
+import json
+import re
+import unicodedata
+from datetime import date
+from pathlib import Path
+
+from comun import gemini
+
+RAIZ = Path(__file__).resolve().parent.parent
+CLIPS = 6
+PALABRAS_MIN, PALABRAS_MAX = 16, 25   # lo que se pide a Gemini
+TOLERANCIA_MIN, TOLERANCIA_MAX = 12, 30  # lo que se acepta (la voz se ajusta con atempo)
+HASHTAGS = {"ia": {"es": "#IA #InteligenciaArtificial #Tecnologia #Ciencia #shorts",
+                   "en": "#AI #ArtificialIntelligence #Tech #Science #shorts"},
+            "matematicas": {"es": "#Matematicas #Ciencia #IA #Curiosidades #shorts",
+                            "en": "#Math #Science #AI #Mathematics #shorts"}}
+AVISO_IA = {"es": "Imágenes y voz generadas con IA.", "en": "Images and voice generated with AI."}
+
+ESTILO = {
+    "ia": "noticias de inteligencia artificial: lo nuevo, lo sorprendente y por qué importa a la gente normal",
+    "matematicas": "problemas matemáticos resueltos: qué era el problema, por qué era tan difícil y cómo se resolvió",
+}
+
+PLANTILLA_GUION = """Eres guionista de un canal de YouTube Shorts y TikTok de divulgación ({estilo}).
+Escribe un video vertical de UN MINUTO dividido en exactamente {clips} clips de 10 segundos.
+
+FUENTE (usa SOLO estos hechos; no añadas datos, cifras, fechas ni nombres que no estén aquí):
+Título: {titulo}
+URL: {url}
+Fecha: {fecha}
+Texto:
+\"\"\"{texto}\"\"\"
+
+REGLAS
+- Cada clip: un texto en español ("es") y en inglés ("en") de {pmin} a {pmax} palabras (si no, no cabe en 10 s).
+- Clip 1: gancho brutal en la primera frase (una pregunta o un dato que choque). Clips 2-5: la historia, con un
+  giro o dato sorprendente en el clip 3 o 4. Clip 6: conclusión + "Sígueme para más" / "Follow for more".
+- Español neutro, frases cortas, tono enérgico. Números escritos con palabras (la voz los lee mejor).
+- Si algo es una afirmación aún no confirmada (por ejemplo, una demostración sin revisar), dilo así:
+  "afirma", "según", "todavía se está revisando". Nada de exagerar ni inventar.
+- No hables de política ni de personas privadas. No des consejos médicos ni financieros.
+- Imágenes: 2 prompts por clip, en inglés, cinematográficos y detallados, SIN texto, letras, logotipos ni
+  personas reales reconocibles (usa escenas simbólicas: laboratorios, servidores, pizarras, galaxias, robots
+  abstractos, figuras geométricas...). Coherentes con lo que dice ese clip.
+- Título (es/en): máximo 80 caracteres, con un emoji y #shorts al final.
+- Resumen (es/en): 2-3 frases que resuman el video, sin enlaces ni hashtags.
+
+Responde SOLO con este JSON:
+{{"slug": "kebab-case-corto-en-español",
+  "clips": [{{"imagenes": ["...", "..."], "es": "...", "en": "..."}}, ... {clips} clips],
+  "titulo": {{"es": "...", "en": "..."}},
+  "resumen": {{"es": "...", "en": "..."}}}}"""
+
+PLANTILLA_VERIFICAR = """Eres verificador de datos. Compara el GUION con la FUENTE.
+Para cada clip, comprueba que cada afirmación (cifras, fechas, nombres, qué se logró) esté respaldada por la
+fuente. Si algo no lo está o exagera, reescribe ese clip (es y en, {pmin}-{pmax} palabras) para que sea fiel,
+manteniendo el tono. Si una afirmación de la fuente no está confirmada, el guion debe decirlo.
+Revisa también el TÍTULO y el RESUMEN: nada de exageraciones (por ejemplo, "resuelve" si solo lo resolvió en
+parte). No cambies lo que ya es correcto.
+
+FUENTE:
+\"\"\"{texto}\"\"\"
+
+GUION:
+{guion}
+
+Responde SOLO JSON: {{"problemas": ["..."], "guion": <el guion completo corregido, mismo formato>}}"""
+
+PLANTILLA_EDITOR = """Eres el editor de un canal de Shorts/TikTok sobre {estilo}.
+Elige UNO de estos candidatos: el que más potencial viral tenga para el gran público (sorpresa, impacto, fácil
+de contar en un minuto) y que se pueda explicar con el texto disponible. Evita temas de política, polémicas
+legales o anuncios aburridos de producto. No elijas nada parecido a estos temas ya publicados: {hechos}.
+
+CANDIDATOS:
+{lista}
+
+Responde SOLO JSON: {{"indice": <número>, "motivo": "..."}}"""
+
+PLANTILLA_MODERAR = """Revisa este guion de un video corto para YouTube y TikTok. ¿Es apto para todo público y cumple las
+normas de la plataforma (sin odio, violencia gráfica, contenido sexual, desinformación peligrosa, ataques a
+personas, política partidista ni consejos médicos o financieros)?
+
+{guion}
+
+Responde SOLO JSON: {{"ok": true o false, "motivo": "..."}}"""
+
+
+def _slug(s):
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:50] or "tema"
+
+
+def _desenvolver(g):
+    if isinstance(g, dict) and isinstance(g.get("guion"), dict):
+        return g["guion"]
+    return g
+
+
+def problemas_formato(g):
+    if not isinstance(g, dict):
+        return ["la respuesta no es un objeto JSON"]
+    errores = []
+    clips = g.get("clips") if isinstance(g.get("clips"), list) else []
+    if len(clips) != CLIPS:
+        errores.append(f"hay {len(clips)} clips, deben ser {CLIPS}")
+    for i, c in enumerate(clips):
+        if not isinstance(c, dict):
+            errores.append(f"clip {i + 1} no es un objeto")
+            continue
+        for idioma in ("es", "en"):
+            n = len(str(c.get(idioma, "")).split())
+            if not TOLERANCIA_MIN <= n <= TOLERANCIA_MAX:
+                errores.append(f"clip {i + 1} '{idioma}' tiene {n} palabras (deben ser {PALABRAS_MIN}-{PALABRAS_MAX})")
+        imgs = c.get("imagenes")
+        if not (isinstance(imgs, list) and len(imgs) == 2 and all(isinstance(x, str) and x for x in imgs)):
+            errores.append(f"clip {i + 1} necesita 2 imágenes")
+    for k in ("titulo", "resumen"):
+        d = g.get(k)
+        if not (isinstance(d, dict) and all(isinstance(d.get(i), str) and d.get(i).strip() for i in ("es", "en"))):
+            errores.append(f"falta {k} en es/en")
+    if isinstance(g.get("titulo"), dict):
+        for i in ("es", "en"):
+            t = str(g["titulo"].get(i, ""))
+            if len(t) > 95 or re.search(r"[<>]|https?://", t):
+                errores.append(f"título '{i}' demasiado largo o con caracteres no permitidos (máx. 90, sin < > ni enlaces)")
+    return errores
+
+
+def elegir(categoria, candidatos, hechos):
+    if len(candidatos) == 1:
+        return candidatos[0]
+    lista = "\n".join(f"[{i}] ({c['fuente']}, {c['fecha']}, popularidad {c['popularidad']}) {c['titulo']}\n"
+                      f"    {c['texto'][:400]!r}" for i, c in enumerate(candidatos))
+    r = gemini(PLANTILLA_EDITOR.format(estilo=ESTILO[categoria], hechos=hechos or "ninguno", lista=lista),
+               temperatura=0.3)
+    try:
+        i = int(r["indice"]) if isinstance(r, dict) else 0
+    except (KeyError, TypeError, ValueError):
+        i = 0
+    if not 0 <= i < len(candidatos):
+        i = 0
+    r = r if isinstance(r, dict) else {}
+    print(f"  Editor: [{i}] {candidatos[i]['titulo']} — {r.get('motivo', '')}")
+    return candidatos[i]
+
+
+def escribir(categoria, c):
+    comun = dict(estilo=ESTILO[categoria], clips=CLIPS, pmin=PALABRAS_MIN, pmax=PALABRAS_MAX)
+    g = gemini(PLANTILLA_GUION.format(titulo=c["titulo"], url=c["url"], fecha=c["fecha"], texto=c["texto"],
+                                      **comun))
+    v = gemini(PLANTILLA_VERIFICAR.format(texto=c["texto"], guion=json.dumps(g, ensure_ascii=False), **comun),
+               temperatura=0.2)
+    if isinstance(v, dict) and v.get("problemas"):
+        print("  Verificador corrigió:", *map(str, v["problemas"]), sep="\n   - ")
+    if isinstance(v, dict) and isinstance(v.get("guion"), dict) and v["guion"].get("clips"):
+        g = v["guion"]
+    for _ in range(3):  # hasta 3 rondas para arreglar el formato
+        errores = problemas_formato(g)
+        if not errores:
+            break
+        print("  Formato a corregir:", errores)
+        g = gemini("Corrige SOLO estos problemas del guion y devuelve el JSON completo con el mismo formato:\n"
+                   + "\n".join(errores) + f"\n(Cada texto es/en debe tener {PALABRAS_MIN}-{PALABRAS_MAX} palabras.)"
+                   + "\n\nGUION:\n" + json.dumps(g, ensure_ascii=False), temperatura=0.2)
+        g = _desenvolver(g)
+    errores = problemas_formato(g)
+    if errores:
+        raise RuntimeError(f"El guion no cumple el formato: {errores}")
+    moderar(g)
+    return g
+
+
+def moderar(g):
+    texto = json.dumps({"titulo": g["titulo"], "resumen": g["resumen"],
+                        "clips": [{"es": c["es"], "en": c["en"]} for c in g["clips"]]}, ensure_ascii=False)
+    r = gemini(PLANTILLA_MODERAR.format(guion=texto), temperatura=0)
+    if not (isinstance(r, dict) and r.get("ok") is True):
+        motivo = r.get("motivo") if isinstance(r, dict) else r
+        raise RuntimeError(f"El guion no pasó la moderación: {motivo}")
+    print("  Moderación: ok")
+
+
+def descripcion(g, categoria, url):
+    """La descripción la arma el código: resumen sin enlaces + fuente + aviso de IA + hashtags fijos."""
+    out = {}
+    for i in ("es", "en"):
+        resumen = re.sub(r"https?://\S+|www\.\S+|#\w+", "", g["resumen"][i]).strip()
+        fuente = "Fuente" if i == "es" else "Source"
+        out[i] = f"{resumen}\n\n{fuente}: {url}\n{AVISO_IA[i]}\n\n{HASHTAGS[categoria][i]}"
+    return out
+
+
+def crear_tema(categoria, candidatos):
+    temas = sorted((RAIZ / "temas").glob("*.json"))
+    hechos = []
+    for p in temas[-40:]:
+        try:
+            hechos.append(json.loads(p.read_text())["titulo"]["es"])
+        except (KeyError, TypeError, ValueError):
+            pass
+    hechos = "; ".join(hechos)
+    for intento in range(2):  # si el guion falla, se intenta una vez más desde cero
+        c = elegir(categoria, candidatos, hechos)
+        try:
+            g = escribir(categoria, c)
+            break
+        except RuntimeError as e:
+            if intento:
+                raise
+            print(f"  Reintento del guion completo: {e}")
+    g["descripcion"] = descripcion(g, categoria, c["url"])
+    titulo = g["titulo"]
+    for i in ("es", "en"):
+        if "#shorts" not in titulo[i].lower():
+            titulo[i] = titulo[i].strip() + " #shorts"
+    numero = max([int(p.name[:3]) for p in temas if p.name[:3].isdigit()] + [0]) + 1
+    g["slug"] = f"{numero:03d}-{_slug(str(g.get('slug') or c['titulo']))}"
+    g.update({"categoria": categoria, "fecha": date.today().isoformat(), "fuente_principal": c["url"],
+              "fuentes": [c["url"]] + ([c["debate"]] if c.get("debate") else []),
+              "verificacion": f"Guion verificado por Gemini contra el texto de {c['fuente']} ({c['url']})."})
+    destino = RAIZ / "temas" / f"{g['slug']}.json"
+    destino.write_text(json.dumps(g, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"  Tema guardado: {destino.name}")
+    return destino

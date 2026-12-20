@@ -1,25 +1,28 @@
-# Fábrica de videos IA: curiosidades e historias (ES/EN)
+# Fábrica de videos IA: novedades de IA y problemas matemáticos resueltos (ES/EN)
 
-Cada tema produce un **video vertical de 30 s** (3 clips de 10 s editados y unidos) en **español** e **inglés**,
-para YouTube Shorts y TikTok.
+Cada día, sin intervención humana, GitHub Actions investiga lo más comentado, escribe y verifica un guion,
+produce un **video vertical de 1 minuto** (6 clips de 10 s) en **español** e **inglés** y lo sube a **YouTube Shorts**.
 
 ## Cómo funciona
-1. **Tema** (`temas/NNN-slug.json`): guion de 3 clips por idioma, prompts de imágenes, fuentes y verificación de datos, título y descripción.
-2. **Imágenes IA**: Pollinations (gratis), 2 por clip, compartidas entre idiomas.
-3. **Voz IA**: ElevenLabs con marcas de tiempo (Brian en ES y George en EN, voces premade del plan gratis).
-4. **Edición** (ffmpeg): zoom lento, subtítulos palabra a palabra, voz ajustada a 10 s por clip, transición, música ambiente, whoosh y volumen normalizado a -14 LUFS.
+1. **Investigar**: Hacker News (últimos 14 días, por votos y comentarios), Quanta Magazine y, como respaldo,
+   problemas clásicos ya resueltos (Wikipedia). Se descarga el texto del artículo.
+2. **Guion** (Gemini, gratis): un editor elige el tema más viral; un guionista escribe 6 clips ES/EN solo con
+   hechos de la fuente; un verificador revisa cada afirmación y el título; se comprueba el formato y se pasa una moderación.
+3. **Video**: imágenes de Pollinations, voz de Gemini TTS (respaldo ElevenLabs), subtítulos palabra a palabra,
+   zoom lento, transiciones, música ambiente y volumen a -14 LUFS (ffmpeg).
+4. **Subida** a YouTube con aviso de contenido sintético. Privado hasta que se apruebe la auditoría de la app.
 
 ```bash
-python3 fabrica/crear_video.py temas/001-cleopatra-luna.json   # -> salida/<slug>/<slug>-es.mp4 y -en.mp4
+python3 fabrica/diario.py --categoria matematicas --sin-subir   # todo el flujo, sin subir
+python3 fabrica/crear_video.py temas/NNN-slug.json            # solo el video de un tema ya escrito
 ```
 
-## Reglas del canal
-- Solo temas **concretos, interesantes y verificables**, con 2 o más fuentes en el JSON.
-- Guion original: no se copian videos de otros. Gancho en la primera frase.
-- Cada clip lleva unas 22-26 palabras, para que quepa en 10 s sin acelerar más de un 15 %.
-- La descripción incluye "Imágenes y voz generadas con IA".
-- ElevenLabs gratis da 10.000 caracteres al mes (unos 11 temas ES+EN).
+## Configuración (una vez)
+Secretos del repositorio (Settings → Secrets and variables → Actions):
+`GEMINI_API_KEY`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` y, opcional, `ELEVENLABS_API_KEY`.
+
+Horario: 23:38 UTC (17:38 en Ciudad de México). Se cambia en `.github/workflows/diario.yml`.
+Para publicar en abierto: tras la auditoría de YouTube, poner `"youtube_publico": true` en `config.json`.
 
 ## Pendiente
-- Subida automática a YouTube (OAuth de la YouTube Data API).
-- Subida a TikTok (Content Posting API, requiere aprobación de la app).
+- Subida a TikTok (Content Posting API: falta el scope `video.publish` y la revisión de la app).

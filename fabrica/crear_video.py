@@ -1,24 +1,28 @@
 #!/usr/bin/env python3
-"""Fábrica de videos cortos: un tema JSON -> video vertical de 30 s (3 clips de 10 s) por idioma.
+"""Fábrica de videos cortos: un tema JSON -> video vertical (N clips de 10 s) por idioma.
 
-Uso:  python3 fabrica/crear_video.py temas/001-cleopatra-luna.json [--idiomas es,en]
+Uso:  python3 fabrica/crear_video.py temas/NNN-slug.json [--idiomas es,en]
 
 Pasos por tema:
   1. Imágenes IA (Pollinations, gratis) -> 2 por clip, compartidas entre idiomas.
-  2. Voz ElevenLabs con marcas de tiempo por carácter (la clave la inyecta el proxy).
+  2. Voz: Gemini TTS (gratis) y, si se agota, ElevenLabs.
   3. Cada clip: 2 imágenes con zoom lento + voz ajustada a 10 s + subtítulos palabra a palabra.
-  4. Une los 3 clips con transición, música ambiente y "whoosh" -> salida/<slug>/<idioma>.mp4
+  4. Une los clips con transición, música ambiente y "whoosh" -> salida/<slug>/<slug>-<idioma>.mp4
 """
 import argparse
 import base64
 import json
 import random
+import re
 import subprocess
 import sys
 import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from comun import clave  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 W, H, FPS = 1080, 1920, 30
@@ -30,12 +34,13 @@ VOCES = {
 }
 ESTILO = ", cinematic, dramatic lighting, ultra detailed, photorealistic, vertical composition, no text"
 FUENTE = "Inter Black"
+FUENTES_DIR = Path(__file__).resolve().parent / "fuentes"  # Inter incluida: igual en GitHub y aquí
 
 
 def sh(*args):
     r = subprocess.run(args, capture_output=True, text=True)
     if r.returncode:
-        sys.exit(f"Falló: {' '.join(map(str, args))[:300]}\n{r.stderr[-2000:]}")
+        raise RuntimeError(f"Falló: {' '.join(map(str, args))[:300]}\n{r.stderr[-2000:]}")
     return r.stdout
 
 
@@ -44,22 +49,37 @@ def duracion(f):
 
 
 # ---------- 1. Imágenes ----------
+POLLINATIONS_PAUSA = 47  # plan gratis: 1 imagen cada 45 s por red
+_ultima_imagen = [0.0]
+
+
 def imagen(prompt, destino, seed):
     if destino.exists():
         return
-    url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt + ESTILO)
+    url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote((prompt[:300] + ESTILO), safe="")
            + f"?width=1080&height=1920&nologo=true&seed={seed}")
-    for intento in range(5):
+    for intento in range(8):
+        espera = _ultima_imagen[0] + POLLINATIONS_PAUSA - time.time()
+        if espera > 0:
+            time.sleep(espera)
+        _ultima_imagen[0] = time.time()
         try:
             with urllib.request.urlopen(url, timeout=180) as r:
-                datos = r.read()
+                datos = r.read(30_000_000)
             if len(datos) > 20000:
                 destino.write_bytes(datos)
                 return
+            print(f"  imagen demasiado pequeña ({len(datos)} bytes), reintento")
+        except urllib.error.HTTPError as e:
+            cuerpo = e.read(2000).decode("utf-8", "replace")
+            m = re.search(r"Retry after (\d+)", cuerpo)
+            print(f"  imagen reintento {intento + 1}: HTTP {e.code}")
+            if m:
+                time.sleep(int(m.group(1)) + 2)
         except Exception as e:  # noqa: BLE001
             print(f"  imagen reintento {intento + 1}: {e}")
-        time.sleep(8 * (intento + 1))
-    sys.exit(f"No se pudo generar la imagen: {prompt}")
+            time.sleep(10)
+    raise RuntimeError(f"No se pudo generar la imagen: {prompt[:120]}")
 
 
 # ---------- 2. Voz ----------
@@ -72,7 +92,7 @@ GEMINI_VOZ = {"es": "Charon", "en": "Charon"}
 
 def tiempos_estimados(texto, duracion_voz, inicio=0.0):
     """Gemini no da marcas de tiempo: reparte la duración por letras, con pausa extra en la puntuación."""
-    palabras = texto.split()
+    palabras = [p for p in (re.sub(r"[{}\\]", "", w) for w in texto.split()) if p]
     pesos = [len(p) + 1.5 + (4 if p[-1] in ".?!:" else 2 if p[-1] in ",;" else 0) for p in palabras]
     escala = duracion_voz / sum(pesos)
     res, t = [], inicio
@@ -94,13 +114,18 @@ def voz_gemini(texto, idioma, destino_mp3):
     for modelo in GEMINI_TTS:
         req = urllib.request.Request(
             f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
-            data=cuerpo, headers={"Content-Type": "application/json", "x-goog-api-key": "proxy-injected"})
+            data=cuerpo, headers={"Content-Type": "application/json", "x-goog-api-key": clave("GEMINI_API_KEY")})
         try:
             with urllib.request.urlopen(req, timeout=180) as r:
                 parte = json.load(r)["candidates"][0]["content"]["parts"][0]["inlineData"]
-            break
+            if parte.get("data"):
+                break
+            parte = None
         except urllib.error.HTTPError as e:
             print(f"  {modelo}: {e.code}, pruebo el siguiente")
+        except (urllib.error.URLError, OSError, KeyError, IndexError, TypeError, ValueError) as e:
+            print(f"  {modelo}: respuesta no válida ({type(e).__name__}), pruebo el siguiente")
+            parte = None
     if parte is None:
         raise RuntimeError("todos los modelos de voz de Gemini sin cupo hoy")
     crudo = destino_mp3.with_suffix(".raw")
@@ -108,11 +133,13 @@ def voz_gemini(texto, idioma, destino_mp3):
     entrada = ["-i", str(crudo)] if "wav" in parte["mimeType"] else ["-f", "s16le", "-ar", "24000", "-ac", "1",
                                                                     "-i", str(crudo)]
     # quita el silencio del principio y del final para que los subtítulos cuadren
-    sh("ffmpeg", "-y", "-loglevel", "error", *entrada, "-af",
-       "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
-       "silenceremove=start_periods=1:start_threshold=-45dB,areverse",
-       "-ar", "44100", "-b:a", "192k", str(destino_mp3))
-    crudo.unlink()
+    try:
+        sh("ffmpeg", "-y", "-loglevel", "error", *entrada, "-af",
+           "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+           "silenceremove=start_periods=1:start_threshold=-45dB,areverse",
+           "-ar", "44100", "-b:a", "192k", str(destino_mp3))
+    finally:
+        crudo.unlink(missing_ok=True)
     dur = duracion(destino_mp3)
     return {"motor": "gemini", "palabras": alinear_con_pausas(tiempos_estimados(texto, dur), destino_mp3, dur)}
 
@@ -121,7 +148,6 @@ def alinear_con_pausas(palabras, mp3, dur):
     """Corrige la estimación: cada palabra con puntuación se ancla a la pausa real más cercana."""
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mp3), "-af", "silencedetect=n=-35dB:d=0.12",
                         "-f", "null", "-"], capture_output=True, text=True)
-    import re
     silencios = [float(x) for x in re.findall(r"silence_start: ([0-9.]+)", r.stderr)]
     anclas, usados = [(0.0, 0.0)], set()
     for _, _, fin in [p for p in palabras if p[0][-1] in ",.?!:;"]:
@@ -160,7 +186,7 @@ def voz(texto, idioma, destino_mp3):
         req = urllib.request.Request(
             f"https://api.elevenlabs.io/v1/text-to-speech/{VOCES[idioma]}/with-timestamps"
             "?output_format=mp3_44100_128",
-            data=cuerpo, headers={"Content-Type": "application/json", "xi-api-key": "proxy-injected"})
+            data=cuerpo, headers={"Content-Type": "application/json", "xi-api-key": clave("ELEVENLABS_API_KEY")})
         with urllib.request.urlopen(req, timeout=120) as r:
             d = json.load(r)
         destino_mp3.write_bytes(base64.b64decode(d["audio_base64"]))
@@ -206,6 +232,8 @@ Style: S,{FUENTE},92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lineas = []
+    palabras = [[re.sub(r"[{}\\]", "", p), i, f] for p, i, f in palabras]
+    palabras = [w for w in palabras if w[0]]
     grupos = [palabras[i:i + 3] for i in range(0, len(palabras), 3)]
     for g in grupos:
         for j, (_, ini, fin) in enumerate(g):
@@ -247,7 +275,7 @@ def clip(i, imgs, palabras, mp3, trabajo, idioma, ultimo):
     salida = trabajo / f"clip_{idioma}_{i}.mp4"
     sh("ffmpeg", "-y", "-loglevel", "error", "-i", str(a), "-i", str(b), "-i", str(mp3),
        "-filter_complex",
-       f"[0:v][1:v]concat=n=2:v=1[v0];[v0]ass={ass}[v];"
+       f"[0:v][1:v]concat=n=2:v=1[v0];[v0]ass={ass}:fontsdir={FUENTES_DIR}[v];"
        f"[2:a]atempo={tempo:.4f},adelay=150|150,apad,atrim=0:{CLIP},asetpts=N/SR/TB[a]",
        "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
        "-c:a", "aac", "-b:a", "192k", "-ar", "44100", str(salida))
@@ -281,12 +309,9 @@ def unir(clips, destino, trabajo):
        str(destino))
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("tema")
-    ap.add_argument("--idiomas", default="es,en")
-    args = ap.parse_args()
-    tema = json.loads(Path(args.tema).read_text(encoding="utf-8"))
+def producir(ruta_tema, idiomas=("es", "en")):
+    """Crea los videos de un tema. Devuelve {idioma: ruta_mp4}."""
+    tema = json.loads(Path(ruta_tema).read_text(encoding="utf-8"))
     slug = tema["slug"]
     trabajo = RAIZ / "trabajo" / slug
     salida = RAIZ / "salida" / slug
@@ -304,7 +329,8 @@ def main():
             par.append(dest)
         imgs.append(par)
 
-    for idioma in args.idiomas.split(","):
+    resultado = {}
+    for idioma in idiomas:
         clips = []
         for i, c in enumerate(tema["clips"]):
             print(f"[{idioma}] clip {i + 1}: voz…")
@@ -317,6 +343,16 @@ def main():
             "titulo": tema["titulo"][idioma], "descripcion": tema["descripcion"][idioma]},
             ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"LISTO: {final} ({duracion(final):.1f}s)")
+        resultado[idioma] = final
+    return resultado
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("tema")
+    ap.add_argument("--idiomas", default="es,en")
+    args = ap.parse_args()
+    producir(args.tema, args.idiomas.split(","))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Ejecución diaria completa, sin Claude: investigar -> guion -> verificar -> video ES/EN -> YouTube.
+
+Uso:  python3 fabrica/diario.py [--categoria ia|matematicas] [--sin-subir]
+
+La categoría alterna por día (pares: IA, impares: matemáticas) salvo que se indique.
+Si falla algo, termina con código de error (GitHub avisa por correo).
+"""
+import argparse
+import json
+import os
+import sys
+import traceback
+from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import crear_video  # noqa: E402
+import guionista  # noqa: E402
+import investigar  # noqa: E402
+import subir_youtube  # noqa: E402
+
+RAIZ = Path(__file__).resolve().parent.parent
+
+
+def resumen(lineas):
+    texto = "\n".join(lineas)
+    print("\n" + texto)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write(texto + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--categoria", choices=["ia", "matematicas"])
+    ap.add_argument("--sin-subir", action="store_true")
+    a = ap.parse_args()
+    os.chdir(RAIZ)
+
+    config = json.loads((RAIZ / "config.json").read_text())
+    categoria = a.categoria or ("ia" if date.today().toordinal() % 2 == 0 else "matematicas")
+    usados = [json.loads(p.read_text()).get("fuente_principal", "") for p in (RAIZ / "temas").glob("*.json")]
+
+    print(f"== Investigando: {categoria}")
+    cands = investigar.candidatos(categoria, usados)
+    if not cands:
+        otra = "matematicas" if categoria == "ia" else "ia"
+        print(f"  Sin candidatos de {categoria}; pruebo {otra}")
+        categoria, cands = otra, investigar.candidatos(otra, usados)
+    if not cands:
+        raise RuntimeError("No encontré ningún tema con un artículo legible")
+
+    print(f"== Escribiendo guion ({len(cands)} candidatos)")
+    ruta = guionista.crear_tema(categoria, cands)
+    tema = json.loads(ruta.read_text())
+
+    print("== Produciendo videos")
+    videos = crear_video.producir(ruta)
+
+    enlaces = {}
+    if not a.sin_subir:
+        privacidad = "public" if config.get("youtube_publico") else "private"
+        for idioma, mp4 in videos.items():
+            print(f"== Subiendo a YouTube ({idioma}, {privacidad})")
+            enlaces[idioma] = f"https://youtu.be/{subir_youtube.subir(mp4, privacidad)}"
+
+    resumen([f"### {tema['titulo']['es']}",
+             f"- Categoría: {categoria} · Fuente: {tema['fuente_principal']}",
+             *[f"- YouTube {k}: {v}" for k, v in enlaces.items()],
+             f"- Archivos: {', '.join(str(v.relative_to(RAIZ)) for v in videos.values())}"])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except SystemExit:
+        raise
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+        resumen(["### ❌ La fábrica falló hoy", "```", traceback.format_exc()[-1500:], "```"])
+        sys.exit(1)

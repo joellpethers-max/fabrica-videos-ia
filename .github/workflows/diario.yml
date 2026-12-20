@@ -1,0 +1,76 @@
+name: Fábrica diaria de videos
+
+on:
+  schedule:
+    # 23:38 UTC = 17:38 en Ciudad de México (19:38 en Nueva York). Minuto no redondo: GitHub retrasa las horas en punto.
+    - cron: "38 23 * * *"
+  workflow_dispatch:
+    inputs:
+      categoria:
+        description: "ia o matematicas (vacío = alterna por día)"
+        required: false
+        default: ""
+      subir:
+        description: "Subir a YouTube"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fabrica-diaria
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false  # el script lee webs externas: que no tenga acceso al token de git
+
+      - name: Instalar ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Crear y subir el video del día
+        env:
+          PYTHONUNBUFFERED: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          CATEGORIA: ${{ github.event.inputs.categoria }}
+          SUBIR: ${{ github.event_name == 'schedule' || github.event.inputs.subir == 'true' }}
+        run: |
+          args=()
+          [ -n "$CATEGORIA" ] && args+=(--categoria "$CATEGORIA")
+          [ "$SUBIR" != "true" ] && args+=(--sin-subir)
+          python3 fabrica/diario.py "${args[@]}"
+
+      - name: Guardar los videos (30 días)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: videos-${{ github.run_number }}
+          path: salida/**/*.mp4
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Guardar el tema y el registro en el repositorio
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RAMA: ${{ github.ref_name }}
+        run: |
+          remoto="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git config user.name "fabrica-videos-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # si falló, guarda solo el registro de subidas (para no repetir) y deja el tema libre para otro día
+          if [ "${{ job.status }}" = "success" ]; then git add temas videos/subidos.json; else git add videos/subidos.json || true; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Video diario: $(ls -t temas | head -1)"
+            git pull --rebase -q "$remoto" "$RAMA" && git push -q "$remoto" "HEAD:$RAMA"
+          fi

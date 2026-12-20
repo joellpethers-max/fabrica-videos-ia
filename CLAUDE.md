@@ -1,39 +1,38 @@
 # Fábrica de videos IA: instrucciones para Claude
 
-Canal de **curiosidades e historias**. Cada tema = un video vertical de **30 s (3 clips de 10 s)** en **español y en inglés**.
+Canal de **novedades de inteligencia artificial** y **problemas matemáticos resueltos**.
+Cada tema = un video vertical de **1 minuto (6 clips de 10 s)** en **español y en inglés**.
 Responde al usuario en español.
 
-## Rutina de cada ejecución (tarea programada)
-1. **Elegir tema.** Busca en la web qué curiosidades o historias están teniendo tracción estas semanas
-   (YouTube Shorts y TikTok: historia, misterios, ciencia, récords, "sabías que"). Elige UN dato concreto,
-   sorprendente y **verificable** que no esté ya en `temas/` (revisa los slugs). Nada de política, tragedias
-   recientes, salud con consejos médicos ni personas privadas.
-2. **Verificar.** Confirma el dato con 2 o más fuentes fiables (enciclopedias, museos, agencias, prensa seria).
-   Si no se puede verificar, elige otro tema.
-3. **Escribir `temas/NNN-slug.json`** con la misma estructura que `temas/001-cleopatra-luna.json`:
-   3 clips; cada clip con 2 prompts de imagen en inglés (descriptivos y cinematográficos, sin texto en la imagen)
-   y el texto `es` y `en` de **18 a 24 palabras** (cabe en 10 s). Clip 1 = gancho fuerte en la primera frase.
-   Escribe los números en palabras en `es`/`en` (la voz los lee mejor). Título con emoji y `#shorts`.
-   La descripción termina con "Imágenes y voz generadas con IA." / "Images and voice generated with AI." y hashtags.
-4. **Producir.** `python3 fabrica/crear_video.py temas/NNN-slug.json`
-   Si sale un AVISO de voz demasiado larga, acorta ese texto y vuelve a ejecutar.
-5. **Revisar.** Saca una hoja de fotogramas (ffmpeg `select`+`tile`) y mírala: imágenes coherentes con el texto
-   y subtítulos legibles. Si una imagen no encaja, cambia su prompt, borra `trabajo/<slug>/imgXY.jpg` y repite.
-6. **Guardar.** Copia `salida/<slug>/*` a `videos/`.
-7. **Subir a YouTube.** `python3 fabrica/subir_youtube.py videos/<slug>-es.mp4` y lo mismo con `-en`
-   (privacidad por defecto `private`; usa `--privacidad public` solo cuando la app de YouTube esté auditada:
-   mira `config.json`).
-8. **Commit y push** a `main` con un mensaje claro: tema, enlaces de YouTube.
-9. **Resumen** de 3 líneas al usuario: tema, enlaces, qué voz se usó (Gemini o ElevenLabs, sale en la consola)
-   y caracteres de ElevenLabs que quedan (`curl -s https://api.elevenlabs.io/v1/user/subscription`).
+## Funciona sola, sin Claude
+La fábrica corre cada día en **GitHub Actions** (`.github/workflows/diario.yml`) a las **23:38 UTC
+(17:38 en Ciudad de México)**. No necesita a Claude: todo lo hace `python3 fabrica/diario.py` con Gemini (gratis).
 
-## Voz
-- Principal: **Gemini TTS** (gratis, 10 peticiones al día por modelo; la fábrica prueba varios modelos en orden).
-  Un tema = 6 peticiones. Es solo texto: no añadas instrucciones de estilo, porque las lee en voz alta.
-- Respaldo automático: **ElevenLabs** (10.000 caracteres al mes). Si Gemini no tiene cupo y a ElevenLabs le quedan
-  menos de 900 caracteres, no produzcas ese día y avísalo en el resumen.
+| Paso | Archivo | Qué hace |
+|---|---|---|
+| 1. Investigar | `fabrica/investigar.py` | Hacker News (lo más votado de 14 días), Quanta Magazine y, si no hay noticias de matemáticas, un problema clásico de Wikipedia. Descarga el texto del artículo. |
+| 2. Guion | `fabrica/guionista.py` | Gemini elige el candidato más viral, escribe 6 clips ES/EN solo con datos del artículo, otro Gemini lo verifica contra la fuente (incluido el título), se comprueba el formato y se pasa una moderación. La descripción la arma el código (resumen + fuente + aviso de IA + hashtags). |
+| 3. Video | `fabrica/crear_video.py` | Imágenes de Pollinations (gratis: 1 cada 45 s), voz Gemini TTS (respaldo ElevenLabs), subtítulos palabra a palabra, transiciones, música, 1080x1920. |
+| 4. Subir | `fabrica/subir_youtube.py` | YouTube, privado hasta que la app esté auditada (`config.json` → `youtube_publico`). |
+
+La categoría alterna por día (par: IA, impar: matemáticas). Los mp4 quedan 30 días como artefacto del run;
+el tema (`temas/`) y el registro de subidas (`videos/subidos.json`) se guardan en el repo.
+
+## Si Claude trabaja en una sesión
+- Probar sin subir: `python3 fabrica/diario.py --categoria ia --sin-subir`
+- Rehacer un video de un tema ya escrito: `python3 fabrica/crear_video.py temas/NNN-slug.json`
+- Revisar: hoja de fotogramas con ffmpeg (`select`+`tile`) para ver que imágenes y subtítulos encajan.
+- Lanzar el workflow a mano: pestaña Actions → "Fábrica diaria de videos" → Run workflow.
+
+## Cupos gratis
+- Gemini texto: unas 6 peticiones por video, con 5 modelos de reserva.
+- Gemini TTS: 10 peticiones al día por modelo (4 modelos); un video = 12 peticiones (6 clips × 2 idiomas).
+  Es solo texto: no añadas instrucciones de estilo, porque las lee en voz alta.
+- ElevenLabs (respaldo): 10.000 caracteres al mes.
+- Pollinations: 1 imagen cada 45 s → 12 imágenes ≈ 10 min.
 
 ## Credenciales (no las escribas nunca en archivos ni commits)
-- ElevenLabs y Gemini: las inyecta el proxy (no hace falta variable).
-- YouTube: variables `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` del entorno `fabrica-videos-ia`.
-- TikTok: pendiente. Los videos quedan en `videos/` para subirlos a mano desde el móvil.
+- GitHub Actions: secretos del repo `GEMINI_API_KEY`, `ELEVENLABS_API_KEY` (opcional), `YT_CLIENT_ID`,
+  `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`.
+- Sesión de Claude: Gemini y ElevenLabs los inyecta el proxy; YouTube va en variables del entorno `fabrica-videos-ia`.
+- TikTok: pendiente (app "Pimpollocreator" verificada; falta el scope `video.publish` y el código de subida).
