@@ -90,7 +90,9 @@ Puntúa de 0 a 10 según:
 - Realista, nítida, vívida y atractiva, como una foto o un fotograma de película.
 - Sin letras ni textos deformados, sin manos o caras deformes, sin objetos fundidos o absurdos, sin logotipos.
 Si la nota es menor de {minima}, escribe un prompt nuevo en inglés que lo corrija (concreto: sujeto, acción,
-escenario, cámara, luz; sin texto en la imagen).
+escenario, cámara, luz; sin texto en la imagen). Si el fallo fue texto deforme, quita del prompt cualquier
+superficie con escritura (pizarras, papeles, pantallas). Si fueron manos o caras deformes, quítalas del encuadre
+(objeto solo, persona de espaldas o en plano general).
 Responde SOLO JSON: {{"nota": <0-10>, "problemas": ["..."], "prompt_mejorado": "..."}}"""
 
 

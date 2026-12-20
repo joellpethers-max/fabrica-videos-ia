@@ -118,6 +118,9 @@ para un generador de imágenes fotorrealista (FLUX), de 40 a 80 palabras, que:
 - Sea realista como una foto o un fotograma de película, entretenido y llamativo.
 - SIN letras, palabras, números escritos, pantallas con texto, logotipos ni personas reales reconocibles
   (personas anónimas, de espaldas o con las caras fuera de plano).
+- EVITA lo que el generador hace mal: pizarras, papeles, libros abiertos o pantallas con escritura (sale texto
+  deforme; usa pizarras vacías vistas de lejos, objetos 3D, maquetas o luces en su lugar), primeros planos de
+  manos o dedos (usa objetos solos o personas en plano general), y multitudes de caras.
 - Mantenga coherencia visual entre escenas (mismo tipo de luz y ambiente en todo el video).
 
 ESCENAS:
