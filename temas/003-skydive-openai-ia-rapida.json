@@ -1,0 +1,205 @@
+{
+  "slug": "003-skydive-openai-ia-rapida",
+  "clips": [
+    {
+      "escenas": [
+        {
+          "es": "OpenAI lanza Skydive, una interfaz que convierte palabras en acciones.",
+          "en": "OpenAI launches Skydive, an interface that turns words into actions.",
+          "imagen": "Cinematic close-up of a sleek, brushed aluminum laptop on a minimalist white desk. Floating above the keyboard is a translucent, glowing anatomical brain made of golden fiber-optic threads, emitting vibrant beams of light that plug directly into the laptop ports. Soft studio lighting, teal and amber color palette, depth of field with a blurred modern office background.",
+          "rotulo": {
+            "es": "SKYDIVE",
+            "en": "SKYDIVE"
+          },
+          "idea": "A glowing human brain connected by light beams to a sleek modern laptop on a desk."
+        },
+        {
+          "es": "Controla tu computadora hablando o escribiendo a la velocidad de tus pensamientos.",
+          "en": "Control your computer by speaking or typing at the speed of thought.",
+          "imagen": "Low-angle shot of a high-end computer monitor in a dimly lit creative studio. The screen displays vibrant, 3D fluid sound waves in neon violet and cyan, pulsing with energy. A silhouette of a person is in the foreground, seen from the back, facing the screen. Cinematic lighting, sharp focus on the glowing waves, hyper-realistic textures, no text.",
+          "rotulo": {
+            "es": "HABLA Y ACTÚA",
+            "en": "TALK AND ACT"
+          },
+          "idea": "A person speaking towards a monitor showing colorful sound waves and text bubbles."
+        }
+      ],
+      "es": "OpenAI lanza Skydive, una interfaz que convierte palabras en acciones. Controla tu computadora hablando o escribiendo a la velocidad de tus pensamientos.",
+      "en": "OpenAI launches Skydive, an interface that turns words into actions. Control your computer by speaking or typing at the speed of thought.",
+      "imagenes": [
+        "Cinematic close-up of a sleek, brushed aluminum laptop on a minimalist white desk. Floating above the keyboard is a translucent, glowing anatomical brain made of golden fiber-optic threads, emitting vibrant beams of light that plug directly into the laptop ports. Soft studio lighting, teal and amber color palette, depth of field with a blurred modern office background.",
+        "Low-angle shot of a high-end computer monitor in a dimly lit creative studio. The screen displays vibrant, 3D fluid sound waves in neon violet and cyan, pulsing with energy. A silhouette of a person is in the foreground, seen from the back, facing the screen. Cinematic lighting, sharp focus on the glowing waves, hyper-realistic textures, no text."
+      ]
+    },
+    {
+      "escenas": [
+        {
+          "es": "Es diez veces más rápido gracias a GPT-6.",
+          "en": "It is ten times faster thanks to GPT-6.",
+          "imagen": "Extreme macro shot of a physical, high-tech analog speedometer mounted on a carbon fiber dashboard. The needle is buried deep in the glowing red zone, vibrating with intense speed. Motion blur on the edges, sparks of blue electricity jumping from the dial. Dramatic cinematic lighting, orange and electric blue palette, 8k resolution, photorealistic textures.",
+          "rotulo": {
+            "es": "10 VECES MÁS RÁPIDO",
+            "en": "10 TIMES FASTER"
+          },
+          "idea": "A speedometer needle hitting the maximum red zone on a digital dashboard."
+        },
+        {
+          "es": "Realiza tareas complejas en minutos, permitiéndote tomar todas las decisiones creativas importantes.",
+          "en": "It performs complex tasks in minutes, letting you make all creative decisions.",
+          "imagen": "Wide cinematic shot of a dark, high-tech server room. In the center, a massive, intricate 3D crystalline core shaped like a multifaceted hexagon glows with intense sapphire energy. Beams of light shoot out from the core into the surrounding metallic racks. Moody atmospheric lighting, deep blues and blacks, volumetric fog, hyper-detailed, no text or numbers.",
+          "rotulo": {
+            "es": "GPT-6",
+            "en": "GPT-6"
+          },
+          "idea": "A large 3D metallic number six glowing with blue energy in a dark space."
+        }
+      ],
+      "es": "Es diez veces más rápido gracias a GPT-6. Realiza tareas complejas en minutos, permitiéndote tomar todas las decisiones creativas importantes.",
+      "en": "It is ten times faster thanks to GPT-6. It performs complex tasks in minutes, letting you make all creative decisions.",
+      "imagenes": [
+        "Extreme macro shot of a physical, high-tech analog speedometer mounted on a carbon fiber dashboard. The needle is buried deep in the glowing red zone, vibrating with intense speed. Motion blur on the edges, sparks of blue electricity jumping from the dial. Dramatic cinematic lighting, orange and electric blue palette, 8k resolution, photorealistic textures.",
+        "Wide cinematic shot of a dark, high-tech server room. In the center, a massive, intricate 3D crystalline core shaped like a multifaceted hexagon glows with intense sapphire energy. Beams of light shoot out from the core into the surrounding metallic racks. Moody atmospheric lighting, deep blues and blacks, volumetric fog, hyper-detailed, no text or numbers."
+      ]
+    },
+    {
+      "escenas": [
+        {
+          "es": "Skydive ve tu pantalla en tiempo real, dibuja gráficos y hace anotaciones.",
+          "en": "Skydive sees your screen in real time, draws graphics, and makes annotations.",
+          "imagen": "Macro photography of a giant, hyper-realistic bionic eye with a metallic iris. The surface of the eye reflects a complex grid of glowing geometric shapes and light patterns, simulating a digital interface. Soft rim lighting, vibrant cyan and magenta palette, cinematic depth of field, focused on the intricate textures of the mechanical pupil, no text on screen.",
+          "rotulo": {
+            "es": "VÍDEO EN VIVO",
+            "en": "LIVE VIDEO"
+          },
+          "idea": "A large digital eye reflecting a computer desktop with multiple open windows."
+        },
+        {
+          "es": "Puede enseñarte a usar aplicaciones señalando exactamente dónde debes cliquear.",
+          "en": "It can teach you apps by pointing exactly where to click.",
+          "imagen": "Medium shot in a brightly lit modern office. A sleek white robotic arm with carbon fiber joints extends toward a large glass computer tablet. A bright, glowing holographic circle marks a specific area on the blank glass surface. Soft natural light from a window, clean aesthetic, vivid green and white palette, professional photography style, no hands visible.",
+          "rotulo": {
+            "es": "APRENDE YA",
+            "en": "LEARN NOW"
+          },
+          "idea": "A robotic finger pointing to a specific button on a software menu."
+        }
+      ],
+      "es": "Skydive ve tu pantalla en tiempo real, dibuja gráficos y hace anotaciones. Puede enseñarte a usar aplicaciones señalando exactamente dónde debes cliquear.",
+      "en": "Skydive sees your screen in real time, draws graphics, and makes annotations. It can teach you apps by pointing exactly where to click.",
+      "imagenes": [
+        "Macro photography of a giant, hyper-realistic bionic eye with a metallic iris. The surface of the eye reflects a complex grid of glowing geometric shapes and light patterns, simulating a digital interface. Soft rim lighting, vibrant cyan and magenta palette, cinematic depth of field, focused on the intricate textures of the mechanical pupil, no text on screen.",
+        "Medium shot in a brightly lit modern office. A sleek white robotic arm with carbon fiber joints extends toward a large glass computer tablet. A bright, glowing holographic circle marks a specific area on the blank glass surface. Soft natural light from a window, clean aesthetic, vivid green and white palette, professional photography style, no hands visible."
+      ]
+    },
+    {
+      "escenas": [
+        {
+          "es": "En pruebas, Skydive completó tareas en dos minutos, frente a los noventa y seis minutos humanos.",
+          "en": "In tests, Skydive completed tasks in two minutes, compared to ninety-six human minutes.",
+          "imagen": "Cinematic close-up of an antique brass pocket watch resting on a dark wooden table covered in a thin layer of dust and spiderwebs. The hands of the watch are a blur of motion, spinning rapidly. A warm, golden spotlight hits the watch, creating long shadows. High contrast, moody atmosphere, photorealistic textures, 35mm lens, no numbers on the dial.",
+          "rotulo": {
+            "es": "96 MINUTOS",
+            "en": "96 MINUTES"
+          },
+          "idea": "An old dusty clock with hands spinning fast showing many hours passing."
+        },
+        {
+          "es": "Es hasta veintiséis veces más veloz que antes.",
+          "en": "It is up to twenty-six times faster than before.",
+          "imagen": "Wide angle shot of a deep twilight sky. A sleek, futuristic silver rocket with a bright orange flame trail streaks across the frame, effortlessly overtaking a small, fragile white paper airplane. Cinematic motion blur, vibrant sunset colors in the background, sharp focus on the rocket metallic hull, epic scale, high-speed photography, no text.",
+          "rotulo": {
+            "es": "26 VECES MÁS VELOZ",
+            "en": "26 TIMES FASTER"
+          },
+          "idea": "A rocket ship overtaking a paper airplane in a dark blue sky."
+        }
+      ],
+      "es": "En pruebas, Skydive completó tareas en dos minutos, frente a los noventa y seis minutos humanos. Es hasta veintiséis veces más veloz que antes.",
+      "en": "In tests, Skydive completed tasks in two minutes, compared to ninety-six human minutes. It is up to twenty-six times faster than before.",
+      "imagenes": [
+        "Cinematic close-up of an antique brass pocket watch resting on a dark wooden table covered in a thin layer of dust and spiderwebs. The hands of the watch are a blur of motion, spinning rapidly. A warm, golden spotlight hits the watch, creating long shadows. High contrast, moody atmosphere, photorealistic textures, 35mm lens, no numbers on the dial.",
+        "Wide angle shot of a deep twilight sky. A sleek, futuristic silver rocket with a bright orange flame trail streaks across the frame, effortlessly overtaking a small, fragile white paper airplane. Cinematic motion blur, vibrant sunset colors in the background, sharp focus on the rocket metallic hull, epic scale, high-speed photography, no text."
+      ]
+    },
+    {
+      "escenas": [
+        {
+          "es": "Tu privacidad es prioridad: no se guardan videos ni audios.",
+          "en": "Your privacy is a priority: no videos or audio are saved.",
+          "imagen": "Eye-level shot of a heavy, brushed steel bank vault door being slammed shut. Inside the dark opening, a small professional camera lens is visible just before the door closes. Large mechanical bolts and a rotating handle are in sharp focus. Cold blue industrial lighting, high-quality metallic textures, cinematic suspenseful atmosphere, no text or logos.",
+          "rotulo": {
+            "es": "PRIVACIDAD",
+            "en": "PRIVACY"
+          },
+          "idea": "A heavy metal safe with a camera inside and a lock being closed."
+        },
+        {
+          "es": "Tú mantienes el control del ratón y el sistema bloquea acciones inseguras.",
+          "en": "You maintain mouse control and the system blocks unsafe actions.",
+          "imagen": "A dramatic wide shot in a dark digital void. A translucent, glowing red energy shield, shaped like a physical barrier, stands firm against a massive bolt of white electric lightning striking it from above. Sparks fly at the point of impact. High-contrast lighting, vibrant red and white palette, cinematic VFX style, sharp details, no text.",
+          "rotulo": {
+            "es": "SEGURO",
+            "en": "SAFE"
+          },
+          "idea": "A red digital shield blocking a glowing lightning bolt symbol."
+        }
+      ],
+      "es": "Tu privacidad es prioridad: no se guardan videos ni audios. Tú mantienes el control del ratón y el sistema bloquea acciones inseguras.",
+      "en": "Your privacy is a priority: no videos or audio are saved. You maintain mouse control and the system blocks unsafe actions.",
+      "imagenes": [
+        "Eye-level shot of a heavy, brushed steel bank vault door being slammed shut. Inside the dark opening, a small professional camera lens is visible just before the door closes. Large mechanical bolts and a rotating handle are in sharp focus. Cold blue industrial lighting, high-quality metallic textures, cinematic suspenseful atmosphere, no text or logos.",
+        "A dramatic wide shot in a dark digital void. A translucent, glowing red energy shield, shaped like a physical barrier, stands firm against a massive bolt of white electric lightning striking it from above. Sparks fly at the point of impact. High-contrast lighting, vibrant red and white palette, cinematic VFX style, sharp details, no text."
+      ]
+    },
+    {
+      "escenas": [
+        {
+          "es": "Disponible en ChatGPT para macOS y Windows. Los usuarios Pro y Business ya pueden probar esta nueva forma de trabajar.",
+          "en": "Available in ChatGPT for macOS and Windows. Pro and Business users can now try this new way of working.",
+          "imagen": "High-angle shot of a premium silver laptop sitting on a marble desk next to a cup of coffee. On the lid of the laptop, a physical, 3D golden laurel wreath emblem shines under a soft spotlight. Elegant corporate environment, soft bokeh background, warm and inviting lighting, luxury aesthetic, photorealistic, no text or words.",
+          "rotulo": {
+            "es": "YA DISPONIBLE",
+            "en": "AVAILABLE NOW"
+          },
+          "idea": "A sleek silver laptop with a gold pro badge on the lid."
+        },
+        {
+          "es": "¡Sígueme para más noticias de inteligencia artificial!",
+          "en": "Follow for more artificial intelligence news!",
+          "imagen": "Close-up of a sleek smartphone screen lying on a desk. A glowing, 3D translucent blue button with a large plus symbol floats above the glass. A sleek metallic stylus is shown mid-action, pressing down on the button, causing a ripple of light. Vibrant neon palette, soft studio lighting, macro lens, extremely detailed, no text.",
+          "rotulo": {
+            "es": "SÍGUEME",
+            "en": "FOLLOW ME"
+          },
+          "idea": "A finger hitting a glowing follow button on a smartphone screen."
+        }
+      ],
+      "es": "Disponible en ChatGPT para macOS y Windows. Los usuarios Pro y Business ya pueden probar esta nueva forma de trabajar. ¡Sígueme para más noticias de inteligencia artificial!",
+      "en": "Available in ChatGPT for macOS and Windows. Pro and Business users can now try this new way of working. Follow for more artificial intelligence news!",
+      "imagenes": [
+        "High-angle shot of a premium silver laptop sitting on a marble desk next to a cup of coffee. On the lid of the laptop, a physical, 3D golden laurel wreath emblem shines under a soft spotlight. Elegant corporate environment, soft bokeh background, warm and inviting lighting, luxury aesthetic, photorealistic, no text or words.",
+        "Close-up of a sleek smartphone screen lying on a desk. A glowing, 3D translucent blue button with a large plus symbol floats above the glass. A sleek metallic stylus is shown mid-action, pressing down on the button, causing a ripple of light. Vibrant neon palette, soft studio lighting, macro lens, extremely detailed, no text."
+      ]
+    }
+  ],
+  "titulo": {
+    "es": "¡OpenAI Skydive: Usa tu computadora a la velocidad del pensamiento! 🚀 #shorts",
+    "en": "OpenAI Skydive: Use your computer at the speed of thought! 🚀 #shorts"
+  },
+  "resumen": {
+    "es": "OpenAI presenta Skydive para macOS y Windows, una interfaz basada en GPT-6 que permite controlar la computadora mediante voz y texto a velocidades increíbles.",
+    "en": "OpenAI introduces Skydive for macOS and Windows, a GPT-6 based interface that allows computer control via voice and text at incredible speeds."
+  },
+  "descripcion": {
+    "es": "OpenAI presenta Skydive para macOS y Windows, una interfaz basada en GPT-6 que permite controlar la computadora mediante voz y texto a velocidades increíbles.\n\nFuente: https://openai.com/index/meet-skydive/\nImágenes y voz generadas con IA.\n\n#IA #InteligenciaArtificial #Tecnologia #Ciencia #shorts",
+    "en": "OpenAI introduces Skydive for macOS and Windows, a GPT-6 based interface that allows computer control via voice and text at incredible speeds.\n\nSource: https://openai.com/index/meet-skydive/\nImages and voice generated with AI.\n\n#AI #ArtificialIntelligence #Tech #Science #shorts"
+  },
+  "categoria": "ia",
+  "fecha": "2026-12-20",
+  "fuente_principal": "https://openai.com/index/meet-skydive/",
+  "fuentes": [
+    "https://openai.com/index/meet-skydive/",
+    "https://news.ycombinator.com/item?id=50895017"
+  ],
+  "verificacion": "Guion verificado por Gemini contra el texto de Hacker News (https://openai.com/index/meet-skydive/)."
+}
