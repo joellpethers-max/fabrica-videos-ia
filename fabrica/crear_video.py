@@ -15,6 +15,7 @@ import json
 import os
 import random
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -23,7 +24,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comun import clave  # noqa: E402
+from comun import clave, gemini  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 W, H, FPS = 1080, 1920, 30
@@ -33,8 +34,8 @@ VOCES = {
     "es": "nPczCjzI2devNBz1zQrb",  # Brian – grave, multilingüe (voz premade: plan gratis)
     "en": "JBFqnCBsd6RMkjVDRZzb",  # George – narrador, inglés
 }
-ESTILO = (", vivid saturated colors, high contrast, one clear main subject, cinematic lighting, ultra detailed, "
-          "3D render, vertical composition, no text, no letters, no watermark")
+ESTILO = (". Photorealistic cinematic film still, shot on a 35mm lens, realistic textures, vivid natural colors, "
+          "dramatic but natural lighting, sharp focus, vertical 9:16 composition, no text, no letters, no logos")
 FUENTE = "Inter Black"
 FUENTES_DIR = Path(__file__).resolve().parent / "fuentes"  # Inter incluida: igual en GitHub y aquí
 
@@ -70,15 +71,75 @@ def imagen_respaldo(destino, seed):
     print(f"  AVISO: imagen de respaldo (fractal) para {destino.name}")
 
 
-def imagen(prompt, destino, seed):
-    if destino.exists():
-        return
-    url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote((prompt[:300] + ESTILO), safe="")
+# Proveedores de imágenes, en orden: Cloudflare Workers AI (FLUX, realista, 10.000 neuronas gratis al día)
+# y Pollinations anónimo. Cada imagen la revisa Gemini mirándola; si no muestra lo que dice la narración,
+# se corrige el prompt y se repite (bucle de análisis).
+CF_MODELO = os.environ.get("CF_MODELO", "@cf/black-forest-labs/flux-2-klein-4b")
+RONDAS_IMAGEN = int(os.environ.get("RONDAS_IMAGEN", "3"))
+NOTA_MINIMA = 7
+GEMINI_VISION = ["gemini-3.1-flash-lite", "gemini-3-flash-preview", "gemini-3.5-flash", "gemini-flash-latest"]
+_ultima_buena = [None]
+
+PLANTILLA_REVISION = """Eres director de arte de videos virales de divulgación. Mira esta imagen.
+Va a aparecer en pantalla mientras la voz dice: "{narracion}"
+Prompt usado: "{prompt}"
+
+Puntúa de 0 a 10 según:
+- Muestra CLARAMENTE y de forma literal lo que dice la narración (el objeto, la acción o la analogía correcta,
+  con la escenografía adecuada). Si no se entiende qué tiene que ver con la frase, máximo 4.
+- Realista, nítida, vívida y atractiva, como una foto o un fotograma de película.
+- Sin letras ni textos deformados, sin manos o caras deformes, sin objetos fundidos o absurdos, sin logotipos.
+Si la nota es menor de {minima}, escribe un prompt nuevo en inglés que lo corrija (concreto: sujeto, acción,
+escenario, cámara, luz; sin texto en la imagen).
+Responde SOLO JSON: {{"nota": <0-10>, "problemas": ["..."], "prompt_mejorado": "..."}}"""
+
+
+def _jpg_pequena(datos):
+    """Copia reducida para que Gemini la mire gastando pocos tokens."""
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", "pipe:0", "-vf", "scale=432:-2", "-q:v", "4",
+                        "-f", "mjpeg", "pipe:1"], input=datos, capture_output=True)
+    return r.stdout if r.returncode == 0 and r.stdout else datos
+
+
+def generar_cloudflare(prompt, seed):
+    cuenta, token = os.environ.get("CF_ACCOUNT_ID", "").strip(), clave("CF_API_TOKEN")
+    if not cuenta:
+        return None
+    url = f"https://api.cloudflare.com/client/v4/accounts/{cuenta}/ai/run/{CF_MODELO}"
+    campos = {"prompt": prompt[:2000], "width": "768", "height": "1344", "seed": str(seed % 2_000_000_000)}
+    limite = "----fabrica" + str(seed)
+    cuerpo = b"".join(f'--{limite}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+                      for k, v in campos.items()) + f"--{limite}--\r\n".encode()
+    for intento in range(3):
+        try:
+            req = urllib.request.Request(url, data=cuerpo, headers={
+                "Authorization": f"Bearer {token}", "Content-Type": f"multipart/form-data; boundary={limite}"})
+            with urllib.request.urlopen(req, timeout=180) as r:
+                datos = r.read(30_000_000)
+            if datos[:1] == b"{":
+                d = json.loads(datos)
+                datos = base64.b64decode((d.get("result") or {}).get("image") or "")
+            if len(datos) > 20000:
+                return datos
+            print("  Cloudflare devolvió una imagen vacía")
+        except urllib.error.HTTPError as e:
+            print(f"  Cloudflare HTTP {e.code}: {e.read(300).decode('utf-8', 'replace')[:200]}")
+            if e.code in (400, 401, 403, 404):
+                return None
+            time.sleep(5 * (intento + 1))
+        except Exception as e:  # noqa: BLE001
+            print(f"  Cloudflare: {type(e).__name__} {e}")
+            time.sleep(5)
+    return None
+
+
+def generar_pollinations(prompt, seed):
+    url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt[:400], safe="")
            + f"?width=1080&height=1920&nologo=true&seed={seed}")
     cabeceras = {"User-Agent": "fabrica-videos-ia"}
     if os.environ.get("POLLINATIONS_API_KEY"):
         cabeceras["Authorization"] = "Bearer " + os.environ["POLLINATIONS_API_KEY"].strip()
-    for intento in range(int(os.environ.get("INTENTOS_IMAGEN", "6"))):
+    for intento in range(int(os.environ.get("INTENTOS_IMAGEN", "4"))):
         espera = _ultima_imagen[0] + POLLINATIONS_PAUSA - time.time()
         if espera > 0:
             time.sleep(espera)
@@ -87,19 +148,67 @@ def imagen(prompt, destino, seed):
             with urllib.request.urlopen(urllib.request.Request(url, headers=cabeceras), timeout=180) as r:
                 datos = r.read(30_000_000)
             if len(datos) > 20000:
-                destino.write_bytes(datos)
-                return
-            print(f"  imagen demasiado pequeña ({len(datos)} bytes), reintento")
+                return datos
         except urllib.error.HTTPError as e:
-            cuerpo = e.read(2000).decode("utf-8", "replace")
-            m = re.search(r"Retry after (\d+)", cuerpo)
-            print(f"  imagen reintento {intento + 1}: HTTP {e.code}")
+            m = re.search(r"Retry after (\d+)", e.read(2000).decode("utf-8", "replace"))
+            print(f"  Pollinations intento {intento + 1}: HTTP {e.code}")
             if m:
                 time.sleep(int(m.group(1)) + 2)
         except Exception as e:  # noqa: BLE001
-            print(f"  imagen reintento {intento + 1}: {e}")
+            print(f"  Pollinations intento {intento + 1}: {e}")
             time.sleep(10)
-    imagen_respaldo(destino, seed)
+    return None
+
+
+def generar(prompt, seed):
+    completo = prompt.strip().rstrip(".") + ESTILO
+    return generar_cloudflare(completo, seed) or generar_pollinations(completo, seed)
+
+
+def revisar(datos, prompt, narracion):
+    try:
+        r = gemini(PLANTILLA_REVISION.format(narracion=narracion, prompt=prompt, minima=NOTA_MINIMA),
+                   temperatura=0.2, intentos_por_modelo=1, imagenes=[_jpg_pequena(datos)], modelos=GEMINI_VISION)
+        nota = float(r.get("nota", 0)) if isinstance(r, dict) else 0.0
+        return nota, r if isinstance(r, dict) else {}
+    except Exception as e:  # noqa: BLE001
+        print(f"  revisión visual no disponible ({e}); acepto la imagen")
+        return float(NOTA_MINIMA), {}
+
+
+def imagen(prompt, destino, seed, narracion=""):
+    """Genera, revisa con Gemini y repite con un prompt corregido hasta que la imagen cuente la frase."""
+    if destino.exists():
+        _ultima_buena[0] = destino
+        return
+    mejor, actual, registro = (-1.0, None), prompt, []
+    for ronda in range(RONDAS_IMAGEN):
+        datos = generar(actual, seed + ronda)
+        if not datos:
+            break
+        if not narracion:
+            mejor = (10.0, datos)
+            break
+        nota, r = revisar(datos, actual, narracion)
+        registro.append({"prompt": actual, "nota": nota, "problemas": r.get("problemas", [])})
+        print(f"  revisión {ronda + 1}: nota {nota:g}" + (f" — {'; '.join(map(str, r.get('problemas', [])))[:160]}"
+                                                         if nota < NOTA_MINIMA else ""))
+        if nota > mejor[0]:
+            mejor = (nota, datos)
+        if nota >= NOTA_MINIMA:
+            break
+        nuevo = r.get("prompt_mejorado")
+        if isinstance(nuevo, str) and len(nuevo) > 20:
+            actual = nuevo
+    if mejor[1]:
+        destino.write_bytes(mejor[1])
+        destino.with_suffix(".json").write_text(json.dumps(registro, ensure_ascii=False, indent=1))
+        _ultima_buena[0] = destino
+    elif _ultima_buena[0] and _ultima_buena[0].exists():
+        print(f"  AVISO: sin imagen nueva para {destino.name}; reutilizo {_ultima_buena[0].name}")
+        shutil.copyfile(_ultima_buena[0], destino)
+    else:
+        imagen_respaldo(destino, seed)
 
 
 # ---------- 2. Voz ----------
@@ -398,7 +507,7 @@ def producir(ruta_tema, idiomas=("es", "en")):
         for j, e in enumerate(esc):
             dest = trabajo / f"img{i}{j}.jpg"
             print(f"Imagen {i + 1}.{j + 1}: {e['imagen'][:60]}…")
-            imagen(e["imagen"], dest, rnd.randint(1, 999999))
+            imagen(e["imagen"], dest, rnd.randint(1, 999999), e.get("es") or e.get("en") or "")
             par.append(dest)
         imgs.append(par)
 

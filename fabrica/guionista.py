@@ -106,6 +106,48 @@ personas, política partidista ni consejos médicos o financieros)?
 Responde SOLO JSON: {{"ok": true o false, "motivo": "..."}}"""
 
 
+PLANTILLA_ARTE = """Eres director de arte y de fotografía de videos virales (YouTube Shorts / TikTok) sobre {estilo}.
+Para cada escena tienes la frase que dice la voz y una idea de imagen. Escribe el prompt definitivo (en inglés)
+para un generador de imágenes fotorrealista (FLUX), de 40 a 80 palabras, que:
+- Muestre de forma LITERAL y obvia lo que dice la frase: el objeto o la acción real, o una analogía física
+  súper gráfica (cantidades = montones o filas de objetos; tiempo = relojes, calendarios, polvo, telarañas;
+  comparación = dos cosas lado a lado; avance = algo rompiéndose, encajando o encendiéndose).
+- Tenga escenografía concreta y correcta para el tema (laboratorio real, aula con pizarra, centro de datos,
+  quirófano, fondo marino, oficina, ciudad, etc.), con un sujeto principal claro en primer plano.
+- Indique cámara (primer plano, plano general, picado, contrapicado, macro), lente y luz, y una paleta viva.
+- Sea realista como una foto o un fotograma de película, entretenido y llamativo.
+- SIN letras, palabras, números escritos, pantallas con texto, logotipos ni personas reales reconocibles
+  (personas anónimas, de espaldas o con las caras fuera de plano).
+- Mantenga coherencia visual entre escenas (mismo tipo de luz y ambiente en todo el video).
+
+ESCENAS:
+{escenas}
+
+Responde SOLO JSON: {{"prompts": ["...", "..."]}} con exactamente {n} prompts en el mismo orden."""
+
+
+def dirigir_arte(g, categoria):
+    """Convierte las ideas de imagen en tomas fotográficas detalladas. Si falla, se quedan las originales."""
+    escenas = [e for c in g["clips"] for e in c.get("escenas", [])]
+    if not escenas:
+        return
+    lista = "\n".join(f"{k + 1}. Frase: \"{e.get('es', '')}\" | Idea: {e.get('imagen', '')}"
+                       for k, e in enumerate(escenas))
+    try:
+        r = gemini(PLANTILLA_ARTE.format(estilo=ESTILO[categoria], escenas=lista, n=len(escenas)), temperatura=0.6)
+        prompts = r.get("prompts") if isinstance(r, dict) else None
+        if isinstance(prompts, list) and len(prompts) == len(escenas) and all(
+                isinstance(x, str) and len(x) > 30 for x in prompts):
+            for e, nuevo in zip(escenas, prompts):
+                e["idea"], e["imagen"] = e.get("imagen", ""), re.sub(r"\s+", " ", nuevo).strip()[:900]
+            normalizar(g)
+            print("  Director de arte: prompts fotográficos listos")
+        else:
+            print("  Director de arte: respuesta no válida; uso las ideas originales")
+    except RuntimeError as e:
+        print(f"  Director de arte no disponible ({e}); uso las ideas originales")
+
+
 def _slug(s):
     s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:50] or "tema"
@@ -254,6 +296,7 @@ def crear_tema(categoria, candidatos):
             if intento:
                 raise
             print(f"  Reintento del guion completo: {e}")
+    dirigir_arte(g, categoria)
     g["descripcion"] = descripcion(g, categoria, c["url"])
     titulo = g["titulo"]
     for i in ("es", "en"):

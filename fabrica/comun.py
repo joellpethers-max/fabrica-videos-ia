@@ -48,14 +48,17 @@ def texto_de_html(html, limite=12000):
     return texto[:limite]
 
 
-def gemini(prompt, esquema_json=True, temperatura=0.7, intentos_por_modelo=2):
-    """Llama a Gemini probando los modelos en orden. Devuelve dict (si JSON) o texto."""
-    cuerpo = {"contents": [{"parts": [{"text": prompt}]}],
+def gemini(prompt, esquema_json=True, temperatura=0.7, intentos_por_modelo=2, imagenes=(), modelos=None):
+    """Llama a Gemini probando los modelos en orden. Devuelve dict (si JSON) o texto.
+    imagenes: bytes JPEG/PNG que Gemini debe mirar (revisión visual)."""
+    import base64
+    partes_in = [{"inlineData": {"mimeType": "image/jpeg", "data": base64.b64encode(b).decode()}} for b in imagenes]
+    cuerpo = {"contents": [{"parts": partes_in + [{"text": prompt}]}],
               "generationConfig": {"temperature": temperatura}}
     if esquema_json:
         cuerpo["generationConfig"]["responseMimeType"] = "application/json"
     ultimo = None
-    for modelo in GEMINI_TEXTO:
+    for modelo in (modelos or GEMINI_TEXTO):
         for intento in range(intentos_por_modelo):
             try:
                 d = http_json(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
