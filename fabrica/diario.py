@@ -38,6 +38,14 @@ def main():
     a = ap.parse_args()
     os.chdir(RAIZ)
 
+    if os.environ.get("GITHUB_ACTIONS"):
+        necesarios = ["GEMINI_API_KEY", "CF_ACCOUNT_ID", "CF_API_TOKEN"]
+        if not a.sin_subir:
+            necesarios += ["YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"]
+        faltan = [n for n in necesarios if not os.environ.get(n, "").strip()]
+        if faltan:
+            raise RuntimeError("Faltan estos secretos en GitHub (Settings → Secrets and variables → Actions → "
+                               "pestaña Secrets → New repository secret): " + ", ".join(faltan))
     config = json.loads((RAIZ / "config.json").read_text())
     categoria = a.categoria or ("ia" if date.today().toordinal() % 2 == 0 else "matematicas")
     usados = [json.loads(p.read_text()).get("fuente_principal", "") for p in (RAIZ / "temas").glob("*.json")]
