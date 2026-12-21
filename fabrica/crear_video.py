@@ -43,7 +43,8 @@ FUENTES_DIR = Path(__file__).resolve().parent / "fuentes"  # Inter incluida: igu
 def sh(*args):
     r = subprocess.run(args, capture_output=True, text=True)
     if r.returncode:
-        raise RuntimeError(f"Falló: {' '.join(map(str, args))[:300]}\n{r.stderr[-2000:]}")
+        raise RuntimeError(f"Falló (código {r.returncode}): {' '.join(map(str, args))[:200]}\n"
+                           f"{(r.stderr or r.stdout or '(sin mensaje: proceso terminado a la fuerza)')[-2000:]}")
     return r.stdout
 
 
@@ -479,10 +480,17 @@ def unir(clips, destino, trabajo):
               + f"amix=inputs={1 + len(clips)}:duration=first:normalize=0,"
               "loudnorm=I=-14:TP=-1.5:LRA=11[a]")
     grafo = ";".join(f + [voz, musica]) + ";" + whoosh + mezcla
-    sh("ffmpeg", "-y", "-loglevel", "error", *entradas, "-filter_complex", grafo,
-       "-map", ult, "-map", "[a]", "-t", f"{total}", "-c:v", "libx264", "-preset", "medium",
-       "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
-       str(destino))
+    for intento, (preset, hilos) in enumerate((("medium", "0"), ("veryfast", "2"))):
+        try:
+            sh("ffmpeg", "-y", "-loglevel", "error", *entradas, "-filter_complex", grafo,
+               "-map", ult, "-map", "[a]", "-t", f"{total}", "-c:v", "libx264", "-preset", preset,
+               "-threads", hilos, "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+               "-movflags", "+faststart", str(destino))
+            return
+        except RuntimeError as e:
+            if intento:
+                raise
+            print(f"  unir falló, reintento con menos memoria: {str(e)[:300]}")
 
 
 def escenas_de(c):
@@ -513,24 +521,34 @@ def producir(ruta_tema, idiomas=("es", "en")):
             par.append(dest)
         imgs.append(par)
 
-    resultado = {}
+    resultado, errores = {}, {}
     for idioma in idiomas:
-        clips = []
-        for i, c in enumerate(tema["clips"]):
-            print(f"[{idioma}] clip {i + 1}: voz…")
-            mp3 = trabajo / f"voz_{idioma}_{i}.mp3"
-            texto = " ".join(e[idioma] for e in escenas[i]) if all(e.get(idioma) for e in escenas[i]) else c[idioma]
-            palabras = voz(texto, idioma, mp3)
-            clips.append(clip(i, escenas[i], imgs[i], palabras, mp3, trabajo, idioma,
-                              i == len(tema["clips"]) - 1))
-        final = salida / f"{slug}-{idioma}.mp4"
-        unir(clips, final, trabajo)
-        (salida / f"{slug}-{idioma}.json").write_text(json.dumps({
-            "titulo": tema["titulo"][idioma], "descripcion": tema["descripcion"][idioma]},
-            ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"LISTO: {final} ({duracion(final):.1f}s)")
-        resultado[idioma] = final
+        try:
+            resultado[idioma] = _producir_idioma(tema, escenas, imgs, trabajo, salida, slug, idioma)
+        except Exception as e:  # noqa: BLE001  un idioma roto no debe tirar el otro
+            errores[idioma] = e
+            print(f"ERROR en el video '{idioma}': {str(e)[:500]}")
+    if not resultado:
+        raise RuntimeError(f"No salió ningún video: {errores}")
     return resultado
+
+
+def _producir_idioma(tema, escenas, imgs, trabajo, salida, slug, idioma):
+    clips = []
+    for i, c in enumerate(tema["clips"]):
+        print(f"[{idioma}] clip {i + 1}: voz…")
+        mp3 = trabajo / f"voz_{idioma}_{i}.mp3"
+        texto = " ".join(e[idioma] for e in escenas[i]) if all(e.get(idioma) for e in escenas[i]) else c[idioma]
+        palabras = voz(texto, idioma, mp3)
+        clips.append(clip(i, escenas[i], imgs[i], palabras, mp3, trabajo, idioma,
+                          i == len(tema["clips"]) - 1))
+    final = salida / f"{slug}-{idioma}.mp4"
+    unir(clips, final, trabajo)
+    (salida / f"{slug}-{idioma}.json").write_text(json.dumps({
+        "titulo": tema["titulo"][idioma], "descripcion": tema["descripcion"][idioma]},
+        ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"LISTO: {final} ({duracion(final):.1f}s)")
+    return final
 
 
 def main():
