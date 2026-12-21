@@ -40,4 +40,4 @@ el tema (`temas/`) y el registro de subidas (`videos/subidos.json`) se guardan e
 - GitHub Actions: secretos del repo `GEMINI_API_KEY`, `ELEVENLABS_API_KEY` (opcional), `YT_CLIENT_ID`,
   `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`.
 - Sesión de Claude: Gemini y ElevenLabs los inyecta el proxy; YouTube va en variables del entorno `fabrica-videos-ia`.
-- TikTok: pendiente (app "Pimpollocreator" verificada; falta el scope `video.publish` y el código de subida).
+- TikTok: `fabrica/subir_tiktok.py` (Content Posting API, Direct Post). Secretos `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REFRESH_TOKEN` (se obtiene una vez con `--conectar CODIGO`; dura 365 días). Sin auditar la app, TikTok solo deja publicar en privado (`tiktok_privacidad` en `config.json`).

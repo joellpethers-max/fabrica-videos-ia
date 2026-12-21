@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crear_video  # noqa: E402
 import guionista  # noqa: E402
 import investigar  # noqa: E402
+import subir_tiktok  # noqa: E402
 import subir_youtube  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -73,9 +74,21 @@ def main():
             print(f"== Subiendo a YouTube ({idioma}, {privacidad})")
             enlaces[idioma] = f"https://youtu.be/{subir_youtube.subir(mp4, privacidad)}"
 
+    if not a.sin_subir and os.environ.get("TIKTOK_REFRESH_TOKEN", "").strip():
+        for idioma in config.get("tiktok_idiomas", ["es"]):
+            if idioma not in videos:
+                continue
+            print(f"== Subiendo a TikTok ({idioma})")
+            try:  # TikTok nunca debe tumbar el día: YouTube ya está subido
+                subir_tiktok.subir(videos[idioma], config.get("tiktok_privacidad", "SELF_ONLY"))
+                enlaces[f"tiktok-{idioma}"] = "subido (míralo en la app de TikTok)"
+            except Exception as e:  # noqa: BLE001
+                print(f"  TikTok falló: {e}")
+                enlaces[f"tiktok-{idioma}"] = f"falló: {str(e)[:200]}"
+
     resumen([f"### {tema['titulo']['es']}",
              f"- Categoría: {categoria} · Fuente: {tema['fuente_principal']}",
-             *[f"- YouTube {k}: {v}" for k, v in enlaces.items()],
+             *[f"- {'YouTube ' + k if '-' not in k else k}: {v}" for k, v in enlaces.items()],
              f"- Archivos: {', '.join(str(v.relative_to(RAIZ)) for v in videos.values())}"])
 
 

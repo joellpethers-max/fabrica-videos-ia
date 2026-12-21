@@ -1,3 +1,7 @@
 {
-  "youtube_publico": true
+  "youtube_publico": true,
+  "tiktok_idiomas": [
+    "es"
+  ],
+  "tiktok_privacidad": "SELF_ONLY"
 }
