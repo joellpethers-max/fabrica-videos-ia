@@ -44,5 +44,15 @@
     "privacidad": "SELF_ONLY",
     "estado": "PUBLISH_COMPLETE",
     "titulo": "¡IA resuelve parcialmente un problema del milenio! 🧠 #shorts"
+  },
+  "youtube:005-nano-banana-3-google-es.mp4": {
+    "id": "l8TJ5pSdykU",
+    "privacidad": "public",
+    "titulo": "Google lanza Nano Banana 3: control total en edición de imágenes con IA. #shorts"
+  },
+  "youtube:005-nano-banana-3-google-en.mp4": {
+    "id": "na12MNI7iLA",
+    "privacidad": "public",
+    "titulo": "Google launches Nano Banana 3: total control in AI image editing. #shorts"
   }
 }
