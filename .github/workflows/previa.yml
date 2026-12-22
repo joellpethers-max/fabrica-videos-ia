@@ -1,0 +1,41 @@
+name: Vista previa (no publica)
+
+# Monta en español el tema escrito en previa.txt y lo deja como artefacto para revisarlo. No sube nada.
+on:
+  push:
+    branches: [main]
+    paths: [previa.txt]
+
+permissions:
+  contents: read
+
+jobs:
+  previa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Instalar ffmpeg y Manim
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg libpango1.0-dev libcairo2-dev pkg-config
+          python3 -m venv "$HOME/manim" && "$HOME/manim/bin/pip" install -q manim
+          echo "MANIM_PYTHON=$HOME/manim/bin/python" >> "$GITHUB_ENV"
+      - name: Montar
+        env:
+          PYTHONUNBUFFERED: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          tema="$(head -1 previa.txt)"
+          case "$tema" in temas/*.json) ;; *) echo "::error::previa.txt debe tener temas/NNN-slug.json"; exit 1;; esac
+          python3 -c 'import sys; sys.path.insert(0, "fabrica"); import crear_video; crear_video.producir(sys.argv[1], ("es",))' "$tema"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previa
+          path: salida
+          retention-days: 7
