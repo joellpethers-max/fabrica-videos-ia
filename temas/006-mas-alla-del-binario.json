@@ -11,11 +11,8 @@
             "es": "SOLO 0 Y 1",
             "en": "ONLY 0 AND 1"
           },
-          "visual": "animacion",
-          "animacion": {
-            "tipo": "ecuacion",
-            "texto": "0 1 1 0 1 0 0 1"
-          }
+          "visual": "3d",
+          "escena3d": "binario"
         },
         {
           "es": "¿Y si un chip pudiera pensar en más?",
@@ -24,7 +21,9 @@
           "rotulo": {
             "es": "¿Y SI HAY MÁS?",
             "en": "WHAT IF MORE?"
-          }
+          },
+          "visual": "3d",
+          "escena3d": "chip"
         },
         {
           "es": "Ya existe, y empezó hace casi setenta años.",
@@ -67,11 +66,8 @@
             "es": "BASE 3",
             "en": "BASE 3"
           },
-          "visual": "animacion",
-          "animacion": {
-            "tipo": "ecuacion",
-            "texto": "−1   0   +1"
-          }
+          "visual": "3d",
+          "escena3d": "palancas"
         },
         {
           "es": "Menos uno, cero y más uno, no solo dos.",
@@ -80,7 +76,9 @@
           "rotulo": {
             "es": "3 ESTADOS",
             "en": "3 STATES"
-          }
+          },
+          "visual": "3d",
+          "escena3d": "orbes"
         }
       ],
       "es": "En mil novecientos cincuenta y ocho, en Moscú, nació Setun, una computadora que contaba en tres. Menos uno, cero y más uno, no solo dos.",
@@ -101,26 +99,8 @@
             "es": "MÁS POR PIEZA",
             "en": "MORE PER PIECE"
           },
-          "visual": "animacion",
-          "animacion": {
-            "tipo": "barras",
-            "valores": [
-              {
-                "nombre": {
-                  "es": "Binario",
-                  "en": "Binary"
-                },
-                "valor": 2
-              },
-              {
-                "nombre": {
-                  "es": "Ternario",
-                  "en": "Ternary"
-                },
-                "valor": 3
-              }
-            ]
-          }
+          "visual": "3d",
+          "escena3d": "estados"
         },
         {
           "es": "Diez piezas binarias: mil veinticuatro combinaciones.",
@@ -179,8 +159,8 @@
             "es": "TEXAS, 2019",
             "en": "TEXAS, 2019"
           },
-          "visual": "video",
-          "video": "microchip microscope laboratory"
+          "visual": "3d",
+          "escena3d": "oblea"
         },
         {
           "es": "con estados intermedios entre el cero y el uno.",
@@ -189,7 +169,9 @@
           "rotulo": {
             "es": "ENTRE 0 Y 1",
             "en": "BETWEEN 0 AND 1"
-          }
+          },
+          "visual": "3d",
+          "escena3d": "bombillas"
         },
         {
           "es": "Y otros chips calculan como neuronas.",
@@ -199,11 +181,8 @@
             "es": "CHIPS NEURONA",
             "en": "NEURON CHIPS"
           },
-          "visual": "animacion",
-          "animacion": {
-            "tipo": "figura",
-            "forma": "red"
-          }
+          "visual": "3d",
+          "escena3d": "neuronas"
         }
       ],
       "es": "En dos mil diecinueve, en Texas, crearon un transistor con estados intermedios entre el cero y el uno. Y otros chips calculan como neuronas.",
@@ -224,8 +203,8 @@
             "es": "MEMORIA = CÁLCULO",
             "en": "MEMORY = COMPUTE"
           },
-          "visual": "foto",
-          "foto": "Memristor"
+          "visual": "3d",
+          "escena3d": "memristor"
         },
         {
           "es": "Un prototipo fue cien veces más eficiente que una GPU.",
@@ -263,7 +242,9 @@
           "rotulo": {
             "es": "20 VATIOS",
             "en": "20 WATTS"
-          }
+          },
+          "visual": "3d",
+          "escena3d": "cerebro"
         }
       ],
       "es": "Los memristores recuerdan y calculan en un mismo sitio. Un prototipo fue cien veces más eficiente que una GPU. Tu cerebro lo hace con veinte vatios.",
@@ -283,7 +264,9 @@
           "rotulo": {
             "es": "MI APUESTA",
             "en": "MY BET"
-          }
+          },
+          "visual": "3d",
+          "escena3d": "capas"
         },
         {
           "es": "binario, analógico y cuántico juntos. Sígueme para más.",
@@ -292,7 +275,9 @@
           "rotulo": {
             "es": "SÍGUEME",
             "en": "FOLLOW"
-          }
+          },
+          "visual": "3d",
+          "escena3d": "trio"
         },
         {
           "es": "Porque, por ahora, todavía…",
@@ -301,7 +286,9 @@
           "rotulo": {
             "es": "POR AHORA…",
             "en": "FOR NOW…"
-          }
+          },
+          "visual": "3d",
+          "escena3d": "binario"
         }
       ],
       "es": "Mi apuesta: la IA del futuro pensará en capas, binario, analógico y cuántico juntos. Sígueme para más. Porque, por ahora, todavía…",

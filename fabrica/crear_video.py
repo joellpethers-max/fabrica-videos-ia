@@ -41,6 +41,7 @@ VOCES = {
 ESTILO = (". Photorealistic cinematic film still, shot on a 35mm lens, realistic textures, vivid natural colors, "
           "dramatic but natural lighting, sharp focus, vertical 9:16 composition, no text, no letters, no logos")
 FUENTE = "Inter Black"
+CLIPS_3D = Path(__file__).resolve().parent / "clips3d"  # escenas de escenas3d.py ya calculadas (escenas3d.yml)
 FUENTES_DIR = Path(__file__).resolve().parent / "fuentes"  # Inter incluida: igual en GitHub y aquí
 
 
@@ -418,8 +419,8 @@ def toma(img, segundos, destino, acercar):
     n = int(round(segundos * FPS))
     img = Path(img)
     if img.suffix == ".mp4":
-        if img.name.startswith("anim"):
-            filtro = (f"scale={W}:{H},fps={FPS},tpad=stop_mode=clone:stop_duration={segundos + 1:.2f},"
+        if img.name.startswith(("anim", "esc3d")):
+            filtro = (f"scale={W}:{H}:flags=lanczos,fps={FPS},tpad=stop_mode=clone:stop_duration={segundos + 1:.2f},"
                       "setsar=1,format=yuv420p")
             entrada = ["-i", str(img)]
         else:
@@ -563,7 +564,7 @@ def _elegir_real(candidatos, narracion, que, carpeta, es_video=False):
 
 
 def medio_escena(e, trabajo, nombre, seed, idiomas):
-    """Devuelve (ruta o {idioma: ruta}, crédito). Orden: animación > foto real > video real > imagen IA."""
+    """Devuelve (ruta o {idioma: ruta}, crédito). Orden: escena 3D > animación > foto real > video real > imagen IA."""
     narracion = e.get("es") or e.get("en") or ""
     visual = e.get("visual") or "ia"
     hecho = trabajo / f"medio{nombre}.json"
@@ -577,6 +578,14 @@ def medio_escena(e, trabajo, nombre, seed, idiomas):
         hecho.write_text(json.dumps({"rutas": {k: v.name for k, v in rutas.items()}, "credito": credito}))
         return (rutas.get("*") or rutas), credito
 
+    if visual == "3d":
+        clip3d = CLIPS_3D / f"{Path(str(e.get('escena3d'))).name}.mp4"
+        if clip3d.exists():
+            print(f"Escena {nombre}: 3D '{clip3d.stem}'")
+            dest = trabajo / f"esc3d{nombre}.mp4"
+            shutil.copy(clip3d, dest)
+            return listo({"*": dest})
+        print(f"Escena {nombre}: falta {clip3d.name}; uso imagen IA")
     if visual == "animacion" and animaciones.valida(e.get("animacion")):
         print(f"Escena {nombre}: animación {e['animacion'].get('tipo')}")
         rutas = {i: trabajo / f"anim{nombre}_{i}.mp4" for i in idiomas}

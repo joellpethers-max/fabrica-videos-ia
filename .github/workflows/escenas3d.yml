@@ -1,0 +1,82 @@
+name: Calcular escenas 3D
+
+# Calcula las escenas de fabrica/escenas3d.py (Blender) repartidas en muchas máquinas y guarda los clips en
+# fabrica/clips3d/. No sube nada a YouTube ni a TikTok.
+on:
+  push:
+    branches: [main]
+    paths: [fabrica/escenas3d.py]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: escenas-3d
+  cancel-in-progress: true
+
+jobs:
+  calcular:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        escena: [binario, chip, palancas, orbes, estados, oblea, bombillas, neuronas, memristor, cerebro, capas, trio]
+        desde: [0, 45, 90]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Instalar Blender
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq --no-install-recommends libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1
+          pip install -q bpy==5.3.1
+      - name: Calcular
+        env:
+          ESCENA: ${{ matrix.escena }}
+          DESDE: ${{ matrix.desde }}
+        run: python -W ignore fabrica/escenas3d.py "$ESCENA" cuadros --desde "$DESDE" --hasta "$((DESDE + 45))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cuadros-${{ matrix.escena }}-${{ matrix.desde }}
+          path: cuadros
+          retention-days: 3
+          compression-level: 0
+
+  montar:
+    needs: calcular
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cuadros-*
+          path: cuadros
+          merge-multiple: true
+      - name: Montar los clips
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          mkdir -p fabrica/clips3d
+          for e in $(ls cuadros | sed 's/_[0-9]*\.png$//' | sort -u); do
+            n=$(ls cuadros/"$e"_*.png | wc -l)
+            [ "$n" = 135 ] || { echo "::error::$e: $n fotogramas de 135"; exit 1; }
+            ffmpeg -y -loglevel error -framerate 30 -i "cuadros/${e}_%04d.png" -c:v libx264 -preset slow -crf 19 -pix_fmt yuv420p "fabrica/clips3d/$e.mp4"
+          done
+          ls -la fabrica/clips3d
+      - name: Guardar en el repositorio
+        run: |
+          git config user.name "fabrica-videos-ia"
+          git config user.email "actions@users.noreply.github.com"
+          git add fabrica/clips3d
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Escenas 3D calculadas"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i * 5)); done
+          exit 1

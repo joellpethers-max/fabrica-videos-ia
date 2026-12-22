@@ -21,6 +21,9 @@ La imagen y el rótulo cambian justo cuando la voz empieza ese trozo (marcas de 
 El director de arte (Gemini) añade a cada escena `visual` (`animacion`/`foto`/`video`/`ia`) y sus datos:
 `animacion` = spec de datos (numero, ecuacion, grafica, barras, figura; nunca código), `foto` = título del
 artículo de Wikipedia o búsqueda de Commons, `video` = palabras para Pixabay. Si un medio falla, se usa la imagen IA.
+Escenas 3D (`visual: "3d"`, `escena3d: nombre`): `fabrica/escenas3d.py` las construye con Blender (`pip install bpy`, Python 3.13) y
+`.github/workflows/escenas3d.yml` las calcula en 36 máquinas al cambiar ese archivo y guarda los clips en `fabrica/clips3d/`. No publica nada.
+De momento solo las usa el tema 006; el guionista diario aún no las elige.
 Mejoras virales: gancho en la primera escena, bucle final que enlaza con el inicio, 5 títulos y se elige el mejor.
 
 La categoría alterna por día (par: IA, impar: matemáticas). Los mp4 quedan 30 días como artefacto del run;
