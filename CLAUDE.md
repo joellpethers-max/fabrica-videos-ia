@@ -11,6 +11,7 @@ Responde al usuario en español.
 - `fabrica/pixel/generador.py`: idea (`ideas.txt`, en orden) → fuentes de Wikipedia → plan → verificación → código → pruebas → nota visual (mínimo 8).
   El código de Gemini pasa una lista blanca (AST) y corre sin claves. Si no llega a la nota, no se publica.
 - `fabrica/pixel/publicar.py`: `videos/calendario.json` y subida programada (`publishAt`). Un tema hecho y sin publicar tiene prioridad sobre crear uno nuevo.
+- Video extra: lanzar `pordentro.yml` con la casilla "Publicar apenas esté listo", o subir un archivo `videos/publicar_ya.txt`. Se borra solo al publicar.
 - TikTok: `fabrica/subir_buffer.py` lo programa público con Buffer (secreto `BUFFER_API_KEY`). Si falla, va por `subir_tiktok.py` (bandeja o privado).
   `buffer.yml` comprueba la conexión sin publicar.
 - Probar: `python motor.py temas/NNN.py salida --probar` (numpy, scipy, Pillow, ffmpeg).

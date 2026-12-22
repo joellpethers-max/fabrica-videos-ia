@@ -13,15 +13,21 @@ on:
     - cron: "47 18 * * *"
     - cron: "43 21 * * *"
   workflow_dispatch:
+    inputs:
+      ya:
+        description: "Publicar apenas esté listo (extra, no usa los horarios fijos)"
+        type: boolean
+        default: false
   push:
     branches: [main]
-    paths: [.github/workflows/pordentro.yml]
+    paths: [.github/workflows/pordentro.yml, videos/publicar_ya.txt]
 
 permissions:
   contents: read
 
 concurrency:
-  group: por-dentro
+  # El extra ("[ya]" en el commit o la casilla) no espera a que termine el video de turno.
+  group: por-dentro${{ (inputs.ya || contains(github.event.head_commit.message, '[ya]')) && '-ya' || '' }}
   cancel-in-progress: false
 
 jobs:
@@ -35,6 +41,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Pedido de publicar ya
+        if: inputs.ya
+        run: echo ya > videos/publicar_ya.txt
       - name: ¿Hay un horario libre?
         id: cola
         run: python3 fabrica/pixel/publicar.py --hueco | tee /dev/stderr | sed 's/^HUECO/hueco/; s/^TEMA/tema/' >> "$GITHUB_OUTPUT"
@@ -86,6 +95,9 @@ jobs:
 
   publicar:
     needs: crear
+    concurrency:  # las subidas, siempre de a una y con el calendario al día
+      group: por-dentro-publicar
+      cancel-in-progress: false
     if: needs.crear.outputs.listo == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -94,11 +106,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: video
           path: video
+      - name: Pedido de publicar ya
+        if: inputs.ya
+        run: echo ya > videos/publicar_ya.txt
       - name: Subir y programar
         env:
           PYTHONUNBUFFERED: "1"
@@ -119,6 +135,7 @@ jobs:
           git config user.name "fabrica-videos-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add fabrica/pixel/temas videos/subidos.json
+          git rm -q --cached --ignore-unmatch videos/publicar_ya.txt; [ ! -f videos/publicar_ya.txt ] || git add videos/publicar_ya.txt
           git add videos/calendario.json videos/tiktok_token.enc 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -q -m "Por dentro: $(basename video/*-es.mp4 -es.mp4)"

@@ -14,6 +14,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parent.parent
 CALENDARIO = RAIZ / "videos" / "calendario.json"
+YA = RAIZ / "videos" / "publicar_ya.txt"  # si existe, el próximo video sale enseguida, además de los horarios fijos
 HORAS_UTC = (16, 21, 0)  # 13:00, 18:00 y 21:00 de Argentina (11:00/16:00/19:00 Colombia y Perú, 10:00/15:00/18:00 México)
 MARGEN = timedelta(minutes=20)
 
@@ -25,6 +26,8 @@ def calendario():
 def hueco_libre(ahora=None, horas=26):
     """Próximo horario sin video dentro de las próximas `horas`, o None."""
     ahora = ahora or datetime.now(timezone.utc)
+    if YA.exists():
+        return (ahora + timedelta(minutes=12)).strftime("%Y-%m-%dT%H:%M:%SZ")
     dia, cal = ahora.replace(hour=0, minute=0, second=0, microsecond=0), calendario()
     for h in sorted(dia + timedelta(days=d, hours=x) for d in range(3) for x in HORAS_UTC):
         if ahora + MARGEN <= h <= ahora + timedelta(hours=horas) and h.strftime("%Y-%m-%dT%H:%M:%SZ") not in cal:
@@ -44,6 +47,9 @@ def subir(carpeta):
     import subir_tiktok
     import subir_youtube
     mp4 = next(Path(carpeta).glob("*-es.mp4"))
+    if mp4.stem.removesuffix("-es") in {v["tema"] for v in calendario().values()}:
+        print("Este video ya está en el calendario: no lo repito")
+        return
     hueco = hueco_libre()
     if not hueco:
         print("No queda ningún hueco libre: no subo nada")
@@ -54,6 +60,7 @@ def subir(carpeta):
     cal[hueco] = {"tema": mp4.stem.removesuffix("-es"), "youtube": vid}
     guardar = lambda: CALENDARIO.write_text(json.dumps(dict(sorted(cal.items())), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     guardar()
+    YA.unlink(missing_ok=True)
     if os.environ.get("BUFFER_API_KEY", "").strip():
         try:  # vía principal: Buffer lo publica en TikTok, público y a la misma hora que YouTube
             cal[hueco]["buffer"] = subir_buffer.programar(mp4, hueco)
