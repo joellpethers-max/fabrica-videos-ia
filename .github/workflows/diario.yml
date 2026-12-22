@@ -38,9 +38,9 @@ jobs:
         id: hecho
         if: github.event_name == 'schedule'
         run: |
-          # Si alguien lo lanzó a mano en las últimas 20 h, la programada no repite el día.
-          if git log --since="20 hours ago" --grep="^Video diario:" --format=%h | grep -q .; then
-            echo "Ya hay un video diario en las últimas 20 h: no se repite."
+          # Si alguien lo lanzó a mano en las últimas 16 h, la programada no repite el día.
+          if git log --since="16 hours ago" --grep="^Video diario:" --format=%h | grep -q .; then
+            echo "Ya hay un video diario en las últimas 16 h: no se repite."
             echo "saltar=1" >> "$GITHUB_OUTPUT"
           fi
 
