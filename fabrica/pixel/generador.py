@@ -23,6 +23,7 @@ sys.path.insert(0, str(AQUI.parent))
 from comun import gemini, http_json  # noqa: E402
 
 TEMAS = AQUI / "temas"
+BORRADORES = AQUI / "borradores"  # mejores intentos sin aprobar: la próxima ejecución los retoma (en GitHub viven en la caché)
 PY = os.environ.get("PIXEL_PYTHON", sys.executable)
 NOTA_MINIMA = 8
 CODIGO = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3-flash-preview"]
@@ -35,10 +36,25 @@ def usadas():
     return {ast.literal_eval(x.group(1)) for x in t if x}
 
 
+def borradores():
+    """{idea: datos} de lo que quedó a medias."""
+    ds = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(BORRADORES.glob("*.json"))]
+    return {d["idea"]: d for d in ds}
+
+
+def guardar_borrador(idea, **datos):
+    BORRADORES.mkdir(exist_ok=True)
+    (BORRADORES / f"{slug(idea)}.json").write_text(json.dumps({"idea": idea, **datos}, ensure_ascii=False), encoding="utf-8")
+
+
 def ideas():
     u = usadas()
     lineas = [x.strip() for x in (AQUI / "ideas.txt").read_text(encoding="utf-8").splitlines()]
+    bs = borradores()
+    # fuera las descartadas y las que ya gastaron 3 ejecuciones sin aprobar
+    u |= {i for i, d in bs.items() if d.get("descartada") or d.get("veces", 0) >= 3}
     pend = [x for x in lineas if x and not x.startswith("#") and x not in u]
+    pend.sort(key=lambda x: -bs.get(x, {}).get("nota", 0))  # primero lo que está más cerca de aprobar
     if len(pend) < 5:  # se acaba la lista: Gemini inventa más
         nuevas = gemini("Inventá 10 ideas de videos cortos que muestren cómo funciona algo POR DENTRO (objetos, cuerpo, animales raros, IA, "
                         "espacio, naturaleza). Que tengan un mecanismo real y verificable, un problema que crece y una resolución visual. "
@@ -119,6 +135,7 @@ def planificar(idea, sonidos):
     for _ in range(3):
         v = gemini(VERIFICAR.format(plan=json.dumps(plan, ensure_ascii=False), textos=textos), temperatura=0.1, modelos=VISION)
         if v.get("peligroso"):
+            guardar_borrador(idea, descartada=True)
             raise RuntimeError("tema peligroso de imitar")
         if v.get("correcto") and not v.get("errores"):
             return plan, [u for u, _ in fs]
@@ -137,11 +154,15 @@ PEDIDO = """Escribí un módulo de Python que dibuje este video con nuestro moto
 === EJEMPLO APROBADO (igualá o superá este nivel de detalle) ===
 {ejemplo}
 
+=== SEGUNDO EJEMPLO APROBADO (corte con giro sobre bisagra, enemigo que se acerca, explosión) ===
+{ejemplo2}
+
 === PLAN DEL VIDEO NUEVO ===
 {plan}
 
 REGLAS
 - Únicos imports: `import math`, `import numpy as np`, `from motor import *`. Nada de archivos, clases, nombres con guion bajo inicial ni azar.
+- El primer argumento de pinta() es la máscara y el segundo una RAMPA de C() con varios colores, nunca un color suelto (para eso está l.color(mascara, (r, g, b))).
 - Definí TITULO, DESCRIPCION, HASHTAGS, DUR=32, DROP=(22, 28), CORTES, PULSO, CAJA, SUBIDA, AMBIENTE (o None), EVENTOS, CARTELES, CAMARA y escena(t, cam, interior).
 - Mundo: x de 0 a 270, y de 0 a 480, y crece hacia abajo. La cámara es (t, centro_x, centro_y, zoom): primera y última idénticas, zoom de 0.8 a 2.
 - Orden: todo se pinta de atrás hacia adelante. escena() crea un Lienzo nuevo en cada llamada. Siempre con máscaras (poli, elipse, linea, caja) y l.pinta(mascara, RAMPA, luz).
@@ -218,41 +239,50 @@ def crear(idea, carpeta, intentos):
     print(f"== Idea: {idea}")
     motor = (AQUI / "motor.py").read_text(encoding="utf-8")
     sonidos = re.search(r"SONIDOS = \((.*?)\)\.split", motor, re.S).group(1).replace('"', "").split()
-    plan, urls = planificar(idea, sonidos)
+    b = borradores().get(idea, {})
+    plan, urls = (b["plan"], b["urls"]) if b.get("plan") else planificar(idea, sonidos)
+    if b.get("nota"):
+        print(f"  retomo el borrador que sacó {b['nota']}")
     print(f"  plan: {plan['titulo']} · {len(plan['golpes'])} golpes · fuentes: {', '.join(urls)}")
     visible = motor[:motor.index("# ---------- Sonido ----------")] + "\nSONIDOS = " + repr(sonidos) + '\nPULSO: gota, tic, metal, laser o tecla. CAJA: chorro, caja, metal, soplido o zap.\n'
-    base = PEDIDO.format(motor=visible, ejemplo=(TEMAS / "001_inodoro.py").read_text(encoding="utf-8"), plan=json.dumps(plan, ensure_ascii=False, indent=1))
+    base = PEDIDO.format(motor=visible, ejemplo=(TEMAS / "001_inodoro.py").read_text(encoding="utf-8"),
+                         ejemplo2=(TEMAS / "003_camaron_pistola.py").read_text(encoding="utf-8"), plan=json.dumps(plan, ensure_ascii=False, indent=1))
     n = max([int(p.name[:3]) for p in TEMAS.glob("[0-9][0-9][0-9]_*.py")] or [0]) + 1
     nombre = f"{n:03d}_{slug(plan['titulo'])}"
     trabajo = Path(tempfile.mkdtemp())
-    src, notas, mejor = None, "", (0, None)
+    src, notas, nota_src, veces = b.get("src"), b.get("notas", ""), b.get("nota", 0), b.get("veces", 0) + 1
+    guardar = lambda: guardar_borrador(idea, plan=plan, urls=urls, src=src, notas=notas, nota=nota_src, veces=veces)
+    guardar()
+    aprobado = None
     for i in range(intentos):
-        pedido = base if src is None else f"{base}\n\n=== TU VERSIÓN ANTERIOR ===\n{src}\n\n=== QUÉ CORREGIR (devolvé el módulo completo) ===\n{notas}"
-        src = limpiar(gemini(pedido, esquema_json=False, temperatura=0.6 if src is None else 0.4, modelos=CODIGO))
+        pedido = base if src is None else f"{base}\n\n=== TU VERSIÓN ANTERIOR ===\n{src}\n\n=== QUÉ CORREGIR (conservá lo que ya funciona; devolvé el módulo completo) ===\n{notas}"
+        nuevo = limpiar(gemini(pedido, esquema_json=False, temperatura=0.6 if src is None else 0.4, modelos=CODIGO))
         ruta = trabajo / f"{nombre}.py"
-        cab = f"IDEA = {idea!r}\nFUENTES = {urls!r}\n"
-        ruta.write_text(src + "\n\n" + cab, encoding="utf-8")
-        fallos = revisar_codigo(src) or probar(ruta, trabajo)
+        ruta.write_text(nuevo + f"\n\nIDEA = {idea!r}\nFUENTES = {urls!r}\n", encoding="utf-8")
+        fallos = revisar_codigo(nuevo) or probar(ruta, trabajo)
         foto = trabajo / f"{nombre}.jpg"
         if fallos:
-            notas = "\n".join(fallos)
-            print(f"  intento {i + 1}: {notas[-260:]}")
+            print(f"  intento {i + 1}: {' '.join(fallos)[-260:]}")
+            if nota_src == 0:  # si ya había una versión que andaba, se vuelve a partir de esa
+                src, notas = nuevo, "\n".join(fallos)
             continue
         v = gemini(MIRAR.format(paso=2, titulo=plan["titulo"], plan=json.dumps({k: plan[k] for k in ("mecanismo", "problema", "resolucion", "remate")}, ensure_ascii=False)),
                    temperatura=0.2, imagenes=[foto.read_bytes()], modelos=VISION)
         nota = float(v.get("nota", 0)) if v.get("se_entiende") else min(float(v.get("nota", 0)), 5)
         print(f"  intento {i + 1}: nota {nota} · {v.get('que_veo', '')[:140]}")
         (Path(carpeta) / f"{nombre}-intento{i + 1}.jpg").write_bytes(foto.read_bytes())
-        if nota > mejor[0]:
-            mejor = (nota, ruta.read_text(encoding="utf-8"))
         if nota >= NOTA_MINIMA:
+            aprobado = ruta.read_text(encoding="utf-8")
+            nota_src = nota
             break
-        notas = "\n".join(map(str, v.get("problemas", [])))
-    if mejor[0] < NOTA_MINIMA:
-        raise RuntimeError(f"no llegó a la nota mínima (mejor: {mejor[0]})")
+        if nota >= nota_src:  # se sigue siempre desde la mejor versión
+            src, notas, nota_src = nuevo, "\n".join(map(str, v.get("problemas", []))), nota
+            guardar()
+    if not aprobado:
+        raise RuntimeError(f"no llegó a la nota mínima (mejor: {nota_src}); queda como borrador")
     final = TEMAS / f"{nombre}.py"
-    final.write_text(mejor[1], encoding="utf-8")
-    print(f"  APROBADO con {mejor[0]}: {final.name}")
+    final.write_text(aprobado, encoding="utf-8")
+    print(f"  APROBADO con {nota_src}: {final.name}")
     return final
 
 
@@ -269,6 +299,8 @@ def main():
             return
         except Exception as e:  # noqa: BLE001  una idea que no sale no tumba el día
             print(f"  descartada: {e}")
+            if "Ningún modelo" in str(e):
+                sys.exit("Se acabó el cupo de Gemini por ahora: sigo en la próxima pasada")
     sys.exit("Ninguna idea llegó a la nota mínima")
 
 

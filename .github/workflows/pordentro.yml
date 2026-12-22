@@ -56,6 +56,13 @@ jobs:
             sleep 15
           done
           python3 -m venv "$HOME/pixel" && "$HOME/pixel/bin/pip" install -q numpy scipy pillow
+      - name: Retomar borradores
+        if: steps.cola.outputs.hueco != '' && steps.cola.outputs.tema == ''
+        uses: actions/cache/restore@v4
+        with:
+          path: fabrica/pixel/borradores
+          key: borradores-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: borradores-
       - name: Crear un tema nuevo
         id: nuevo
         if: steps.cola.outputs.hueco != '' && steps.cola.outputs.tema == ''
@@ -67,6 +74,12 @@ jobs:
           set -o pipefail
           python3 fabrica/pixel/generador.py revision | tee generador.log
           echo "tema=temas/$(basename "$(grep '^TEMA=' generador.log | cut -d= -f2-)")" >> "$GITHUB_OUTPUT"
+      - name: Guardar borradores
+        if: always() && steps.nuevo.conclusion != 'skipped' && hashFiles('fabrica/pixel/borradores/*') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: fabrica/pixel/borradores
+          key: borradores-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Renderizar
         id: video
         if: steps.cola.outputs.hueco != ''
