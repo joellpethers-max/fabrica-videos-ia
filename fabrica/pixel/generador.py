@@ -66,8 +66,9 @@ def fuentes(idea):
                     break
                 time.sleep(espera)
         time.sleep(3)
-        if len(pg.get("extract", "")) > 1500:
-            out.append(("https://en.wikipedia.org/wiki/" + urllib.parse.quote(pg["title"].replace(" ", "_")), pg["extract"][:9000]))
+        url = "https://en.wikipedia.org/wiki/" + urllib.parse.quote(pg.get("title", "").replace(" ", "_"))
+        if len(pg.get("extract", "")) > 1500 and url not in [u for u, _ in out]:  # dos títulos pueden llevar al mismo artículo
+            out.append((url, pg["extract"][:9000]))
         if len(out) == 3:
             break
     return out
