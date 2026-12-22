@@ -36,7 +36,8 @@ def token_acceso():
         sys.exit(f"Google rechazó las credenciales ({e.code}): {e.read().decode()[:300]}")
 
 
-def subir(video: Path, privacidad: str):
+def subir(video: Path, privacidad: str, publicar_en=None, realista=True):
+    """publicar_en: hora UTC (ISO 8601) para que YouTube lo haga público solo. realista=False: dibujo animado, sin aviso de IA realista."""
     registro = json.loads(REGISTRO.read_text()) if REGISTRO.exists() else {}
     clave = f"youtube:{video.name}"
     if clave in registro:
@@ -57,9 +58,11 @@ def subir(video: Path, privacidad: str):
         "status": {
             "privacyStatus": privacidad,
             "selfDeclaredMadeForKids": False,
-            "containsSyntheticMedia": True,  # aviso obligatorio de contenido IA realista
+            "containsSyntheticMedia": realista,  # aviso obligatorio de contenido IA realista
         },
     }
+    if publicar_en and privacidad == "public":  # YouTube exige subirlo privado con publishAt
+        cuerpo["status"].update(privacyStatus="private", publishAt=publicar_en)
     token = token_acceso()
     inicio = urllib.request.Request(
         "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
@@ -77,7 +80,8 @@ def subir(video: Path, privacidad: str):
         sys.exit(f"YouTube rechazó la subida ({e.code}): {e.read().decode()[:500]}")
 
     vid = res["id"]
-    registro[clave] = {"id": vid, "privacidad": res["status"]["privacyStatus"], "titulo": meta["titulo"]}
+    registro[clave] = {"id": vid, "privacidad": res["status"]["privacyStatus"], "titulo": meta["titulo"],
+                       **({"publica": publicar_en} if publicar_en else {})}
     REGISTRO.write_text(json.dumps(registro, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"SUBIDO ({res['status']['privacyStatus']}): https://youtu.be/{vid}")
     return vid

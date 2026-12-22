@@ -4,9 +4,18 @@ Canal de **novedades de inteligencia artificial** y **problemas matemáticos res
 Cada tema = un video vertical de **1 minuto (6 clips de 10 s)** en **español y en inglés**.
 Responde al usuario en español.
 
-## Funciona sola, sin Claude
-La fábrica corre cada día en **GitHub Actions** (`.github/workflows/diario.yml`) a las **00:23 UTC
-(21:23 en UTC-3, hora del dueño)**, justo tras reiniciarse el cupo de Cloudflare, con respaldo a las 03:17 UTC (no repite el día). No necesita a Claude: todo lo hace `python3 fabrica/diario.py` con Gemini (gratis).
+## Formato principal desde el 22-12-2026: "por dentro" (pixel art, sin narrador, solo español)
+`.github/workflows/pordentro.yml` publica **2 videos al día, a las 13:00 y 21:00 de Argentina** (16:00 y 00:00 UTC). Sin Claude y gratis.
+- `fabrica/pixel/motor.py`: dibujo, personaje Pipo, carteles, sonido y controles. Imagen y sonido salen de la misma lista EVENTOS (120 BPM).
+- `fabrica/pixel/temas/NNN_*.py`: un video por archivo. `001_inodoro.py` es el ejemplo aprobado por el dueño y el que imita Gemini.
+- `fabrica/pixel/generador.py`: idea (`ideas.txt`, en orden) → fuentes de Wikipedia → plan → verificación → código → pruebas → nota visual (mínimo 8).
+  El código de Gemini pasa una lista blanca (AST) y corre sin claves. Si no llega a la nota, no se publica.
+- `fabrica/pixel/publicar.py`: `videos/calendario.json` y subida programada (`publishAt`). Un tema hecho y sin publicar tiene prioridad sobre crear uno nuevo.
+- Probar: `python motor.py temas/NNN.py salida --probar` (numpy, scipy, Pillow, ffmpeg).
+El inglés está suspendido (`config.json` → `idiomas`). El video narrado de abajo ya no tiene horario: solo se lanza a mano.
+
+## Video narrado (a mano)
+Corre en **GitHub Actions** (`.github/workflows/diario.yml`). No necesita a Claude: todo lo hace `python3 fabrica/diario.py` con Gemini (gratis).
 
 | Paso | Archivo | Qué hace |
 |---|---|---|

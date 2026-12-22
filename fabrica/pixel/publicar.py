@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Calendario y publicación de los videos "por dentro".
+
+  python3 publicar.py --hueco                 dice qué hacer: HUECO=... y TEMA=... (tema ya hecho y sin publicar)
+  python3 publicar.py --subir CARPETA         sube el video de CARPETA y lo programa en el próximo hueco libre
+"""
+import argparse
+import json
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent
+RAIZ = AQUI.parent.parent
+CALENDARIO = RAIZ / "videos" / "calendario.json"
+HORAS_UTC = (16, 0)      # 13:00 y 21:00 de Argentina (11:00/19:00 Colombia y Perú, 10:00/18:00 México)
+MARGEN = timedelta(minutes=20)
+
+
+def calendario():
+    return json.loads(CALENDARIO.read_text()) if CALENDARIO.exists() else {}
+
+
+def hueco_libre(ahora=None, horas=26):
+    """Próximo horario sin video dentro de las próximas `horas`, o None."""
+    ahora = ahora or datetime.now(timezone.utc)
+    dia, cal = ahora.replace(hour=0, minute=0, second=0, microsecond=0), calendario()
+    for h in sorted(dia + timedelta(days=d, hours=x) for d in range(3) for x in HORAS_UTC):
+        if ahora + MARGEN <= h <= ahora + timedelta(hours=horas) and h.strftime("%Y-%m-%dT%H:%M:%SZ") not in cal:
+            return h.strftime("%Y-%m-%dT%H:%M:%SZ")
+    return None
+
+
+def pendiente():
+    """Primer tema ya hecho que todavía no está en el calendario."""
+    hechos = {v["tema"] for v in calendario().values()}
+    return next((p for p in sorted((AQUI / "temas").glob("[0-9]*.py")) if p.stem not in hechos), None)
+
+
+def subir(carpeta):
+    sys.path.insert(0, str(AQUI.parent))
+    import subir_tiktok
+    import subir_youtube
+    mp4 = next(Path(carpeta).glob("*-es.mp4"))
+    hueco = hueco_libre()
+    if not hueco:
+        print("No queda ningún hueco libre: no subo nada")
+        return
+    config = json.loads((RAIZ / "config.json").read_text())
+    vid = subir_youtube.subir(mp4, "public" if config.get("youtube_publico") else "private", publicar_en=hueco, realista=False)
+    cal = calendario()
+    cal[hueco] = {"tema": mp4.stem.removesuffix("-es"), "youtube": vid}
+    guardar = lambda: CALENDARIO.write_text(json.dumps(dict(sorted(cal.items())), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    guardar()
+    if os.environ.get("TIKTOK_REFRESH_TOKEN", "").strip():
+        try:  # TikTok nunca debe tumbar YouTube
+            subir_tiktok.subir(mp4, config.get("tiktok_privacidad", "SELF_ONLY"))
+            cal[hueco]["tiktok"] = "subido"
+        except (Exception, SystemExit) as e:  # noqa: BLE001
+            print(f"::warning::TikTok falló: {e}")
+            cal[hueco]["tiktok"] = f"falló: {str(e)[:150]}"
+        guardar()
+    print(f"PROGRAMADO {hueco}: https://youtu.be/{vid}")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--hueco", action="store_true")
+    ap.add_argument("--subir", metavar="CARPETA")
+    a = ap.parse_args()
+    if a.hueco:
+        p = pendiente()
+        print(f"HUECO={hueco_libre() or ''}")
+        print(f"TEMA={p.relative_to(AQUI) if p else ''}")
+    elif a.subir:
+        subir(a.subir)

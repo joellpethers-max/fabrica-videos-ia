@@ -73,7 +73,7 @@ def main():
         tema = json.loads(ruta.read_text())
 
     print("== Produciendo videos")
-    videos = crear_video.producir(ruta)
+    videos = crear_video.producir(ruta, config.get("idiomas", ["es"]))
 
     enlaces = {}
     if not a.sin_subir:

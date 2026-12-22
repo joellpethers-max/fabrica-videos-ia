@@ -1,0 +1,123 @@
+name: Videos por dentro (2 al día)
+
+# Mantiene llenos los dos horarios diarios: 13:00 y 21:00 de Argentina (16:00 y 00:00 UTC). Cada ejecución rellena un hueco
+# y YouTube lo publica a la hora exacta, así que da igual que GitHub arranque tarde. Las pasadas de más no hacen nada.
+on:
+  schedule:
+    - cron: "43 5 * * *"
+    - cron: "43 8 * * *"
+    - cron: "47 11 * * *"
+    - cron: "43 15 * * *"
+    - cron: "47 18 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/pordentro.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: por-dentro
+  cancel-in-progress: false
+
+jobs:
+  crear:
+    # Aquí se ejecuta código escrito por Gemini: este trabajo no tiene las claves de YouTube ni de TikTok.
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      listo: ${{ steps.video.outputs.listo }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: ¿Hay un horario libre?
+        id: cola
+        run: python3 fabrica/pixel/publicar.py --hueco | tee /dev/stderr | sed 's/^HUECO/hueco/; s/^TEMA/tema/' >> "$GITHUB_OUTPUT"
+      - name: Instalar
+        if: steps.cola.outputs.hueco != ''
+        run: |
+          for i in 1 2 3; do
+            sudo apt-get update -qq || true
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg && break
+            sleep 15
+          done
+          python3 -m venv "$HOME/pixel" && "$HOME/pixel/bin/pip" install -q numpy scipy pillow
+      - name: Crear un tema nuevo
+        id: nuevo
+        if: steps.cola.outputs.hueco != '' && steps.cola.outputs.tema == ''
+        env:
+          PYTHONUNBUFFERED: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          export PIXEL_PYTHON="$HOME/pixel/bin/python"
+          set -o pipefail
+          python3 fabrica/pixel/generador.py revision | tee generador.log
+          echo "tema=temas/$(basename "$(grep '^TEMA=' generador.log | cut -d= -f2-)")" >> "$GITHUB_OUTPUT"
+      - name: Renderizar
+        id: video
+        if: steps.cola.outputs.hueco != ''
+        env:
+          TEMA: ${{ steps.cola.outputs.tema || steps.nuevo.outputs.tema }}
+        run: |
+          cd fabrica/pixel
+          "$HOME/pixel/bin/python" motor.py "$TEMA" salida
+          cp "$TEMA" salida/
+          n="$(basename "$TEMA" .py)"
+          mv "salida/$n.mp4" "salida/$n-es.mp4" && mv "salida/$n.json" "salida/$n-es.json"
+          echo "listo=1" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.video.outputs.listo == '1'
+        with:
+          name: video
+          path: fabrica/pixel/salida
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: revision
+          path: revision
+          retention-days: 14
+          if-no-files-found: ignore
+
+  publicar:
+    needs: crear
+    if: needs.crear.outputs.listo == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: video
+          path: video
+      - name: Subir y programar
+        env:
+          PYTHONUNBUFFERED: "1"
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 fabrica/pixel/publicar.py --subir video
+      - name: Guardar tema, calendario y registro
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp -n video/*.py fabrica/pixel/temas/ || true
+          git config user.name "fabrica-videos-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fabrica/pixel/temas videos/subidos.json
+          git add videos/calendario.json videos/tiktok_token.enc 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Por dentro: $(basename video/*-es.mp4 -es.mp4)"
+          remoto="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for i in 1 2 3 4; do git pull -q --rebase "$remoto" main && git push -q "$remoto" HEAD:main && exit 0; sleep $((i * 5)); done
+          exit 1
