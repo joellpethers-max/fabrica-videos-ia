@@ -1,14 +1,16 @@
-name: Videos por dentro (2 al día)
+name: Videos por dentro (3 al día)
 
-# Mantiene llenos los dos horarios diarios: 13:00 y 21:00 de Argentina (16:00 y 00:00 UTC). Cada ejecución rellena un hueco
+# Mantiene llenos los tres horarios diarios: 13:00, 18:00 y 21:00 de Argentina (16:00, 21:00 y 00:00 UTC). Cada ejecución rellena un hueco
 # y YouTube lo publica a la hora exacta, así que da igual que GitHub arranque tarde. Las pasadas de más no hacen nada.
 on:
   schedule:
+    - cron: "43 2 * * *"
     - cron: "43 5 * * *"
     - cron: "43 8 * * *"
     - cron: "47 11 * * *"
     - cron: "43 15 * * *"
     - cron: "47 18 * * *"
+    - cron: "43 21 * * *"
   workflow_dispatch:
   push:
     branches: [main]

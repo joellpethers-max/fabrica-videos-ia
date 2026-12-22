@@ -1,7 +1,7 @@
 name: Video narrado (a mano)
 
 on:
-  # Sin horario desde el 22-12-2026: lo reemplaza pordentro.yml (2 videos al día). Se puede lanzar a mano.
+  # Sin horario desde el 22-12-2026: lo reemplaza pordentro.yml (3 videos al día). Se puede lanzar a mano.
   workflow_dispatch:
     inputs:
       categoria:

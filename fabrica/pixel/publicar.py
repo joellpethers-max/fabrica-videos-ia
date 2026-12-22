@@ -14,7 +14,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parent.parent
 CALENDARIO = RAIZ / "videos" / "calendario.json"
-HORAS_UTC = (16, 0)      # 13:00 y 21:00 de Argentina (11:00/19:00 Colombia y Perú, 10:00/18:00 México)
+HORAS_UTC = (16, 21, 0)  # 13:00, 18:00 y 21:00 de Argentina (11:00/16:00/19:00 Colombia y Perú, 10:00/15:00/18:00 México)
 MARGEN = timedelta(minutes=20)
 
 

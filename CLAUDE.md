@@ -5,7 +5,7 @@ Cada tema = un video vertical de **1 minuto (6 clips de 10 s)** en **español y 
 Responde al usuario en español.
 
 ## Formato principal desde el 22-12-2026: "por dentro" (pixel art, sin narrador, solo español)
-`.github/workflows/pordentro.yml` publica **2 videos al día, a las 13:00 y 21:00 de Argentina** (16:00 y 00:00 UTC). Sin Claude y gratis.
+`.github/workflows/pordentro.yml` publica **3 videos al día, a las 13:00, 18:00 y 21:00 de Argentina** (16:00, 21:00 y 00:00 UTC). Sin Claude y gratis.
 - `fabrica/pixel/motor.py`: dibujo, personaje Pipo, carteles, sonido y controles. Imagen y sonido salen de la misma lista EVENTOS (120 BPM).
 - `fabrica/pixel/temas/NNN_*.py`: un video por archivo. `001_inodoro.py` es el ejemplo aprobado por el dueño y el que imita Gemini.
 - `fabrica/pixel/generador.py`: idea (`ideas.txt`, en orden) → fuentes de Wikipedia → plan → verificación → código → pruebas → nota visual (mínimo 8).
