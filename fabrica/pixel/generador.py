@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import unicodedata
 import urllib.parse
 from pathlib import Path
@@ -54,11 +55,17 @@ def fuentes(idea):
     out = []
     for a in r.get("articulos", [])[:5]:
         q = urllib.parse.urlencode({"action": "query", "prop": "extracts", "explaintext": 1, "redirects": 1, "format": "json", "titles": a})
-        try:
-            pg = next(iter(http_json(f"https://en.wikipedia.org/w/api.php?{q}", cabeceras=UA)["query"]["pages"].values()))
-        except Exception as e:  # noqa: BLE001
-            print(f"  fuente '{a}': {e}")
-            continue
+        pg = {}
+        for espera in (30, 60, 120, 0):  # Wikipedia limita por ráfagas: se espera y se vuelve a pedir
+            try:
+                pg = next(iter(http_json(f"https://en.wikipedia.org/w/api.php?{q}", cabeceras=UA)["query"]["pages"].values()))
+                break
+            except Exception as e:  # noqa: BLE001
+                print(f"  fuente '{a}': {e}")
+                if "429" not in str(e):
+                    break
+                time.sleep(espera)
+        time.sleep(3)
         if len(pg.get("extract", "")) > 1500:
             out.append(("https://en.wikipedia.org/wiki/" + urllib.parse.quote(pg["title"].replace(" ", "_")), pg["extract"][:9000]))
         if len(out) == 3:
