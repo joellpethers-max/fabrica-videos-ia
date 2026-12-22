@@ -70,5 +70,15 @@
     "privacidad": "SELF_ONLY",
     "estado": "PUBLISH_COMPLETE",
     "titulo": "¿Y si los chips dejaran de pensar en 0 y 1? 🧠 #shorts"
+  },
+  "youtube:007-mas-alla-del-binario-3d-es.mp4": {
+    "id": "X_puqHsG0o8",
+    "privacidad": "public",
+    "titulo": "¿Y si los chips dejaran de pensar en 0 y 1? 🧠 #shorts"
+  },
+  "youtube:007-mas-alla-del-binario-3d-en.mp4": {
+    "id": "voVLyupXg9s",
+    "privacidad": "public",
+    "titulo": "What if chips stopped thinking in 0s and 1s? 🧠 #shorts"
   }
 }
