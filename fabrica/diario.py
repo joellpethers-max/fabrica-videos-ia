@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ejecución diaria completa, sin Claude: investigar -> guion -> verificar -> video ES/EN -> YouTube.
 
-Uso:  python3 fabrica/diario.py [--categoria ia|matematicas] [--sin-subir]
+Uso:  python3 fabrica/diario.py [--categoria ia|matematicas] [--sin-subir] [--tema temas/NNN-slug.json]
 
 La categoría alterna por día (pares: IA, impares: matemáticas) salvo que se indique.
 Si falla algo, termina con código de error (GitHub avisa por correo).
@@ -36,6 +36,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--categoria", choices=["ia", "matematicas"])
     ap.add_argument("--sin-subir", action="store_true")
+    ap.add_argument("--tema", help="producir y subir un tema ya escrito (video especial) en vez de investigar")
     a = ap.parse_args()
     os.chdir(RAIZ)
 
@@ -48,21 +49,28 @@ def main():
             raise RuntimeError("Faltan estos secretos en GitHub (Settings → Secrets and variables → Actions → "
                                "pestaña Secrets → New repository secret): " + ", ".join(faltan))
     config = json.loads((RAIZ / "config.json").read_text())
-    categoria = a.categoria or ("ia" if date.today().toordinal() % 2 == 0 else "matematicas")
-    usados = [json.loads(p.read_text()).get("fuente_principal", "") for p in (RAIZ / "temas").glob("*.json")]
+    if a.tema:
+        ruta = (RAIZ / a.tema).resolve()
+        if ruta.parent != RAIZ / "temas" or not ruta.exists():
+            raise RuntimeError(f"El tema debe ser un archivo existente de temas/: {a.tema}")
+        tema = json.loads(ruta.read_text())
+        print(f"== Video especial: {tema['titulo']['es']}")
+    else:
+        categoria = a.categoria or ("ia" if date.today().toordinal() % 2 == 0 else "matematicas")
+        usados = [json.loads(p.read_text()).get("fuente_principal", "") for p in (RAIZ / "temas").glob("*.json")]
 
-    print(f"== Investigando: {categoria}")
-    cands = investigar.candidatos(categoria, usados)
-    if not cands:
-        otra = "matematicas" if categoria == "ia" else "ia"
-        print(f"  Sin candidatos de {categoria}; pruebo {otra}")
-        categoria, cands = otra, investigar.candidatos(otra, usados)
-    if not cands:
-        raise RuntimeError("No encontré ningún tema con un artículo legible")
+        print(f"== Investigando: {categoria}")
+        cands = investigar.candidatos(categoria, usados)
+        if not cands:
+            otra = "matematicas" if categoria == "ia" else "ia"
+            print(f"  Sin candidatos de {categoria}; pruebo {otra}")
+            categoria, cands = otra, investigar.candidatos(otra, usados)
+        if not cands:
+            raise RuntimeError("No encontré ningún tema con un artículo legible")
 
-    print(f"== Escribiendo guion ({len(cands)} candidatos)")
-    ruta = guionista.crear_tema(categoria, cands)
-    tema = json.loads(ruta.read_text())
+        print(f"== Escribiendo guion ({len(cands)} candidatos)")
+        ruta = guionista.crear_tema(categoria, cands)
+        tema = json.loads(ruta.read_text())
 
     print("== Produciendo videos")
     videos = crear_video.producir(ruta)
@@ -87,7 +95,7 @@ def main():
                 enlaces[f"tiktok-{idioma}"] = f"falló: {str(e)[:200]}"
 
     resumen([f"### {tema['titulo']['es']}",
-             f"- Categoría: {categoria} · Fuente: {tema['fuente_principal']}",
+             f"- Categoría: {tema.get('categoria', '?')} · Fuente: {tema['fuente_principal']}",
              *[f"- {'YouTube ' + k if '-' not in k else k}: {v}" for k, v in enlaces.items()],
              f"- Archivos: {', '.join(str(v.relative_to(RAIZ)) for v in videos.values())}"])
 

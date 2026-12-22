@@ -13,6 +13,10 @@ on:
         description: "ia o matematicas (vacío = alterna por día)"
         required: false
         default: ""
+      tema:
+        description: "Video especial: archivo de temas/ ya escrito (vacío = investigar el tema del día)"
+        required: false
+        default: ""
       subir:
         description: "Subir a YouTube"
         type: boolean
@@ -78,10 +82,12 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           CATEGORIA: ${{ github.event.inputs.categoria }}
+          TEMA: ${{ github.event.inputs.tema }}
           SUBIR: ${{ github.event_name == 'schedule' || github.event.inputs.subir == 'true' }}
         run: |
           args=()
           [ -n "$CATEGORIA" ] && args+=(--categoria "$CATEGORIA")
+          [ -n "$TEMA" ] && args+=(--tema "$TEMA")
           [ "$SUBIR" != "true" ] && args+=(--sin-subir)
           python3 fabrica/diario.py "${args[@]}"
 
@@ -99,6 +105,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RAMA: ${{ github.ref_name }}
+          TEMA: ${{ github.event.inputs.tema }}
         run: |
           remoto="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
           git config user.name "fabrica-videos-bot"
@@ -106,7 +113,7 @@ jobs:
           # si falló, guarda solo el registro de subidas (para no repetir) y deja el tema libre para otro día
           if [ "${{ job.status }}" = "success" ]; then git add temas videos/subidos.json; else git add videos/subidos.json || true; fi; git add videos/tiktok_token.enc 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            if [ "${{ job.status }}" = "success" ]; then msg="Video diario: $(ls -t temas | head -1)"; else msg="Registro de un día fallido"; fi
+            if [ -n "$TEMA" ]; then msg="Video especial: $TEMA"; elif [ "${{ job.status }}" = "success" ]; then msg="Video diario: $(ls -t temas | head -1)"; else msg="Registro de un día fallido"; fi
             git commit -m "$msg"
             git pull --rebase -q "$remoto" "$RAMA" && git push -q "$remoto" "HEAD:$RAMA"
           fi

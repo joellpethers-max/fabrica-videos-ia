@@ -1,0 +1,337 @@
+{
+  "slug": "006-mas-alla-del-binario",
+  "clips": [
+    {
+      "escenas": [
+        {
+          "es": "Tu móvil piensa solo con ceros y unos.",
+          "en": "Your phone thinks only in zeros and ones.",
+          "imagen": "Extreme close-up of a smartphone circuit board under a macro lens, millions of tiny glowing switches, each either fully lit or fully dark, cold blue and white light, shallow depth of field",
+          "rotulo": {
+            "es": "SOLO 0 Y 1",
+            "en": "ONLY 0 AND 1"
+          },
+          "visual": "animacion",
+          "animacion": {
+            "tipo": "ecuacion",
+            "texto": "0 1 1 0 1 0 0 1"
+          }
+        },
+        {
+          "es": "¿Y si un chip pudiera pensar en más?",
+          "en": "What if a chip could think in more?",
+          "imagen": "A single black microchip floating in a dark void, beams of light in many colors escaping from it in every direction like a prism, cinematic, dramatic contrast",
+          "rotulo": {
+            "es": "¿Y SI HAY MÁS?",
+            "en": "WHAT IF MORE?"
+          }
+        },
+        {
+          "es": "Ya existe, y empezó hace casi setenta años.",
+          "en": "It exists, and it began almost seventy years ago.",
+          "imagen": "A huge vintage 1950s computer room with tall grey metal cabinets, glowing vacuum tubes and spinning tape reels, warm tungsten light, film grain, wide shot, no people",
+          "rotulo": {
+            "es": "1958",
+            "en": "1958"
+          },
+          "visual": "foto",
+          "foto": "Setun"
+        }
+      ],
+      "es": "Tu móvil piensa solo con ceros y unos. ¿Y si un chip pudiera pensar en más? Ya existe, y empezó hace casi setenta años.",
+      "en": "Your phone thinks only in zeros and ones. What if a chip could think in more? It exists, and it began almost seventy years ago.",
+      "imagenes": [
+        "Extreme close-up of a smartphone circuit board under a macro lens, millions of tiny glowing switches, each either fully lit or fully dark, cold blue and white light, shallow depth of field",
+        "A single black microchip floating in a dark void, beams of light in many colors escaping from it in every direction like a prism, cinematic, dramatic contrast",
+        "A huge vintage 1950s computer room with tall grey metal cabinets, glowing vacuum tubes and spinning tape reels, warm tungsten light, film grain, wide shot, no people"
+      ]
+    },
+    {
+      "escenas": [
+        {
+          "es": "En mil novecientos cincuenta y ocho, en Moscú,",
+          "en": "In nineteen fifty-eight, in Moscow,",
+          "imagen": "The monumental Moscow State University main building at dusk in winter, snow, warm windows glowing, wide establishing shot, 1950s atmosphere",
+          "rotulo": {
+            "es": "MOSCÚ, 1958",
+            "en": "MOSCOW, 1958"
+          },
+          "visual": "foto",
+          "foto": "Moscow State University"
+        },
+        {
+          "es": "nació Setun, una computadora que contaba en tres.",
+          "en": "a computer called Setun was born, counting in threes.",
+          "imagen": "Three large antique brass rotary switches side by side on a dark wooden control panel, each pointing to a different position, warm spotlight, macro photography",
+          "rotulo": {
+            "es": "BASE 3",
+            "en": "BASE 3"
+          },
+          "visual": "animacion",
+          "animacion": {
+            "tipo": "ecuacion",
+            "texto": "−1   0   +1"
+          }
+        },
+        {
+          "es": "Menos uno, cero y más uno, no solo dos.",
+          "en": "Minus one, zero and plus one, not just two.",
+          "imagen": "Three glowing orbs floating in a row in a dark room: one deep red, one pure white, one bright blue, reflections on a glossy black floor, minimalist cinematic",
+          "rotulo": {
+            "es": "3 ESTADOS",
+            "en": "3 STATES"
+          }
+        }
+      ],
+      "es": "En mil novecientos cincuenta y ocho, en Moscú, nació Setun, una computadora que contaba en tres. Menos uno, cero y más uno, no solo dos.",
+      "en": "In nineteen fifty-eight, in Moscow, a computer called Setun was born, counting in threes. Minus one, zero and plus one, not just two.",
+      "imagenes": [
+        "The monumental Moscow State University main building at dusk in winter, snow, warm windows glowing, wide establishing shot, 1950s atmosphere",
+        "Three large antique brass rotary switches side by side on a dark wooden control panel, each pointing to a different position, warm spotlight, macro photography",
+        "Three glowing orbs floating in a row in a dark room: one deep red, one pure white, one bright blue, reflections on a glossy black floor, minimalist cinematic"
+      ]
+    },
+    {
+      "escenas": [
+        {
+          "es": "Con tres estados, cada pieza guarda más información.",
+          "en": "With three states, each piece stores more information.",
+          "imagen": "Two glass jars on a table, the left one half filled with marbles, the right one overflowing with marbles, soft studio light, shallow depth of field",
+          "rotulo": {
+            "es": "MÁS POR PIEZA",
+            "en": "MORE PER PIECE"
+          },
+          "visual": "animacion",
+          "animacion": {
+            "tipo": "barras",
+            "valores": [
+              {
+                "nombre": {
+                  "es": "Binario",
+                  "en": "Binary"
+                },
+                "valor": 2
+              },
+              {
+                "nombre": {
+                  "es": "Ternario",
+                  "en": "Ternary"
+                },
+                "valor": 3
+              }
+            ]
+          }
+        },
+        {
+          "es": "Diez piezas binarias: mil veinticuatro combinaciones.",
+          "en": "Ten binary pieces: one thousand twenty-four combinations.",
+          "imagen": "A neat row of ten simple light switches on a white wall, some up and some down, clean bright light",
+          "rotulo": {
+            "es": "2¹⁰ = 1.024",
+            "en": "2¹⁰ = 1,024"
+          },
+          "visual": "animacion",
+          "animacion": {
+            "tipo": "numero",
+            "desde": 0,
+            "hasta": 1024,
+            "unidad": {
+              "es": "combinaciones",
+              "en": "combinations"
+            }
+          }
+        },
+        {
+          "es": "Diez ternarias: ¡cincuenta y nueve mil cuarenta y nueve!",
+          "en": "Ten ternary ones: fifty-nine thousand forty-nine!",
+          "imagen": "An explosion of thousands of tiny glowing particles bursting outward from a small cube, fireworks-like, deep blue background, high speed photography",
+          "rotulo": {
+            "es": "3¹⁰ = 59.049",
+            "en": "3¹⁰ = 59,049"
+          },
+          "visual": "animacion",
+          "animacion": {
+            "tipo": "numero",
+            "desde": 0,
+            "hasta": 59049,
+            "unidad": {
+              "es": "combinaciones",
+              "en": "combinations"
+            }
+          }
+        }
+      ],
+      "es": "Con tres estados, cada pieza guarda más información. Diez piezas binarias: mil veinticuatro combinaciones. Diez ternarias: ¡cincuenta y nueve mil cuarenta y nueve!",
+      "en": "With three states, each piece stores more information. Ten binary pieces: one thousand twenty-four combinations. Ten ternary ones: fifty-nine thousand forty-nine!",
+      "imagenes": [
+        "Two glass jars on a table, the left one half filled with marbles, the right one overflowing with marbles, soft studio light, shallow depth of field",
+        "A neat row of ten simple light switches on a white wall, some up and some down, clean bright light",
+        "An explosion of thousands of tiny glowing particles bursting outward from a small cube, fireworks-like, deep blue background, high speed photography"
+      ]
+    },
+    {
+      "escenas": [
+        {
+          "es": "En dos mil diecinueve, en Texas, crearon un transistor",
+          "en": "In twenty nineteen, Texas engineers built a transistor",
+          "imagen": "Macro photograph of a tiny experimental transistor on a silicon wafer under a microscope in a university clean room, purple and amber light reflections",
+          "rotulo": {
+            "es": "TEXAS, 2019",
+            "en": "TEXAS, 2019"
+          },
+          "visual": "video",
+          "video": "microchip microscope laboratory"
+        },
+        {
+          "es": "con estados intermedios entre el cero y el uno.",
+          "en": "with in-between states between zero and one.",
+          "imagen": "A row of five identical light bulbs on a dark background, glowing at increasing brightness from completely off to fully bright, studio photography",
+          "rotulo": {
+            "es": "ENTRE 0 Y 1",
+            "en": "BETWEEN 0 AND 1"
+          }
+        },
+        {
+          "es": "Y otros chips calculan como neuronas.",
+          "en": "And other chips compute like neurons.",
+          "imagen": "A computer chip whose circuit lines morph into a living network of glowing neurons with branching dendrites, bioluminescent cyan and magenta, macro, dark background",
+          "rotulo": {
+            "es": "CHIPS NEURONA",
+            "en": "NEURON CHIPS"
+          },
+          "visual": "animacion",
+          "animacion": {
+            "tipo": "figura",
+            "forma": "red"
+          }
+        }
+      ],
+      "es": "En dos mil diecinueve, en Texas, crearon un transistor con estados intermedios entre el cero y el uno. Y otros chips calculan como neuronas.",
+      "en": "In twenty nineteen, Texas engineers built a transistor with in-between states between zero and one. And other chips compute like neurons.",
+      "imagenes": [
+        "Macro photograph of a tiny experimental transistor on a silicon wafer under a microscope in a university clean room, purple and amber light reflections",
+        "A row of five identical light bulbs on a dark background, glowing at increasing brightness from completely off to fully bright, studio photography",
+        "A computer chip whose circuit lines morph into a living network of glowing neurons with branching dendrites, bioluminescent cyan and magenta, macro, dark background"
+      ]
+    },
+    {
+      "escenas": [
+        {
+          "es": "Los memristores recuerdan y calculan en un mismo sitio.",
+          "en": "Memristors remember and compute in the same place.",
+          "imagen": "A tiny crossbar grid of nanoscale wires on a chip, glowing intersections like stars, electron microscope style, metallic silver and gold, macro",
+          "rotulo": {
+            "es": "MEMORIA = CÁLCULO",
+            "en": "MEMORY = COMPUTE"
+          },
+          "visual": "foto",
+          "foto": "Memristor"
+        },
+        {
+          "es": "Un prototipo fue cien veces más eficiente que una GPU.",
+          "en": "One prototype was a hundred times more efficient than a GPU.",
+          "imagen": "A tiny chip resting next to a huge hot graphics card, the card glowing red with heat haze, the chip cool and blue, side by side comparison, studio light",
+          "rotulo": {
+            "es": "×100 EFICIENCIA",
+            "en": "×100 EFFICIENCY"
+          },
+          "visual": "animacion",
+          "animacion": {
+            "tipo": "barras",
+            "valores": [
+              {
+                "nombre": {
+                  "es": "GPU",
+                  "en": "GPU"
+                },
+                "valor": 1
+              },
+              {
+                "nombre": {
+                  "es": "Memristor",
+                  "en": "Memristor"
+                },
+                "valor": 100
+              }
+            ]
+          }
+        },
+        {
+          "es": "Tu cerebro lo hace con veinte vatios.",
+          "en": "Your brain does it on twenty watts.",
+          "imagen": "A translucent human brain model glowing softly from inside next to a small dim light bulb of the same brightness, dark background, cinematic macro",
+          "rotulo": {
+            "es": "20 VATIOS",
+            "en": "20 WATTS"
+          }
+        }
+      ],
+      "es": "Los memristores recuerdan y calculan en un mismo sitio. Un prototipo fue cien veces más eficiente que una GPU. Tu cerebro lo hace con veinte vatios.",
+      "en": "Memristors remember and compute in the same place. One prototype was a hundred times more efficient than a GPU. Your brain does it on twenty watts.",
+      "imagenes": [
+        "A tiny crossbar grid of nanoscale wires on a chip, glowing intersections like stars, electron microscope style, metallic silver and gold, macro",
+        "A tiny chip resting next to a huge hot graphics card, the card glowing red with heat haze, the chip cool and blue, side by side comparison, studio light",
+        "A translucent human brain model glowing softly from inside next to a small dim light bulb of the same brightness, dark background, cinematic macro"
+      ]
+    },
+    {
+      "escenas": [
+        {
+          "es": "Mi apuesta: la IA del futuro pensará en capas,",
+          "en": "My bet: future AI will think in layers,",
+          "imagen": "A futuristic chip built like a glass skyscraper, many stacked transparent layers connected by vertical beams of light, floating in darkness, cinematic wide shot",
+          "rotulo": {
+            "es": "MI APUESTA",
+            "en": "MY BET"
+          }
+        },
+        {
+          "es": "binario, analógico y cuántico juntos. Sígueme para más.",
+          "en": "binary, analog and quantum together. Follow for more.",
+          "imagen": "Three different glowing processors, one sharp-edged blue cube, one smooth flowing liquid orb, one shimmering crystal, merging into a single structure, dark studio, cinematic",
+          "rotulo": {
+            "es": "SÍGUEME",
+            "en": "FOLLOW"
+          }
+        },
+        {
+          "es": "Porque, por ahora, todavía…",
+          "en": "Because, for now, still…",
+          "imagen": "Extreme close-up of a smartphone circuit board under a macro lens, tiny glowing switches flickering, cold blue light, slow fade to darkness",
+          "rotulo": {
+            "es": "POR AHORA…",
+            "en": "FOR NOW…"
+          }
+        }
+      ],
+      "es": "Mi apuesta: la IA del futuro pensará en capas, binario, analógico y cuántico juntos. Sígueme para más. Porque, por ahora, todavía…",
+      "en": "My bet: future AI will think in layers, binary, analog and quantum together. Follow for more. Because, for now, still…",
+      "imagenes": [
+        "A futuristic chip built like a glass skyscraper, many stacked transparent layers connected by vertical beams of light, floating in darkness, cinematic wide shot",
+        "Three different glowing processors, one sharp-edged blue cube, one smooth flowing liquid orb, one shimmering crystal, merging into a single structure, dark studio, cinematic",
+        "Extreme close-up of a smartphone circuit board under a macro lens, tiny glowing switches flickering, cold blue light, slow fade to darkness"
+      ]
+    }
+  ],
+  "titulo": {
+    "es": "¿Y si los chips dejaran de pensar en 0 y 1? 🧠 #shorts",
+    "en": "What if chips stopped thinking in 0s and 1s? 🧠 #shorts"
+  },
+  "resumen": {
+    "es": "Los ordenadores piensan en ceros y unos, pero no tiene por qué ser así. De la computadora ternaria Setun de 1958 a transistores con estados intermedios y memristores que calculan como neuronas: otras formas de pensar para las máquinas, y una apuesta propia sobre el futuro de la IA.",
+    "en": "Computers think in zeros and ones, but it doesn't have to be that way. From the 1958 ternary computer Setun to transistors with in-between states and memristors that compute like neurons: other ways for machines to think, plus my own bet on the future of AI."
+  },
+  "descripcion": {
+    "es": "Los ordenadores piensan en ceros y unos, pero no tiene por qué ser así. De la computadora ternaria Setun de 1958 a transistores con estados intermedios y memristores que calculan como neuronas: otras formas de pensar para las máquinas, y una apuesta propia sobre el futuro de la IA.\n\nLa parte final («mi apuesta») es una opinión sobre el futuro, no un hecho.\n\nFuentes:\n• https://news.utdallas.edu/science-technology/future-shrinking-transistor-2019/\n• https://www.tandfonline.com/doi/full/10.1080/23746149.2026.2732088\n• https://pubs.rsc.org/en/content/articlehtml/2025/na/d5na00045a\nVoz y parte de las imágenes generadas con IA.\n\n#IA #InteligenciaArtificial #Tecnologia #Ciencia #shorts",
+    "en": "Computers think in zeros and ones, but it doesn't have to be that way. From the 1958 ternary computer Setun to transistors with in-between states and memristors that compute like neurons: other ways for machines to think, plus my own bet on the future of AI.\n\nThe final part (\"my bet\") is an opinion about the future, not a fact.\n\nSources:\n• https://news.utdallas.edu/science-technology/future-shrinking-transistor-2019/\n• https://www.tandfonline.com/doi/full/10.1080/23746149.2026.2732088\n• https://pubs.rsc.org/en/content/articlehtml/2025/na/d5na00045a\nVoice and some images generated with AI.\n\n#AI #ArtificialIntelligence #Tech #Science #shorts"
+  },
+  "categoria": "ia",
+  "fecha": "2026-12-22",
+  "fuente_principal": "https://news.utdallas.edu/science-technology/future-shrinking-transistor-2019/",
+  "fuentes": [
+    "https://news.utdallas.edu/science-technology/future-shrinking-transistor-2019/",
+    "https://www.tandfonline.com/doi/full/10.1080/23746149.2026.2732088",
+    "https://pubs.rsc.org/en/content/articlehtml/2025/na/d5na00045a"
+  ],
+  "verificacion": "Guion escrito y verificado en una sesión de Claude contra las fuentes (Setun 1958, transistor multivalor de UT Dallas 2019, revisión de memristores 2026). 2^10=1024, 3^10=59049."
+}
