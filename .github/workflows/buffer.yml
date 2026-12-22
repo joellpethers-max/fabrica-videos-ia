@@ -27,4 +27,4 @@ jobs:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
         run: |
           [ -n "$BUFFER_API_KEY" ] || { echo "::error::Falta el secreto BUFFER_API_KEY"; exit 1; }
-          python3 fabrica/subir_buffer.py --comprobar prueba.mp4
+          python3 fabrica/subir_buffer.py --estados --comprobar prueba.mp4

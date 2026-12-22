@@ -93,10 +93,26 @@ def comprobar(video):
     print("BUFFER LISTO: clave, permisos y TikTok conectados")
 
 
+def estados():
+    """Estado real en TikTok de los últimos videos enviados a Buffer."""
+    cal = json.loads((Path(__file__).resolve().parent.parent / "videos" / "calendario.json").read_text(encoding="utf-8"))
+    for hora, v in [x for x in sorted(cal.items()) if x[1].get("buffer")][-6:]:
+        try:
+            q = _gql("query($i: PostInput!) { post(input: $i) { status externalLink error { message } } }", i={"id": v["buffer"]})["post"]
+            print(f"TIKTOK {hora} {v['tema']}: {q['status']} {q.get('externalLink') or ''} {(q.get('error') or {}).get('message', '')}")
+        except RuntimeError as e:
+            print(f"TIKTOK {hora} {v['tema']}: no se pudo consultar ({e})")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--comprobar", required=True, metavar="VIDEO")
+    ap.add_argument("--comprobar", metavar="VIDEO")
+    ap.add_argument("--estados", action="store_true", help="cómo salieron los últimos videos en TikTok")
+    a = ap.parse_args()
     try:
-        comprobar(Path(ap.parse_args().comprobar))
+        if a.estados:
+            estados()
+        if a.comprobar:
+            comprobar(Path(a.comprobar))
     except (RuntimeError, OSError) as e:
         sys.exit(f"::error::{e}")
