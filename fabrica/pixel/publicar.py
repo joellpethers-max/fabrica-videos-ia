@@ -40,6 +40,7 @@ def pendiente():
 
 def subir(carpeta):
     sys.path.insert(0, str(AQUI.parent))
+    import subir_buffer
     import subir_tiktok
     import subir_youtube
     mp4 = next(Path(carpeta).glob("*-es.mp4"))
@@ -53,7 +54,14 @@ def subir(carpeta):
     cal[hueco] = {"tema": mp4.stem.removesuffix("-es"), "youtube": vid}
     guardar = lambda: CALENDARIO.write_text(json.dumps(dict(sorted(cal.items())), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     guardar()
-    if os.environ.get("TIKTOK_REFRESH_TOKEN", "").strip():
+    if os.environ.get("BUFFER_API_KEY", "").strip():
+        try:  # vía principal: Buffer lo publica en TikTok, público y a la misma hora que YouTube
+            cal[hueco]["buffer"] = subir_buffer.programar(mp4, hueco)
+            cal[hueco]["tiktok"] = "programado con Buffer"
+        except Exception as e:  # noqa: BLE001
+            print(f"::warning::Buffer falló: {e}")
+        guardar()
+    if "buffer" not in cal[hueco] and os.environ.get("TIKTOK_REFRESH_TOKEN", "").strip():
         try:  # TikTok nunca debe tumbar YouTube
             subir_tiktok.subir(mp4, config.get("tiktok_privacidad", "SELF_ONLY"))
             reg = json.loads(subir_youtube.REGISTRO.read_text()).get(f"tiktok:{mp4.name}", {})

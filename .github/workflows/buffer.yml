@@ -1,0 +1,30 @@
+name: Probar Buffer (no publica)
+
+# Comprueba la clave BUFFER_API_KEY, sus permisos y que TikTok esté conectado. Crea un borrador y lo borra.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [fabrica/subir_buffer.py, .github/workflows/buffer.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Video de prueba
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends ffmpeg; }
+          ffmpeg -loglevel error -f lavfi -i testsrc2=s=1080x1920:r=30:d=4 -f lavfi -i sine=440:d=4 -pix_fmt yuv420p -c:a aac prueba.mp4
+      - name: Comprobar
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          [ -n "$BUFFER_API_KEY" ] || { echo "::error::Falta el secreto BUFFER_API_KEY"; exit 1; }
+          python3 fabrica/subir_buffer.py --comprobar prueba.mp4
