@@ -44,15 +44,21 @@ jobs:
             echo "saltar=1" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Instalar ffmpeg
+      - name: Instalar ffmpeg y Manim
         if: steps.hecho.outputs.saltar != '1'
         run: |
           for i in 1 2 3; do
             sudo apt-get update -qq || true
-            sudo apt-get install -y -qq --no-install-recommends ffmpeg && break
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg libpango1.0-dev libcairo2-dev pkg-config && break
             sleep 15
           done
           ffmpeg -version | head -1
+          # Manim (animaciones matemáticas). Si no se instala, esas escenas usan imagen IA: no tumba el día.
+          if python3 -m venv "$HOME/manim" && "$HOME/manim/bin/pip" install -q manim; then
+            echo "MANIM_PYTHON=$HOME/manim/bin/python" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Manim no se pudo instalar; las animaciones se sustituyen por imágenes IA"
+          fi
 
       - name: Crear y subir el video del día
         if: steps.hecho.outputs.saltar != '1'
@@ -63,6 +69,7 @@ jobs:
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}

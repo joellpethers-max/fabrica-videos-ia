@@ -21,7 +21,7 @@ HASHTAGS = {"ia": {"es": "#IA #InteligenciaArtificial #Tecnologia #Ciencia #shor
                    "en": "#AI #ArtificialIntelligence #Tech #Science #shorts"},
             "matematicas": {"es": "#Matematicas #Ciencia #IA #Curiosidades #shorts",
                             "en": "#Math #Science #AI #Mathematics #shorts"}}
-AVISO_IA = {"es": "Imágenes y voz generadas con IA.", "en": "Images and voice generated with AI."}
+AVISO_IA = {"es": "Voz y parte de las imágenes generadas con IA.", "en": "Voice and some images generated with AI."}
 
 ESTILO = {
     "ia": "noticias de inteligencia artificial: lo nuevo, lo sorprendente y por qué importa a la gente normal",
@@ -40,8 +40,14 @@ Texto:
 
 REGLAS
 - Cada clip: un texto en español ("es") y en inglés ("en") de {pmin} a {pmax} palabras (si no, no cabe en 10 s).
-- Clip 1: gancho brutal en la primera frase (una pregunta o un dato que choque). Clips 2-5: la historia, con un
-  giro o dato sorprendente en el clip 3 o 4. Clip 6: conclusión + "Sígueme para más" / "Follow for more".
+- GANCHO (lo que decide si la gente se queda): la PRIMERA escena del clip 1 es la frase más impactante de
+  todo el video, en 4-8 palabras, dicha desde el primer segundo, sin saludos ni "¿sabías que…?". Un dato que
+  choque o una promesa ("Una IA acaba de hacer lo que nadie logró en 300 años"). Su rótulo, la cifra clave.
+- Clips 2-5: la historia, con un giro o dato sorprendente en el clip 3 o 4 ("pero hay un problema…").
+  Cada clip termina abriendo una pregunta que el siguiente responde (que nadie quiera irse).
+- Clip 6: la conclusión y "Sígueme para más" / "Follow for more" en la escena 2. La ÚLTIMA escena es una frase
+  que enlaza con la primera, para que al repetirse el video suene continuo (bucle): por ejemplo, si el video
+  empieza "Una IA acaba de resolver…", terminar con "…y todo empezó porque".
 - Español neutro, frases cortas, tono enérgico. Números escritos con palabras (la voz los lee mejor).
 - Si algo es una afirmación aún no confirmada (por ejemplo, una demostración sin revisar), dilo así:
   "afirma", "según", "todavía se está revisando". Nada de exagerar ni inventar.
@@ -60,7 +66,7 @@ REGLAS
 - ROTULO de cada escena (es y en): el dato clave de ese trozo en 1-3 palabras, máximo 18 caracteres, para
   mostrarlo en grande en pantalla (una cifra con unidades, una palabra fuerte, una comparación: "1 MILLÓN $",
   "300 AÑOS", "¡EN 2 HORAS!", "IA vs HUMANOS"). Aquí sí se pueden usar cifras. Sin emojis.
-- Título (es/en): máximo 80 caracteres, con un emoji y #shorts al final.
+- Título (es/en): máximo 80 caracteres, con un emoji y #shorts al final (después se elige el mejor de 5).
 - Resumen (es/en): 2-3 frases que resuman el video, sin enlaces ni hashtags.
 
 Responde SOLO con este JSON:
@@ -100,6 +106,9 @@ Responde SOLO JSON: {{"indice": <número>, "motivo": "..."}}"""
 PLANTILLA_MODERAR = """Revisa este guion de un video corto para YouTube y TikTok. ¿Es apto para todo público y cumple las
 normas de la plataforma (sin odio, violencia gráfica, contenido sexual, desinformación peligrosa, ataques a
 personas, política partidista ni consejos médicos o financieros)?
+IMPORTANTE: el guion cuenta una noticia RECIENTE (puede ser posterior a lo que tú sabes) y ya fue verificado
+frase a frase contra el artículo original. NO juzgues si los hechos son ciertos según tu conocimiento: no lo
+rechaces por "no conocer" un descubrimiento. Solo rechaza por las normas de arriba.
 
 {guion}
 
@@ -107,48 +116,134 @@ Responde SOLO JSON: {{"ok": true o false, "motivo": "..."}}"""
 
 
 PLANTILLA_ARTE = """Eres director de arte y de fotografía de videos virales (YouTube Shorts / TikTok) sobre {estilo}.
-Para cada escena tienes la frase que dice la voz y una idea de imagen. Escribe el prompt definitivo (en inglés)
-para un generador de imágenes fotorrealista (FLUX), de 40 a 80 palabras, que:
-- Muestre de forma LITERAL y obvia lo que dice la frase: el objeto o la acción real, o una analogía física
-  súper gráfica (cantidades = montones o filas de objetos; tiempo = relojes, calendarios, polvo, telarañas;
-  comparación = dos cosas lado a lado; avance = algo rompiéndose, encajando o encendiéndose).
-- Tenga escenografía concreta y correcta para el tema (laboratorio real, aula con pizarra, centro de datos,
-  quirófano, fondo marino, oficina, ciudad, etc.), con un sujeto principal claro en primer plano.
-- Indique cámara (primer plano, plano general, picado, contrapicado, macro), lente y luz, y una paleta viva.
-- Sea realista como una foto o un fotograma de película, entretenido y llamativo.
-- SIN letras, palabras, números escritos, pantallas con texto, logotipos ni personas reales reconocibles
-  (personas anónimas, de espaldas o con las caras fuera de plano).
-- EVITA lo que el generador hace mal: pizarras, papeles, libros abiertos o pantallas con escritura (sale texto
-  deforme; usa pizarras vacías vistas de lejos, objetos 3D, maquetas o luces en su lugar), primeros planos de
-  manos o dedos (usa objetos solos o personas en plano general), y multitudes de caras.
-- Mantenga coherencia visual entre escenas (mismo tipo de luz y ambiente en todo el video).
+Para cada escena tienes la frase que dice la voz y una idea de imagen. Decide el MEJOR medio para que el
+espectador vea exactamente lo que se dice, de lo más real y exacto a lo menos:
+- "animacion": cuando la frase da una cifra, una fórmula, una comparación de cantidades, una curva o una forma
+  geométrica. Es exacta y muy clara. Úsala sobre todo en matemáticas (2 a 5 por video), y en IA para cifras.
+  Tipos (da SOLO datos, nada de código):
+    {{"tipo": "numero", "desde": 0, "hasta": 300, "unidad": {{"es": "años sin resolver", "en": "years unsolved"}}}}
+    {{"tipo": "ecuacion", "texto": "x² + y² = z²"}}  (símbolos unicode, máximo 30 caracteres)
+    {{"tipo": "grafica", "funcion": "x**2 - 2", "xmin": -3, "xmax": 3, "etiqueta": {{"es": "...", "en": "..."}}}}
+       (funcion solo con x, números, + - * / ** y sin cos tan exp log sqrt abs)
+    {{"tipo": "barras", "valores": [{{"nombre": {{"es": "Humanos", "en": "Humans"}}, "valor": 300}},
+                                   {{"nombre": {{"es": "IA", "en": "AI"}}, "valor": 2}}]}}  (2 a 4 barras)
+    {{"tipo": "figura", "forma": "circulo|triangulo|cuadrado|hexagono|red|espiral"}}
+  Las cifras deben ser EXACTAMENTE las de la frase.
+- "foto": cuando la frase nombra algo REAL y concreto que existe en fotos (una persona famosa, un matemático
+  histórico, una universidad, un lugar, un objeto o chip concreto). "foto" = el título EXACTO del artículo de
+  Wikipedia en inglés sobre eso (por ejemplo "Henri Poincaré", "Princeton University", "Nvidia").
+- "video": cuando sirve una toma real genérica en movimiento (gente programando, centro de datos, laboratorio,
+  ciudad, cohete, cerebro en resonancia, estudiantes en clase). "video" = 2-4 palabras en inglés para buscar
+  en un banco de videos (por ejemplo "data center servers", "scientist laboratory").
+- "ia": lo imaginado o simbólico que no existe en foto ni video (un robot resolviendo un problema, una esfera
+  de 4 dimensiones, una analogía visual).
+Usa una mezcla variada: no repitas el mismo medio más de 3 escenas seguidas.
+
+Además, para TODAS las escenas escribe "prompt": el prompt definitivo en inglés para un generador de imágenes
+fotorrealista (FLUX), de 40 a 80 palabras, que se usará si el medio elegido no está disponible:
+- Muestra de forma LITERAL y obvia lo que dice la frase (objeto, acción o analogía física súper gráfica).
+- Escenografía concreta y correcta, sujeto principal claro, cámara, lente, luz y paleta viva; realista.
+- SIN letras, palabras, números escritos, pantallas con texto, logotipos ni personas reales reconocibles.
+- EVITA pizarras, papeles o pantallas con escritura, primeros planos de manos y multitudes de caras.
+- Coherencia visual entre escenas.
 
 ESCENAS:
 {escenas}
 
-Responde SOLO JSON: {{"prompts": ["...", "..."]}} con exactamente {n} prompts en el mismo orden."""
+Responde SOLO JSON: {{"escenas": [{{"visual": "animacion|foto|video|ia", "animacion": {{...}} o null,
+  "foto": "..." o "", "video": "..." o "", "prompt": "..."}}, ...]}} con exactamente {n} escenas en orden."""
+
+PLANTILLA_TITULOS = """Eres experto en títulos virales de YouTube Shorts y TikTok de divulgación sobre {estilo}.
+Este es el video (resumen y primera frase):
+Resumen: {resumen}
+Gancho: {gancho}
+Hechos de la fuente (no exageres más allá de esto): {hechos}
+
+Escribe 5 títulos distintos en español y 5 en inglés (máximo 70 caracteres sin contar el emoji), usando
+técnicas probadas: curiosidad ("lo que nadie esperaba"), una cifra concreta, contraste (humanos vs IA),
+urgencia ("acaba de"). Prohibido mentir o prometer más de lo que el video cuenta. Con 1 emoji, sin hashtags.
+Después elige el que más clics conseguiría sin ser engañoso.
+
+Responde SOLO JSON: {{"es": ["...", ...], "en": ["...", ...], "mejor_es": <índice 0-4>, "mejor_en": <índice 0-4>}}"""
 
 
 def dirigir_arte(g, categoria):
-    """Convierte las ideas de imagen en tomas fotográficas detalladas. Si falla, se quedan las originales."""
+    """Elige el medio de cada escena (animación, foto real, video real o imagen IA) y escribe el prompt de IA.
+    Si falla, todas las escenas se quedan con imagen IA y la idea original."""
     escenas = [e for c in g["clips"] for e in c.get("escenas", [])]
     if not escenas:
         return
     lista = "\n".join(f"{k + 1}. Frase: \"{e.get('es', '')}\" | Idea: {e.get('imagen', '')}"
                        for k, e in enumerate(escenas))
     try:
-        r = gemini(PLANTILLA_ARTE.format(estilo=ESTILO[categoria], escenas=lista, n=len(escenas)), temperatura=0.6)
-        prompts = r.get("prompts") if isinstance(r, dict) else None
-        if isinstance(prompts, list) and len(prompts) == len(escenas) and all(
-                isinstance(x, str) and len(x) > 30 for x in prompts):
-            for e, nuevo in zip(escenas, prompts):
-                e["idea"], e["imagen"] = e.get("imagen", ""), re.sub(r"\s+", " ", nuevo).strip()[:900]
-            normalizar(g)
-            print("  Director de arte: prompts fotográficos listos")
-        else:
+        r = gemini(PLANTILLA_ARTE.format(estilo=ESTILO[categoria], escenas=lista, n=len(escenas)), temperatura=0.5)
+        nuevas = r.get("escenas") if isinstance(r, dict) else None
+        if not (isinstance(nuevas, list) and len(nuevas) == len(escenas) and all(isinstance(x, dict) for x in nuevas)):
             print("  Director de arte: respuesta no válida; uso las ideas originales")
+            return
+        cuenta = {}
+        for e, n in zip(escenas, nuevas):
+            prompt = n.get("prompt")
+            if isinstance(prompt, str) and len(prompt) > 30:
+                e["idea"], e["imagen"] = e.get("imagen", ""), re.sub(r"\s+", " ", prompt).strip()[:900]
+            visual = n.get("visual") if n.get("visual") in ("animacion", "foto", "video", "ia") else "ia"
+            e["visual"] = visual
+            if visual == "animacion" and isinstance(n.get("animacion"), dict):
+                e["animacion"] = n["animacion"]
+            elif visual == "foto" and isinstance(n.get("foto"), str) and n["foto"].strip():
+                e["foto"] = n["foto"].strip()[:80]
+            elif visual == "video" and isinstance(n.get("video"), str) and n["video"].strip():
+                e["video"] = n["video"].strip()[:60]
+            else:
+                e["visual"] = "ia"
+            cuenta[e["visual"]] = cuenta.get(e["visual"], 0) + 1
+        normalizar(g)
+        print("  Director de arte:", ", ".join(f"{v} {k}" for k, v in cuenta.items()))
     except RuntimeError as e:
         print(f"  Director de arte no disponible ({e}); uso las ideas originales")
+
+
+PLANTILLA_TITULOS_VERIFICAR = """Eres verificador de datos. Para cada TÍTULO, decide si es fiel a la FUENTE: no afirma más de
+lo que la fuente dice (por ejemplo, "resolvió" cuando solo avanzó, "rompe" cuando solo debilita, cifras o
+protagonistas que no aparecen). Un título llamativo está bien si es verdad.
+Título verificado de referencia: {referencia}
+
+FUENTE:
+\"\"\"{texto}\"\"\"
+
+TÍTULOS:
+{lista}
+
+Responde SOLO JSON: {{"fieles": [<números de los títulos fieles>]}}"""
+
+
+def titulos_virales(g, categoria, texto_fuente):
+    """Genera 5 títulos por idioma y se queda con el mejor. Si falla, se mantiene el del guion."""
+    try:
+        gancho = g["clips"][0]["escenas"][0]
+        r = gemini(PLANTILLA_TITULOS.format(estilo=ESTILO[categoria], resumen=g["resumen"]["es"],
+                                            gancho=gancho.get("es", ""), hechos=texto_fuente[:2500]),
+                   temperatura=0.8)
+        for i in ("es", "en"):
+            opciones = r.get(i) if isinstance(r, dict) else None
+            k = r.get(f"mejor_{i}") if isinstance(r, dict) else None
+            if not (isinstance(opciones, list) and opciones):
+                continue
+            opciones = [re.sub(r"#\w+|https?://\S+|[<>]", "", str(t)).strip() for t in opciones[:5]]
+            # otro Gemini comprueba que no exageren; el elegido debe estar entre los fieles
+            v = gemini(PLANTILLA_TITULOS_VERIFICAR.format(
+                referencia=g["titulo"][i], texto=texto_fuente[:6000],
+                lista="\n".join(f"{n}. {t}" for n, t in enumerate(opciones))), temperatura=0)
+            fieles = [n for n in (v.get("fieles") if isinstance(v, dict) else []) or []
+                      if isinstance(n, int) and 0 <= n < len(opciones) and 10 <= len(opciones[n]) <= 85]
+            if not fieles:
+                print(f"  Títulos {i}: ninguno pasó la verificación; uso el del guion")
+                continue
+            elegido = k if k in fieles else fieles[0]
+            print(f"  Título {i}: {opciones[elegido]}")
+            g["titulo"][i] = opciones[elegido]
+    except (RuntimeError, KeyError, IndexError, TypeError) as e:
+        print(f"  Títulos virales no disponibles ({e}); uso los del guion")
 
 
 def _slug(s):
@@ -299,6 +394,7 @@ def crear_tema(categoria, candidatos):
             if intento:
                 raise
             print(f"  Reintento del guion completo: {e}")
+    titulos_virales(g, categoria, c["texto"])
     dirigir_arte(g, categoria)
     g["descripcion"] = descripcion(g, categoria, c["url"])
     titulo = g["titulo"]

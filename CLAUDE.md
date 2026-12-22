@@ -6,19 +6,22 @@ Responde al usuario en español.
 
 ## Funciona sola, sin Claude
 La fábrica corre cada día en **GitHub Actions** (`.github/workflows/diario.yml`) a las **23:38 UTC
-(17:38 en Ciudad de México)**. No necesita a Claude: todo lo hace `python3 fabrica/diario.py` con Gemini (gratis).
+(20:38 en UTC-3, hora del dueño)**, con respaldo a las 02:17 UTC (no repite el día). No necesita a Claude: todo lo hace `python3 fabrica/diario.py` con Gemini (gratis).
 
 | Paso | Archivo | Qué hace |
 |---|---|---|
 | 1. Investigar | `fabrica/investigar.py` | Hacker News (lo más votado de 14 días), Quanta Magazine y, si no hay noticias de matemáticas, un problema clásico de Wikipedia. Descarga el texto del artículo. |
 | 2. Guion | `fabrica/guionista.py` | Gemini elige el candidato más viral, escribe 6 clips ES/EN solo con datos del artículo, otro Gemini lo verifica contra la fuente (incluido el título), se comprueba el formato y se pasa una moderación. La descripción la arma el código (resumen + fuente + aviso de IA + hashtags). |
-| 3. Video | `fabrica/crear_video.py` | Imágenes de Pollinations (gratis: 1 cada 45 s), voz Gemini TTS (respaldo ElevenLabs), subtítulos palabra a palabra, transiciones, música, 1080x1920. |
-| 4. Subir | `fabrica/subir_youtube.py` | YouTube, privado hasta que la app esté auditada (`config.json` → `youtube_publico`). |
+| 3. Video | `fabrica/crear_video.py` | Un medio por escena, lo más real posible: animación exacta (`animaciones.py`, Manim), foto real (`medios.py`: Wikipedia/Wikimedia Commons), video real (Pixabay, con `PIXABAY_API_KEY`) o imagen IA (Cloudflare flux-2-klein-4b, ≈60 imágenes/día gratis; flux-2-dev y klein-9b gastan 10-35 veces más cupo → Pollinations). Gemini revisa cada medio mirándolo. Voz Gemini TTS (respaldo ElevenLabs), subtítulos palabra a palabra, transiciones, música, 1080x1920. Créditos de fotos/videos reales en la descripción. |
+| 4. Subir | `fabrica/subir_youtube.py`, `fabrica/subir_tiktok.py` | YouTube público (`config.json` → `youtube_publico`); TikTok privado hasta que aprueben la app. |
 
 **Formato del tema:** cada clip tiene 3 `escenas`. Cada escena trae su trozo de narración (`es`/`en`),
 una `imagen` que muestra literalmente ese trozo con un ejemplo visual concreto, y un `rotulo` (el dato clave en grande).
 La imagen y el rótulo cambian justo cuando la voz empieza ese trozo (marcas de tiempo por palabra).
-Si Pollinations no responde, la imagen se sustituye por un fondo fractal (respaldo).
+El director de arte (Gemini) añade a cada escena `visual` (`animacion`/`foto`/`video`/`ia`) y sus datos:
+`animacion` = spec de datos (numero, ecuacion, grafica, barras, figura; nunca código), `foto` = título del
+artículo de Wikipedia o búsqueda de Commons, `video` = palabras para Pixabay. Si un medio falla, se usa la imagen IA.
+Mejoras virales: gancho en la primera escena, bucle final que enlaza con el inicio, 5 títulos y se elige el mejor.
 
 La categoría alterna por día (par: IA, impar: matemáticas). Los mp4 quedan 30 días como artefacto del run;
 el tema (`temas/`) y el registro de subidas (`videos/subidos.json`) se guardan en el repo.

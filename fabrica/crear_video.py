@@ -4,9 +4,10 @@
 Uso:  python3 fabrica/crear_video.py temas/NNN-slug.json [--idiomas es,en]
 
 Pasos por tema:
-  1. Imágenes IA (Pollinations, gratis) -> 2 por clip, compartidas entre idiomas.
+  1. Un medio por escena, lo más real posible: animación exacta (Manim), foto real (Wikimedia Commons),
+     video real (Pixabay) o, si no hay, imagen IA (Cloudflare FLUX). Gemini revisa mirando que encaje.
   2. Voz: Gemini TTS (gratis) y, si se agota, ElevenLabs.
-  3. Cada clip: 2 imágenes con zoom lento + voz ajustada a 10 s + subtítulos palabra a palabra.
+  3. Cada clip: 3 escenas (zoom lento o video) + voz ajustada a 10 s + subtítulos palabra a palabra.
   4. Une los clips con transición, música ambiente y "whoosh" -> salida/<slug>/<slug>-<idioma>.mp4
 """
 import argparse
@@ -19,11 +20,14 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import animaciones  # noqa: E402
+import medios  # noqa: E402
 from comun import clave, gemini  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -75,7 +79,11 @@ def imagen_respaldo(destino, seed):
 # Proveedores de imágenes, en orden: Cloudflare Workers AI (FLUX, realista, 10.000 neuronas gratis al día)
 # y Pollinations anónimo. Cada imagen la revisa Gemini mirándola; si no muestra lo que dice la narración,
 # se corrige el prompt y se repite (bucle de análisis).
-CF_MODELO = os.environ.get("CF_MODELO", "@cf/black-forest-labs/flux-2-klein-4b")
+# Cupo gratis: 10.000 neuronas/día. Por imagen 768x1344: klein-4b ≈ 160 (≈60 al día), klein-9b ≈ 1.400 (≈7)
+# y flux-2-dev ≈ 5.000+ (≈2). Por eso klein-4b; el realismo extra lo dan las fotos/videos reales y Manim.
+CF_MODELOS = [m.strip() for m in os.environ.get("CF_MODELOS", "@cf/black-forest-labs/flux-2-klein-4b").split(",")
+              if m.strip()]
+_cf_descartados = set()
 RONDAS_IMAGEN = int(os.environ.get("RONDAS_IMAGEN", "3"))
 NOTA_MINIMA = 7
 GEMINI_VISION = ["gemini-3.1-flash-lite", "gemini-3-flash-preview", "gemini-3.5-flash", "gemini-flash-latest"]
@@ -107,32 +115,40 @@ def _jpg_pequena(datos):
 def generar_cloudflare(prompt, seed):
     cuenta, token = os.environ.get("CF_ACCOUNT_ID", "").strip(), clave("CF_API_TOKEN")
     if not cuenta:
+        print("  Cloudflare: falta CF_ACCOUNT_ID")
         return None
-    url = f"https://api.cloudflare.com/client/v4/accounts/{cuenta}/ai/run/{CF_MODELO}"
     campos = {"prompt": prompt[:2000], "width": "768", "height": "1344", "seed": str(seed % 2_000_000_000)}
     limite = "----fabrica" + str(seed)
     cuerpo = b"".join(f'--{limite}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
                       for k, v in campos.items()) + f"--{limite}--\r\n".encode()
-    for intento in range(3):
-        try:
-            req = urllib.request.Request(url, data=cuerpo, headers={
-                "Authorization": f"Bearer {token}", "Content-Type": f"multipart/form-data; boundary={limite}"})
-            with urllib.request.urlopen(req, timeout=180) as r:
-                datos = r.read(30_000_000)
-            if datos[:1] == b"{":
-                d = json.loads(datos)
-                datos = base64.b64decode((d.get("result") or {}).get("image") or "")
-            if len(datos) > 20000:
-                return datos
-            print("  Cloudflare devolvió una imagen vacía")
-        except urllib.error.HTTPError as e:
-            print(f"  Cloudflare HTTP {e.code}: {e.read(300).decode('utf-8', 'replace')[:200]}")
-            if e.code in (400, 401, 403, 404):
-                return None
-            time.sleep(5 * (intento + 1))
-        except Exception as e:  # noqa: BLE001
-            print(f"  Cloudflare: {type(e).__name__} {e}")
-            time.sleep(5)
+    for modelo in CF_MODELOS:
+        if modelo in _cf_descartados:
+            continue
+        url = f"https://api.cloudflare.com/client/v4/accounts/{cuenta}/ai/run/{modelo}"
+        for intento in range(2):
+            try:
+                req = urllib.request.Request(url, data=cuerpo, headers={
+                    "Authorization": f"Bearer {token}", "Content-Type": f"multipart/form-data; boundary={limite}"})
+                with urllib.request.urlopen(req, timeout=180) as r:
+                    datos = r.read(30_000_000)
+                if datos[:1] == b"{":
+                    d = json.loads(datos)
+                    datos = base64.b64decode((d.get("result") or {}).get("image") or "")
+                if len(datos) > 20000:
+                    return datos
+                print(f"  Cloudflare ({modelo.rsplit('/', 1)[-1]}) devolvió una imagen vacía")
+            except urllib.error.HTTPError as e:
+                texto = e.read(300).decode("utf-8", "replace")
+                print(f"  Cloudflare {modelo.rsplit('/', 1)[-1]} HTTP {e.code}: {texto[:160]}")
+                if e.code in (401, 403) and "allocation" not in texto.lower():
+                    return None  # token mal: ningún modelo va a funcionar
+                if e.code in (400, 404, 429) or "allocation" in texto.lower():
+                    _cf_descartados.add(modelo)  # modelo no disponible o sin cupo: probar el siguiente
+                    break
+                time.sleep(5 * (intento + 1))
+            except Exception as e:  # noqa: BLE001
+                print(f"  Cloudflare: {type(e).__name__} {e}")
+                time.sleep(5)
     return None
 
 
@@ -397,12 +413,27 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 # ---------- 4. Clips ----------
 def toma(img, segundos, destino, acercar):
-    """Una imagen con zoom lento (Ken Burns). Recorta la marca de agua inferior."""
+    """Imagen con zoom lento (Ken Burns), clip de video real (recortado a vertical) o animación (se congela
+    el último fotograma si la escena dura más)."""
     n = int(round(segundos * FPS))
+    img = Path(img)
+    if img.suffix == ".mp4":
+        if img.name.startswith("anim"):
+            filtro = (f"scale={W}:{H},fps={FPS},tpad=stop_mode=clone:stop_duration={segundos + 1:.2f},"
+                      "setsar=1,format=yuv420p")
+            entrada = ["-i", str(img)]
+        else:
+            z = 1.0 if acercar else 1.06
+            filtro = (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+                      f"scale=iw*{z}:-2,crop={W}:{H},fps={FPS},eq=saturation=1.12:contrast=1.04,setsar=1,format=yuv420p")
+            entrada = ["-stream_loop", "-1", "-i", str(img)]
+        sh("ffmpeg", "-y", "-loglevel", "error", *entrada, "-an", "-vf", filtro, "-frames:v", str(n),
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", str(destino))
+        return
     z = f"1+0.12*on/{n}" if acercar else f"1.12-0.12*on/{n}"
     filtro = (f"crop=iw*0.94:ih*0.94:iw*0.03:0,scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase,"
               f"crop={W * 2}:{H * 2},zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-              f":d={n}:s={W}x{H}:fps={FPS},format=yuv420p")
+              f":d={n}:s={W}x{H}:fps={FPS},setsar=1,format=yuv420p")
     sh("ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-vf", filtro, "-frames:v", str(n),
        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", str(destino))
 
@@ -440,6 +471,7 @@ def clip(i, escenas, imgs, palabras, mp3, trabajo, idioma, ultimo):
     t = cortes(escenas, idioma, palabras, factor, largo)
     tomas = []
     for k, img in enumerate(imgs):
+        img = img.get(idioma) or next(iter(img.values())) if isinstance(img, dict) else img
         dest = trabajo / f"t_{idioma}_{i}_{k}.mp4"
         toma(img, t[k + 1] - t[k], dest, (i + k) % 2 == 0)
         tomas.append(dest)
@@ -452,7 +484,7 @@ def clip(i, escenas, imgs, palabras, mp3, trabajo, idioma, ultimo):
     n = len(tomas)
     sh("ffmpeg", "-y", "-loglevel", "error", *entradas, "-i", str(mp3),
        "-filter_complex",
-       "".join(f"[{k}:v]" for k in range(n)) + f"concat=n={n}:v=1[v0];[v0]ass={ass}:fontsdir={FUENTES_DIR}[v];"
+       "".join(f"[{k}:v]setsar=1[s{k}];" for k in range(n)) + "".join(f"[s{k}]" for k in range(n)) + f"concat=n={n}:v=1[v0];[v0]ass={ass}:fontsdir={FUENTES_DIR}[v];"
        f"[{n}:a]atempo={tempo:.4f},adelay=150|150,apad,atrim=0:{CLIP},asetpts=N/SR/TB[a]",
        "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
        "-c:a", "aac", "-b:a", "192k", "-ar", "44100", str(salida))
@@ -493,6 +525,93 @@ def unir(clips, destino, trabajo):
             print(f"  unir falló, reintento con menos memoria: {str(e)[:300]}")
 
 
+# ---------- Medios por escena: lo más real posible ----------
+def _vertical_con_fondo(datos, destino):
+    """Foto horizontal -> 1080x1920: la foto entera en el centro sobre la misma foto desenfocada."""
+    tmp = destino.with_suffix(".orig")
+    tmp.write_bytes(datos)
+    sh("ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp), "-filter_complex",
+       f"[0]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},gblur=sigma=40,eq=brightness=-0.18[f];"
+       f"[0]scale={W}:{int(H * 0.62)}:force_original_aspect_ratio=decrease[p];[f][p]overlay=(W-w)/2:(H-h)/2-80",
+       "-frames:v", "1", "-q:v", "2", str(destino))
+    tmp.unlink(missing_ok=True)
+
+
+def _fotograma(video_bytes, carpeta):
+    v = carpeta / "_rev.mp4"
+    v.write_bytes(video_bytes)
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", "1.2", "-i", str(v), "-frames:v", "1",
+                        "-vf", "scale=720:-2", "-f", "mjpeg", "pipe:1"], capture_output=True)
+    v.unlink(missing_ok=True)
+    return r.stdout if r.returncode == 0 else b""
+
+
+def _elegir_real(candidatos, narracion, que, carpeta, es_video=False):
+    """Revisa candidatos reales con Gemini; devuelve (bytes, credito) del mejor aprobado o (None, None)."""
+    mejor = (-1.0, None, None)
+    for datos, credito in candidatos:
+        vista = _fotograma(datos, carpeta) if es_video else datos
+        if not vista:
+            continue
+        nota, r = revisar(vista, f"real {que}: {credito}", narracion)
+        print(f"  {que} real: nota {nota:g} — {credito[:70]}")
+        if nota > mejor[0]:
+            mejor = (nota, datos, credito)
+        if nota >= NOTA_MINIMA + 1:
+            break
+    return (mejor[1], mejor[2]) if mejor[0] >= NOTA_MINIMA else (None, None)
+
+
+def medio_escena(e, trabajo, nombre, seed, idiomas):
+    """Devuelve (ruta o {idioma: ruta}, crédito). Orden: animación > foto real > video real > imagen IA."""
+    narracion = e.get("es") or e.get("en") or ""
+    visual = e.get("visual") or "ia"
+    hecho = trabajo / f"medio{nombre}.json"
+    if hecho.exists():  # rehacer un video: reutilizar lo ya elegido
+        d = json.loads(hecho.read_text())
+        rutas = {k: trabajo / v for k, v in d["rutas"].items()}
+        if all(r.exists() for r in rutas.values()):
+            return (rutas.get("*") or rutas), d.get("credito")
+
+    def listo(rutas, credito=None):
+        hecho.write_text(json.dumps({"rutas": {k: v.name for k, v in rutas.items()}, "credito": credito}))
+        return (rutas.get("*") or rutas), credito
+
+    if visual == "animacion" and animaciones.valida(e.get("animacion")):
+        print(f"Escena {nombre}: animación {e['animacion'].get('tipo')}")
+        rutas = {i: trabajo / f"anim{nombre}_{i}.mp4" for i in idiomas}
+        if all(animaciones.render(e["animacion"], i, r, 4.0) for i, r in rutas.items()):
+            return listo(rutas)
+    if visual == "foto" and e.get("foto"):
+        print(f"Escena {nombre}: foto real '{e['foto']}'")
+        datos, credito = _elegir_real(medios.fotos_wikimedia(e["foto"]), narracion, "foto", trabajo)
+        if datos:
+            dest = trabajo / f"img{nombre}.jpg"
+            _vertical_con_fondo(datos, dest)
+            return listo({"*": dest}, credito)
+    if visual == "video" and e.get("video"):
+        print(f"Escena {nombre}: video real '{e['video']}'")
+        datos, credito = _elegir_real(medios.videos_pixabay(e["video"]), narracion, "video", trabajo, True)
+        if datos:
+            dest = trabajo / f"vid{nombre}.mp4"
+            dest.write_bytes(datos)
+            return listo({"*": dest}, credito)
+    dest = trabajo / f"img{nombre}.jpg"
+    print(f"Escena {nombre}: imagen IA: {e['imagen'][:60]}…")
+    imagen(e["imagen"], dest, seed, narracion)
+    return listo({"*": dest})
+
+
+def con_creditos(descripcion, creditos, idioma):
+    if not creditos:
+        return descripcion
+    titulo = "Créditos de imágenes y videos reales:" if idioma == "es" else "Credits for real photos and footage:"
+    bloque = "\n".join("• " + c for c in creditos[:12])
+    partes = descripcion.rsplit("\n\n", 1)  # antes de los hashtags
+    return f"{partes[0]}\n\n{titulo}\n{bloque}\n\n{partes[1]}"[:4900] if len(partes) == 2 else \
+        f"{descripcion}\n\n{titulo}\n{bloque}"[:4900]
+
+
 def escenas_de(c):
     """Formato nuevo: clip con 'escenas' (frase es/en + imagen + rótulo). Antiguo: 2 'imagenes' a partes iguales."""
     if c.get("escenas"):
@@ -511,15 +630,17 @@ def producir(ruta_tema, idiomas=("es", "en")):
 
     rnd = random.Random(slug)
     escenas = [escenas_de(c) for c in tema["clips"]]
-    imgs = []
+    imgs, creditos = [], []
     for i, esc in enumerate(escenas):
         par = []
         for j, e in enumerate(esc):
-            dest = trabajo / f"img{i}{j}.jpg"
-            print(f"Imagen {i + 1}.{j + 1}: {e['imagen'][:60]}…")
-            imagen(e["imagen"], dest, rnd.randint(1, 999999), e.get("es") or e.get("en") or "")
-            par.append(dest)
+            seed = rnd.randint(1, 999999)
+            medio, credito = medio_escena(e, trabajo, f"{i}{j}", seed, idiomas)
+            if credito and credito not in creditos:
+                creditos.append(credito)
+            par.append(medio)
         imgs.append(par)
+    tema["_creditos"] = creditos
 
     resultado, errores = {}, {}
     for idioma in idiomas:
@@ -545,7 +666,8 @@ def _producir_idioma(tema, escenas, imgs, trabajo, salida, slug, idioma):
     final = salida / f"{slug}-{idioma}.mp4"
     unir(clips, final, trabajo)
     (salida / f"{slug}-{idioma}.json").write_text(json.dumps({
-        "titulo": tema["titulo"][idioma], "descripcion": tema["descripcion"][idioma]},
+        "titulo": tema["titulo"][idioma], "descripcion": con_creditos(tema["descripcion"][idioma],
+                                                                     tema.get("_creditos", []), idioma)},
         ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"LISTO: {final} ({duracion(final):.1f}s)")
     return final
