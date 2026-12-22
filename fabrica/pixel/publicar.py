@@ -63,6 +63,11 @@ def subir(carpeta):
             cal[hueco]["tiktok"] = f"falló: {str(e)[:150]}"
         guardar()
     print(f"PROGRAMADO {hueco}: https://youtu.be/{vid}")
+    if os.environ.get("GITHUB_STEP_SUMMARY"):  # la bandeja de TikTok no recibe el texto: se deja listo para copiar
+        meta = json.loads(mp4.with_suffix(".json").read_text(encoding="utf-8"))
+        texto = meta["titulo"] + "\n" + meta["descripcion"].split("\n\n")[-1]
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write(f"### Texto para TikTok\n```\n{texto}\n```\nTikTok: {cal[hueco].get('tiktok', 'sin subir')} · YouTube: https://youtu.be/{vid} ({hueco})\n")
 
 
 if __name__ == "__main__":

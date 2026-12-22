@@ -2,6 +2,7 @@ name: Videos por dentro (3 al día)
 
 # Mantiene llenos los tres horarios diarios: 13:00, 18:00 y 21:00 de Argentina (16:00, 21:00 y 00:00 UTC). Cada ejecución rellena un hueco
 # y YouTube lo publica a la hora exacta, así que da igual que GitHub arranque tarde. Las pasadas de más no hacen nada.
+# El resumen de cada ejecución trae el texto para pegar en TikTok (la bandeja solo recibe el video).
 on:
   schedule:
     - cron: "43 2 * * *"
