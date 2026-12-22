@@ -393,9 +393,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             actual = []
     if actual:
         grupos.append(actual)
-    for g in grupos:
+    for n, g in enumerate(grupos):
+        tope = grupos[n + 1][0][1] if n + 1 < len(grupos) else float("inf")  # sin pisar el grupo siguiente
         for j, (_, ini, fin) in enumerate(g):
-            sig = g[j + 1][1] if j + 1 < len(g) else fin + 0.05
+            sig = g[j + 1][1] if j + 1 < len(g) else min(fin + 0.05, tope)
             txt = " ".join(
                 ("{\\c&H00E5FF&\\fscx110\\fscy110}" + p.upper() + "{\\r}") if k == j else p.upper()
                 for k, (p, _, _) in enumerate(g))
@@ -583,7 +584,11 @@ def medio_escena(e, trabajo, nombre, seed, idiomas):
         if clip3d.exists():
             print(f"Escena {nombre}: 3D '{clip3d.stem}'")
             dest = trabajo / f"esc3d{nombre}.mp4"
-            shutil.copy(clip3d, dest)
+            if e.get("desde3d"):  # saltarse el principio del clip (segundos)
+                sh("ffmpeg", "-y", "-loglevel", "error", "-ss", str(float(e["desde3d"])), "-i", str(clip3d),
+                   "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", str(dest))
+            else:
+                shutil.copy(clip3d, dest)
             return listo({"*": dest})
         print(f"Escena {nombre}: falta {clip3d.name}; uso imagen IA")
     if visual == "animacion" and animaciones.valida(e.get("animacion")):

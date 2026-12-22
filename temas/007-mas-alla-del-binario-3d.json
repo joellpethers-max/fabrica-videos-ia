@@ -171,7 +171,8 @@
             "en": "BETWEEN 0 AND 1"
           },
           "visual": "3d",
-          "escena3d": "bombillas"
+          "escena3d": "bombillas",
+          "desde3d": 1.1
         },
         {
           "es": "Y otros chips calculan como neuronas.",
