@@ -56,7 +56,8 @@ def subir(carpeta):
     if os.environ.get("TIKTOK_REFRESH_TOKEN", "").strip():
         try:  # TikTok nunca debe tumbar YouTube
             subir_tiktok.subir(mp4, config.get("tiktok_privacidad", "SELF_ONLY"))
-            cal[hueco]["tiktok"] = "subido"
+            reg = json.loads(subir_youtube.REGISTRO.read_text()).get(f"tiktok:{mp4.name}", {})
+            cal[hueco]["tiktok"] = "en la bandeja: falta tocar Publicar" if reg.get("privacidad") == "BANDEJA" else "subido"
         except (Exception, SystemExit) as e:  # noqa: BLE001
             print(f"::warning::TikTok falló: {e}")
             cal[hueco]["tiktok"] = f"falló: {str(e)[:150]}"

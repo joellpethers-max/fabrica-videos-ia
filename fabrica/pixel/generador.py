@@ -81,7 +81,7 @@ Elegí UNA vista interior clara, con 4 a 7 piezas grandes y reconocibles que se 
 FUENTES:
 {textos}
 
-Devolvé JSON: {{"titulo": "pregunta corta y curiosa, español rioplatense, con 1 emoji, máximo 60 caracteres",
+Devolvé JSON: {{"titulo": "pregunta corta y curiosa que NOMBRE el objeto o fenómeno, español rioplatense, con 1 emoji, máximo 60 caracteres",
 "descripcion": "2 líneas separadas por \\n; la segunda aclara cualquier simplificación",
 "hashtags": "5 hashtags separados por espacios, incluí #PorDentro y #Shorts",
 "mecanismo": ["3 a 5 hechos reales, cada uno con la frase de la fuente que lo respalda"],

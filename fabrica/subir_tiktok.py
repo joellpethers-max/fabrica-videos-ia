@@ -129,12 +129,21 @@ def subir(video: Path, privacidad="SELF_ONLY"):
     tags = " ".join(t for t in meta["descripcion"].split() if t.startswith("#") and t.lower() != "#shorts")
     texto = (meta["titulo"].replace("#shorts", "").strip() + " " + tags + " #fyp").strip()[:2200]
     tam = video.stat().st_size
-    init = _pedir(f"{API}/post/publish/video/init/", json.dumps({
-        "post_info": {"title": texto, "privacy_level": privacidad, "disable_duet": False,
-                      "disable_comment": False, "disable_stitch": False, "video_cover_timestamp_ms": 1500,
-                      "is_aigc": True},
-        "source_info": {"source": "FILE_UPLOAD", "video_size": tam, "chunk_size": tam, "total_chunk_count": 1},
-    }).encode(), auth, "POST")
+    origen = {"source": "FILE_UPLOAD", "video_size": tam, "chunk_size": tam, "total_chunk_count": 1}
+    try:
+        init = _pedir(f"{API}/post/publish/video/init/", json.dumps({
+            "post_info": {"title": texto, "privacy_level": privacidad, "disable_duet": False,
+                          "disable_comment": False, "disable_stitch": False, "video_cover_timestamp_ms": 1500,
+                          "is_aigc": True},
+            "source_info": origen,
+        }).encode(), auth, "POST")
+    except RuntimeError as e:
+        if "unaudited_client" not in str(e):
+            raise
+        # App sin auditar + cuenta pública: va a la bandeja de TikTok y el dueño lo publica con un toque.
+        print("  TikTok aún no permite publicar directo: lo mando a la bandeja como borrador")
+        privacidad = "BANDEJA"
+        init = _pedir(f"{API}/post/publish/inbox/video/init/", json.dumps({"source_info": origen}).encode(), auth, "POST")
     if init.get("error", {}).get("code", "ok") != "ok":
         raise RuntimeError(f"TikTok init: {init['error']}")
     publish_id, url = init["data"]["publish_id"], init["data"]["upload_url"]
@@ -147,7 +156,7 @@ def subir(video: Path, privacidad="SELF_ONLY"):
         d = _pedir(f"{API}/post/publish/status/fetch/", json.dumps({"publish_id": publish_id}).encode(),
                    auth, "POST").get("data", {})
         estado = d.get("status", "?")
-        if estado in ("PUBLISH_COMPLETE", "FAILED"):
+        if estado in ("PUBLISH_COMPLETE", "SEND_TO_USER_INBOX", "FAILED"):
             if estado == "FAILED":
                 raise RuntimeError(f"TikTok rechazó el video: {d.get('fail_reason')}")
             break
