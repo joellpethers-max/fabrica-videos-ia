@@ -14,6 +14,7 @@ Mientras TikTok no apruebe la app, solo se puede publicar como privado (SELF_ONL
 import argparse
 import json
 import os
+import subprocess
 import sys
 import time
 import urllib.error
@@ -24,6 +25,10 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 REGISTRO = RAIZ / "videos" / "subidos.json"
 API = "https://open.tiktokapis.com/v2"
+# TikTok cambia el refresh token en cada uso y anula el anterior: el vigente se guarda aquí,
+# cifrado con TIKTOK_CLIENT_SECRET (el repositorio es público). El secreto TIKTOK_REFRESH_TOKEN
+# solo se usa si este archivo no existe o su token ya no vale.
+TOKEN_CIFRADO = RAIZ / "videos" / "tiktok_token.enc"
 REDIRECCION = "https://joellpethers-max.github.io/fabrica-videos/tiktok.html"
 
 
@@ -53,23 +58,55 @@ def _claves():
     return k, s
 
 
+def _openssl(datos: bytes, descifrar: bool) -> bytes:
+    _, secreto = _claves()
+    orden = ["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-salt", "-a", "-A",
+             "-pass", "env:TT_PASE"] + (["-d"] if descifrar else [])
+    r = subprocess.run(orden, input=datos, capture_output=True, env={**os.environ, "TT_PASE": secreto})
+    if r.returncode:
+        raise RuntimeError("No se pudo " + ("descifrar" if descifrar else "cifrar") + " el token de TikTok")
+    return r.stdout
+
+
+def guardar_refresh(token: str):
+    TOKEN_CIFRADO.parent.mkdir(exist_ok=True)
+    TOKEN_CIFRADO.write_bytes(_openssl(token.encode(), False) + b"\n")
+
+
 def conectar(codigo):
     """Cambia el código de la página tiktok.html por el refresh token (válido 365 días)."""
     k, s = _claves()
     d = _token({"client_key": k, "client_secret": s, "code": codigo.strip(),
                 "grant_type": "authorization_code", "redirect_uri": REDIRECCION})
-    print("Cuenta conectada (open_id", d.get("open_id", "?")[:8] + "…). Guarda este valor como secreto "
-          "TIKTOK_REFRESH_TOKEN en GitHub:\n")
-    print(d["refresh_token"])
+    guardar_refresh(d["refresh_token"])
+    print("Cuenta conectada (open_id", d.get("open_id", "?")[:8] + "…). Token guardado cifrado en",
+          TOKEN_CIFRADO.relative_to(RAIZ), "(haz commit de ese archivo).")
 
 
 def acceso():
     k, s = _claves()
-    r = os.environ.get("TIKTOK_REFRESH_TOKEN", "").strip()
-    if not r:
-        raise RuntimeError("Falta TIKTOK_REFRESH_TOKEN")
-    return _token({"client_key": k, "client_secret": s, "grant_type": "refresh_token",
-                   "refresh_token": r})["access_token"]
+    candidatos = []
+    if TOKEN_CIFRADO.exists():
+        try:
+            candidatos.append(_openssl(TOKEN_CIFRADO.read_bytes().strip(), True).decode().strip())
+        except RuntimeError as e:
+            print(f"  {e}; pruebo con el secreto TIKTOK_REFRESH_TOKEN")
+    env = os.environ.get("TIKTOK_REFRESH_TOKEN", "").strip()
+    if env and env not in candidatos:
+        candidatos.append(env)
+    if not candidatos:
+        raise RuntimeError("Falta el token de TikTok: conecta la cuenta con --conectar CODIGO")
+    ultimo = None
+    for r in candidatos:
+        try:
+            d = _token({"client_key": k, "client_secret": s, "grant_type": "refresh_token", "refresh_token": r})
+        except RuntimeError as e:
+            ultimo = e
+            continue
+        if d.get("refresh_token") and d["refresh_token"] != r:
+            guardar_refresh(d["refresh_token"])  # el anterior ya no vale: guardar el nuevo
+        return d["access_token"]
+    raise RuntimeError(f"{ultimo}. Hay que volver a conectar la cuenta de TikTok (--conectar CODIGO)")
 
 
 def subir(video: Path, privacidad="SELF_ONLY"):

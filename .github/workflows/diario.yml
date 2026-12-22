@@ -96,8 +96,9 @@ jobs:
           git config user.name "fabrica-videos-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # si falló, guarda solo el registro de subidas (para no repetir) y deja el tema libre para otro día
-          if [ "${{ job.status }}" = "success" ]; then git add temas videos/subidos.json; else git add videos/subidos.json || true; fi
+          if [ "${{ job.status }}" = "success" ]; then git add temas videos/subidos.json; else git add videos/subidos.json || true; fi; git add videos/tiktok_token.enc 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            git commit -m "Video diario: $(ls -t temas | head -1)"
+            if [ "${{ job.status }}" = "success" ]; then msg="Video diario: $(ls -t temas | head -1)"; else msg="Registro de un día fallido"; fi
+            git commit -m "$msg"
             git pull --rebase -q "$remoto" "$RAMA" && git push -q "$remoto" "HEAD:$RAMA"
           fi
