@@ -5,8 +5,8 @@ Cada tema = un video vertical de **1 minuto (6 clips de 10 s)** en **español y 
 Responde al usuario en español.
 
 ## Funciona sola, sin Claude
-La fábrica corre cada día en **GitHub Actions** (`.github/workflows/diario.yml`) a las **23:38 UTC
-(20:38 en UTC-3, hora del dueño)**, con respaldo a las 02:17 UTC (no repite el día). No necesita a Claude: todo lo hace `python3 fabrica/diario.py` con Gemini (gratis).
+La fábrica corre cada día en **GitHub Actions** (`.github/workflows/diario.yml`) a las **00:23 UTC
+(21:23 en UTC-3, hora del dueño)**, justo tras reiniciarse el cupo de Cloudflare, con respaldo a las 03:17 UTC (no repite el día). No necesita a Claude: todo lo hace `python3 fabrica/diario.py` con Gemini (gratis).
 
 | Paso | Archivo | Qué hace |
 |---|---|---|
