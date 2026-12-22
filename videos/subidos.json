@@ -98,5 +98,17 @@
     "privacidad": "SELF_ONLY",
     "estado": "PUBLISH_COMPLETE",
     "titulo": "¿Y si los chips dejaran de pensar en 0 y 1? 🧠 #shorts"
+  },
+  "youtube:002_por_que_no_abre_la_puerta-es.mp4": {
+    "id": "pUi8rXFWodQ",
+    "privacidad": "private",
+    "titulo": "¿Por qué no abre la puerta? 🔑",
+    "publica": "2026-12-22T21:00:00Z"
+  },
+  "tiktok:002_por_que_no_abre_la_puerta-es.mp4": {
+    "publish_id": "v_pub_file~v2-1.7722203349575059508",
+    "privacidad": "SELF_ONLY",
+    "estado": "PUBLISH_COMPLETE",
+    "titulo": "¿Por qué no abre la puerta? 🔑"
   }
 }
