@@ -92,7 +92,9 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.hueco:
         p = pendiente()
-        espera = not p and any((AQUI / "por_aprobar").glob("*.py"))  # hay videos esperando el visto bueno: se les guarda el lugar
+        # sin cola no se genera nada, salvo que config.json diga "generar_solo": true y no haya videos esperando el visto bueno
+        solo = json.loads((RAIZ / "config.json").read_text()).get("generar_solo", False)
+        espera = not p and (not solo or any((AQUI / "por_aprobar").glob("*.py")))
         print(f"HUECO={'' if espera else hueco_libre() or ''}")
         print(f"TEMA={p.relative_to(AQUI) if p else ''}")
     elif a.subir:

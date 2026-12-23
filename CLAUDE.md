@@ -9,6 +9,7 @@ Responde al usuario en español.
 - `fabrica/pixel/motor.py`: dibujo, personaje Pipo, carteles, sonido y controles. Imagen y sonido salen de la misma lista EVENTOS. **El ritmo no se repite: cada tema elige BPM, DUR, DROP y puede traer su propia `MUSICA(k)`, según cómo se mueve lo que muestra** (pedido del usuario).
 - `fabrica/pixel/cuerpo.py`: cuerpo articulado de Pipo (piel y rayos X), reformer, mini-Pipos y lupa, para los videos de pilates.
 - `fabrica/pixel/anatomia.py`: primeros planos con nombres, sarcómero, nervios y vectores (capas 1 anatomía, 2 fisiología, 3 biomecánica).
+- **Desde el 24/12/2026 el canal publica solo análisis de ejercicios de pilates reformer** (pedido del usuario). La lista está en `fabrica/pixel/pilates.txt`; `generar_solo: false` en `config.json` evita que Gemini publique otros temas.
 - `fabrica/pixel/por_aprobar/`: videos hechos que el usuario todavía no aprobó. No se publican; mientras haya alguno y no quede cola, no se generan otros. Al aprobarlos se mueven a `temas/` de a uno.
 - `fabrica/pixel/temas/NNN_*.py`: un video por archivo. `001_inodoro.py` es el ejemplo aprobado por el dueño y el que imita Gemini.
 - `fabrica/pixel/generador.py`: idea (`ideas.txt`, en orden) → fuentes de Wikipedia → plan → verificación → código → pruebas → nota visual (mínimo 8).

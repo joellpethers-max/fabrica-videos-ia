@@ -6,5 +6,6 @@
   "tiktok_idiomas": [
     "es"
   ],
-  "tiktok_privacidad": "SELF_ONLY"
+  "tiktok_privacidad": "SELF_ONLY",
+  "generar_solo": false
 }
