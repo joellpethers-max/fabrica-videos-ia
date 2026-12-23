@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-__all__ = ["W", "H", "PX", "PY", "sua", "mez", "escalones", "Lienzo", "C", "CURVA", "punto", "agua", "corriente", "pipo", "cuarto",
+__all__ = ["W", "H", "PX", "PY", "sua", "mez", "escalones", "Lienzo", "C", "CURVA", "punto", "agua", "corriente", "pipo", "cuarto", "texto",
            "oscurecer", "rayado", "LOZA", "LOZA_C", "AGUA", "NARANJA", "ROSA", "METAL", "LATON", "GOMA", "PAPEL", "VERDE",
            "FUEGO", "VIOLETA", "BORDE", "HUECO"]
 W, H, FPS, ESC, SR = 270, 480, 30, 4, 48000
@@ -204,6 +204,14 @@ def cuarto(l, pared=C("23798f 2f9fae 46c3c2 7be3d4"), piso=C("5b2a6e 86409a b765
     l.pinta(Y >= y_piso, piso, .25 + .5 * (((X - (Y - y_piso) * .5) // 34 + (Y - y_piso) // 22) % 2), False)
     l.color((Y >= y_piso - 8) & (Y < y_piso), (250, 214, 150))
     l.color((Y >= y_piso - 1) & (Y < y_piso + 1), BORDE)
+
+
+def texto(l, x, y, s, tam=12, c=(255, 255, 255)):
+    """Palabra corta dentro de la escena (bloques, pantallas), centrada en (x, y). No reemplaza a los carteles."""
+    n = max(6, int(round(tam * l.s)))
+    m = Image.new("1", (W, H))
+    ImageDraw.Draw(m).text(l.p([(x, y)])[0], s, font=_f.setdefault(n, ImageFont.truetype(str(FUENTE), n)), fill=1, anchor="mm")
+    l.color(np.array(m), c)
 
 
 def oscurecer(l):

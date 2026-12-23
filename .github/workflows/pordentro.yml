@@ -20,7 +20,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: [.github/workflows/pordentro.yml, videos/publicar_ya.txt]
+    paths: [.github/workflows/pordentro.yml, videos/publicar_ya.txt, "fabrica/pixel/temas/**"]
 
 permissions:
   contents: read
