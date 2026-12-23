@@ -95,7 +95,8 @@ PLAN = """Sos el director de una fábrica de videos verticales SIN NARRADOR que 
 La historia se entiende con imagen, ritmo y carteles mínimos. Idea de hoy: "{idea}".
 Protagonista fijo: Pipo, un bicho naranja redondo con turbante de toalla rosa. Humor visual, exagerado, sorprendente.
 
-Estructura a 120 BPM (32 s): 0-2 gancho cotidiano, algo sale mal; 2-6 zoom y corte transversal; 6-14 mecanismo paso a paso, una acción
+El ritmo sale de lo que pasa en el video, no siempre el mismo: "bpm" es 60 si lo que se muestra es lento, pesado o enorme (menos golpes y más largos; sin golpes en 21.0 ni 21.5) y 120 si es rápido o nervioso.
+Estructura base (32 s): 0-2 gancho cotidiano, algo sale mal; 2-6 zoom y corte transversal; 6-14 mecanismo paso a paso, una acción
 por golpe (cada 0,5 s); 14-21,5 el problema crece y se intensifica; 21,5-22 silencio; 22-28 el mecanismo lo resuelve (drop);
 El drop SIEMPRE muestra el mecanismo funcionando bien a la vista (la llave correcta gira, el agua se va, la IA acierta), nunca solo el fracaso.
 28-32 remate gracioso que vuelve EXACTAMENTE a la situación del primer cuadro (loop).
@@ -106,7 +107,7 @@ Elegí UNA vista interior clara, con 4 a 7 piezas grandes y reconocibles que se 
 FUENTES:
 {textos}
 
-Devolvé JSON: {{"titulo": "pregunta corta y curiosa que NOMBRE el objeto o fenómeno, español rioplatense, con 1 emoji, sin doble sentido, máximo 60 caracteres",
+Devolvé JSON: {{"bpm": 120, "titulo": "pregunta corta y curiosa que NOMBRE el objeto o fenómeno, español rioplatense, con 1 emoji, sin doble sentido, máximo 60 caracteres",
 "descripcion": "2 líneas separadas por \\n; la segunda aclara cualquier simplificación",
 "hashtags": "5 hashtags separados por espacios, incluí #PorDentro y #Shorts",
 "mecanismo": ["3 a 5 hechos reales, cada uno con la frase de la fuente que lo respalda"],
@@ -163,7 +164,7 @@ PEDIDO = """Escribí un módulo de Python que dibuje este video con nuestro moto
 REGLAS
 - Únicos imports: `import math`, `import numpy as np`, `from motor import *`. Nada de archivos, clases, nombres con guion bajo inicial ni azar.
 - El primer argumento de pinta() es la máscara y el segundo una RAMPA de C() con varios colores, nunca un color suelto (para eso está l.color(mascara, (r, g, b))).
-- Definí TITULO, DESCRIPCION, HASHTAGS, DUR=32, DROP=(22, 28), CORTES, PULSO, CAJA, SUBIDA, AMBIENTE (o None), EVENTOS, CARTELES, CAMARA y escena(t, cam, interior).
+- Definí TITULO, DESCRIPCION, HASHTAGS, DUR=32, BPM (60 o 120, el del plan), DROP=(22, 28), CORTES, PULSO, CAJA, SUBIDA, AMBIENTE (o None), EVENTOS, CARTELES, CAMARA y escena(t, cam, interior).
 - Mundo: x de 0 a 270, y de 0 a 480, y crece hacia abajo. La cámara es (t, centro_x, centro_y, zoom): primera y última idénticas, zoom de 0.8 a 2.
 - Orden: todo se pinta de atrás hacia adelante. escena() crea un Lienzo nuevo en cada llamada. Siempre con máscaras (poli, elipse, linea, caja) y l.pinta(mascara, RAMPA, luz).
 - Exterior: ambiente propio del tema, vivo y con detalles, distinto del baño del ejemplo (cambiá colores de cuarto() con C("hex hex hex")). Interior: oscurecer(l) y las piezas en colores vivos.

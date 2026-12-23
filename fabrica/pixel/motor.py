@@ -1,7 +1,8 @@
-"""Motor de los videos "por dentro" en pixel art: dibujo, personaje, carteles, sonido y controles (120 BPM).
+"""Motor de los videos "por dentro" en pixel art: dibujo, personaje, carteles, sonido y controles.
 
 Un tema es un módulo de temas/ con: TITULO, DESCRIPCION, HASHTAGS, FUENTES, DUR, EVENTOS, CARTELES, CAMARA, CORTES, DROP
 y la función escena(t, cam, interior) -> Lienzo. Imagen y sonido salen de la misma lista EVENTOS.
+Cada tema elige su ritmo: BPM (120 si no se dice), DUR, DROP y, si quiere, su propia MUSICA(k) en lugar del arreglo de base.
 Uso: python motor.py temas/001_inodoro.py CARPETA [--cuadros 0 1.5 ...]   (numpy, scipy, Pillow y ffmpeg)
 """
 import argparse
@@ -33,10 +34,15 @@ def mez(a, b, k):
     return a + (b - a) * k
 
 
-def escalones(t, a, b, v0, v1):
+def escalones(t, a, b, v0, v1, p=.5):
     """De v0 a v1 con un salto suave en cada golpe entre a y b."""
-    n = int(round((b - a) * 2))
-    return v0 + (v1 - v0) * sum(sua(t, a + i / 2, .22) for i in range(n)) / n
+    n = int(round((b - a) / p))
+    return v0 + (v1 - v0) * sum(sua(t, a + i * p, .22) for i in range(n)) / n
+
+
+def golpe_s(m):
+    """Segundos que dura un golpe del tema."""
+    return 60 / getattr(m, "BPM", 120)
 
 
 # ---------- Dibujo ----------
@@ -96,8 +102,8 @@ class Lienzo:
             g[1:] |= m[:-1]; g[:-1] |= m[1:]; g[:, 1:] |= m[:, :-1]; g[:, :-1] |= m[:, 1:]
             self.a[g & ~m] = BORDE
         n = len(rampa)
-        i = np.clip(np.floor(np.broadcast_to(v, (H, W)) * (n - 1) + TRAMA), 0, n - 1).astype(int)
-        self.a[m] = rampa[i[m]]
+        i = np.clip(np.floor(np.broadcast_to(v, (H, W))[m] * (n - 1) + TRAMA[m]), 0, n - 1).astype(int)
+        self.a[m] = rampa[i]
 
     def color(self, m, c):
         self.a[m] = c
@@ -258,7 +264,8 @@ def _camara(m, t):
             c = [mez(x, y, k) for x, y in zip(a[1:], b[1:])]
             break
     if m.DROP[0] <= t < m.DROP[1] - 2:  # sacudida en cada golpe del drop
-        f = math.exp(-((t * 2) % 1) * 7) * (3 if t < m.DROP[0] + .5 else 1.5)
+        p = golpe_s(m)
+        f = math.exp(-(((t - m.DROP[0]) / p) % 1) * 7) * (3 if t < m.DROP[0] + p else 1.5) * getattr(m, "SACUDIDA", 1)
         c[0] += f * math.sin(t * 90)
         c[1] += f * math.cos(t * 77)
     return c
@@ -338,7 +345,8 @@ def sonido(m):
     T, env, gota, clic, fm = u["T"], u["env"], u["gota"], u["clic"], u["fm"]
     N = int(m.DUR * SR)
     d0, d1 = m.DROP
-    sil = d0 - .5
+    p = golpe_s(m)
+    sil = d0 - p
     sem = sum(map(ord, m.TITULO)) % 7  # cada tema suena en otro tono
     mus, fx = np.zeros(N + SR), np.zeros(N + SR)
 
@@ -350,41 +358,57 @@ def sonido(m):
     for t, _, s in m.EVENTOS:
         x = S[s]()
         if s0 <= t < s1 and s in ("gota", "tic", "burbuja"):  # la tensión sube de tono
-            k = int((t - s0) * 2)
-            x = gota(430 * 2 ** (escala[(k * 3) % 5] / 12 + k / (2 * (s1 - s0)))) * (.75 + k / 50)
+            k = int((t - s0) / p + .01)
+            x = gota(430 * 2 ** (escala[(k * 3) % 5] / 12 + k * p / (s1 - s0))) * (.75 + k / 50)
         pon(fx, t, x)
     pulso, caja = getattr(m, "PULSO", "gota"), getattr(m, "CAJA", "chorro")
-    capa = lambda n: 2 * round(d0 * n / 11)  # cuándo entra cada capa (compases de 2 s)
+    capa = lambda n: 4 * p * round(d0 * n / 11 / (4 * p))  # cuándo entra cada capa (compases de 2 s)
     golpe = lambda f: gota(f) if pulso == "gota" else S[pulso]() * .7
     LA = 55.0 * 2 ** (sem / 12)
     notas = [[0, 0, 3, 5, 0, 0, 7, 5], [0, 0, 0, 3, 5, 5, 3, 7], [0, 7, 5, 3, 0, 7, 10, 7]][sem % 3]
-    for g in range(int(m.DUR * 2)):
-        t = g / 2
-        if sil <= t < d0:
+    if hasattr(m, "MUSICA"):
+        def nota(t, n, d=.4, g=.4, tipo="pluck"):
+            """Nota a n semitonos de la tónica: bajo, tuba, pluck, silbido o colchon."""
+            f, x = LA * 2 ** (n / 12), T(d)
+            if tipo == "bajo":
+                x = env(np.tanh(2.2 * np.sin(2 * np.pi * f * x + 1.6 * np.sin(4 * np.pi * f * x) * np.exp(-x / .06))), d * .6)
+            elif tipo == "tuba":
+                x = np.tanh(1.8 * sum(np.sin(2 * np.pi * f * h * x) / h for h in (1, 2, 3))) * np.minimum(1, x / .03) * np.exp(-x / (d * .7))
+            elif tipo == "silbido":
+                x = np.sin(2 * np.pi * f * 8 * x + .25 * np.sin(2 * np.pi * 5.5 * x) * np.minimum(1, x / .2) * 4) * np.minimum(1, x / .05) * np.minimum(1, (d - x) / .08)
+            elif tipo == "colchon":
+                x = sum(np.sin(2 * np.pi * f * 4 * q * x) for q in (.997, 1, 1.004)) / 3 * np.sin(np.pi * x / d) ** .7
+            else:
+                x = fm(f * 8, d)
+            pon(mus, t, x, g)
+        m.MUSICA(type("K", (), dict(nota=staticmethod(nota), p=p, sil=sil, pon=staticmethod(lambda t, s, g=1.0: pon(mus, t, S[s](), g)))))
+    for g in range(0 if hasattr(m, "MUSICA") else int(round(m.DUR / p))):
+        t = g * p
+        if sil - .01 <= t < d0 - .01:
             continue
         drop = d0 <= t < d1
         pon(mus, t, golpe(660 if g % 4 else 990), .34)
         if t >= d1:
             continue
         if t >= capa(2):
-            pon(mus, t + .25, clic(), .55)
+            pon(mus, t + p / 2, clic(), .55)
             if t >= capa(9):
-                pon(mus, t + .125, clic(), .3)
-                pon(mus, t + .375, clic(), .3)
+                pon(mus, t + p / 4, clic(), .3)
+                pon(mus, t + p * .75, clic(), .3)
         if t >= capa(4) and g % 2:
             pon(mus, t, S["caja"]() if t >= capa(8) and caja == "chorro" else S[caja]() * .8, .85 if drop else .55)
         if t >= capa(6):
             pon(mus, t, S["latido"]() / 1.5, 1.35 if drop else 1.0)
             if not drop:
-                pon(mus, t + .25, S["latido"]() / 1.5, .4)
+                pon(mus, t + p / 2, S["latido"]() / 1.5, .4)
         if t >= capa(8):
             f = LA * 2 ** (notas[g % 8] / 12)
-            for q in ((0, .125, .25, .375) if drop else (0, .25)):
+            for q in ((0, p / 4, p / 2, p * .75) if drop else (0, p / 2)):
                 x = T(.13 if drop else .22)
                 x = np.tanh(2.2 * np.sin(2 * np.pi * f * x + 1.6 * np.sin(4 * np.pi * f * x) * np.exp(-x / .06)))
                 pon(mus, t + q, env(x, .12), .42 if q == 0 else .3)
         if drop:
-            for q, n in ((0, 0), (.25, 7), (.375, 12)):
+            for q, n in ((0, 0), (p / 2, 7), (p * .75, 12)):
                 pon(mus, t + q, fm(LA * 8 * 2 ** (([0, 3, 5, 7][(g // 2 + sem) % 4] + n) / 12)), .2)
     pon(mus, sil - 3.5, u["ruido"](3.5, 900, 6000) * (T(3.5) / 3.5) ** 2 * .35)
     y = mus[:N] * .62 + fx[:N] * .6
@@ -412,16 +436,18 @@ def cargar(ruta):
 def controlar(m):
     """Reglas del formato. Devuelve la lista de fallos."""
     f = []
-    if m.DUR not in (32, 32.0, 60, 60.0):
-        f.append("DUR debe ser 32 o 60")
+    p = golpe_s(m)
+    medio = .5 if p == .5 else p / 2  # con tempo propio se permiten medios golpes
+    if not 24 <= m.DUR <= 60 or abs(m.DUR / p - round(m.DUR / p)) > 1e-3 or abs(m.DUR * FPS - round(m.DUR * FPS)) > 1e-3:
+        f.append("DUR debe estar entre 24 y 60 s y ser un número entero de golpes y de cuadros")
     for t, _, s in m.EVENTOS:
-        if not float(t * 2).is_integer() or not 0 <= t < m.DUR:
-            f.append(f"evento en {t}: debe ser múltiplo de 0.5 y menor que DUR")
+        if abs(t / medio - round(t / medio)) > 1e-3 or not 0 <= t < m.DUR:
+            f.append(f"evento en {t}: debe caer en el golpe ({medio:.3f} s) y ser menor que DUR")
         if s not in SONIDOS:
             f.append(f"sonido desconocido: {s}")
-        if m.DROP[0] - .5 <= t < m.DROP[0]:
+        if m.DROP[0] - p + 1e-3 < t < m.DROP[0] - 1e-3 or abs(t - m.DROP[0] + p) < 1e-3:
             f.append(f"evento en {t}: ahí va el silencio antes del drop")
-    if not any(t == m.DROP[0] for t, *_ in m.EVENTOS):
+    if not any(abs(t - m.DROP[0]) < 1e-3 for t, *_ in m.EVENTOS):
         f.append("falta un evento justo en DROP[0]")
     if len(m.EVENTOS) < m.DUR * .9:
         f.append("muy pocos eventos: tiene que pasar algo casi en cada golpe")

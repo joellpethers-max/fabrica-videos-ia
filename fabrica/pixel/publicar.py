@@ -92,7 +92,8 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.hueco:
         p = pendiente()
-        print(f"HUECO={hueco_libre() or ''}")
+        espera = not p and any((AQUI / "por_aprobar").glob("*.py"))  # hay videos esperando el visto bueno: se les guarda el lugar
+        print(f"HUECO={'' if espera else hueco_libre() or ''}")
         print(f"TEMA={p.relative_to(AQUI) if p else ''}")
     elif a.subir:
         subir(a.subir)
