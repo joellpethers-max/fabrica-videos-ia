@@ -111,6 +111,7 @@ def musculo(l, a, b, fuerza, lado, grosor=5.0):
         o = 3.5 + w * (2 + 2.4 * fuerza)
         p.append((a[0] + dx * k + nx * o, a[1] + dy * k + ny * o))
         r.append(1 + w * grosor * (.55 + .5 * fuerza))
+    l.pinta(l.linea([a, p[0], p[1]], 1.3), HUESO, .8); l.pinta(l.linea([p[-2], p[-1], b], 1.3), HUESO, .8)
     l.pinta(l.linea(p, r), MUSC, np.clip(.12 + .75 * fuerza + .12 * np.sin((l.X * nx + l.Y * ny) * 2.2), 0, 1))
 
 
@@ -153,6 +154,8 @@ def cuerpo(l, q, t, rayos=False, fuerza=None, animo="normal"):
     if "abdomen" in f:
         lado = q.get("frente", 1)
         musculo(l, esp[2], esp[-1], f["abdomen"], lado, 4.6)
+    if f.get("psoas"):
+        musculo(l, esp[-4], tuple(mez(np.array(a), np.array(b), .22)), f["psoas"], q.get("frente", 1), 2.6)
     # columna, costillas y pelvis
     for i in range(1, n - 1):
         x, y = esp[i]
