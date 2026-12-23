@@ -498,7 +498,7 @@ def renderizar(ruta, carpeta, nombre):
         w.writeframes(sonido(m).tobytes())
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                            "-i", str(wav), "-vf", f"scale={W * ESC}:{H * ESC}:flags=neighbor,format=yuv420p", "-c:v", "libx264",
-                           "-preset", "medium", "-crf", "15", "-c:a", "aac", "-b:a", "192k", "-t", str(m.DUR), "-movflags", "+faststart",
+                           "-preset", "medium", "-crf", "15", "-c:a", "aac", "-aac_coder", "fast", "-b:a", "256k", "-t", str(m.DUR), "-movflags", "+faststart",
                            str(mp4)], stdin=subprocess.PIPE)
     with Pool(initializer=_inicio, initargs=(ruta,)) as p:
         for b in p.imap(_bytes, range(int(m.DUR * FPS)), chunksize=8):
