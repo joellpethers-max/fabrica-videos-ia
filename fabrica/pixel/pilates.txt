@@ -1,10 +1,7 @@
-# Serie de pilates reformer: ejercicio | reformer | error principal a corregir. Hechos: footwork, hundred, elephant (reformer clásico de madera), puente (aluminio moderno), jumpboard (tabla de salto; error: caer con la rodilla dura), chest expansion (torre), feet in straps (madera).
-# Cada uno se hace con las tres capas (anatomía, fisiología, biomecánica) y ritmo propio, y pasa por por_aprobar/ antes de publicarse.
-Long stretch (plancha) | aluminio moderno | hundir la cadera
-Short spine | clásico de madera | cargar el peso en el cuello
+# Serie de pilates reformer: ejercicio | reformer | error principal a corregir. Hechos: footwork, hundred, elephant (reformer clásico de madera), puente (aluminio moderno), jumpboard (tabla de salto; error: caer con la rodilla dura), chest expansion (torre), feet in straps (madera), long stretch (aluminio; el cuerpo es un puente con autos), mermaid (plegable; sirena bajo el agua), short spine (madera; la columna es un tren).
+# Cada uno se hace con las tres capas (anatomía, fisiología, biomecánica) y ritmo propio, y pasa por por_aprobar/ antes de publicarse. Cada video lleva una idea inusual que explica el mecanismo (metáfora visual exagerada) y un pollito para buscar o contar.
 Side splits | plegable de casa | dejar que el resorte cierre las piernas
 Scooter | con torre | inclinar el tronco en vez de extender la cadera
 Knee stretches | clásico de madera | mover la espalda junto con las rodillas
-Mermaid (sirena) | plegable de casa | girar en vez de inclinar de costado
 Stomach massage | clásico de madera | hundir la espalda
 Rowing (remo) | con torre | tirar con el cuello

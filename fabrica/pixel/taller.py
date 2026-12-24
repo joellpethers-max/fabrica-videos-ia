@@ -141,6 +141,7 @@ def cinta(a, t):
 # ---------- Reformers ----------
 MAT = {"aluminio": ("48566a 7a8a9e aebccb dfe8f0 ffffff", "14161f 242838 3a4056 5b6480"),
        "madera": ("5a2f16 8a4d24 b8753a dca05a f6cd8c", "4a1420 7c2136 a8344c d65a6c"),
+       "plegable": ("8a8f9c c4c9d4 e6eaf2 f6f8fc ffffff", "3a1c5a 5c3290 8450c4 b48cec"),
        "torre": ("6e7484 a2a9ba cdd3df eef1f6 ffffff", "123a3c 1c5a5a 2f8680 5cb8ac")}
 
 
@@ -597,3 +598,81 @@ def rigida(l, placa, x, y, ang=0.0, esc=1.0, espejo=False, f=1.0):
     if espejo:
         dx = -dx
     return muestra(l, placa, c * dx + s * dy, -s * dx + c * dy, f)
+
+
+# ---------- Bichos y vehículos ----------
+@lru_cache(4)
+def pollito(alas=0, susto=False):
+    """Pollito de perfil mirando a la derecha; (0, 0) = centro, pies en y = 12."""
+    p = Placa(-16, -20, 20, 15, 6, 71)
+    am = R("a8620c e0981a ffc62e ffe36a fff6b4")
+    for x in (-3, 4):
+        p.conducto([(x, 8), (x, 11.6), (x + 3.4, 11.8)], .8, R("b8520c f08a28 ffb45a"))
+    q = p.forma([(-13, -3), (-9, 0), (-4, -3), (0, -12), (8, -13), (13, -7), (12, 0), (13, 5), (7, 10), (-3, 10), (-10, 6)])
+    p.pon(q, am, np.clip(p.luz(q, 10) * 1.05 + .12 * (p.ruido(1) - .5), 0, 1), 1)
+    for a, b in (((3, -12), (1, -18)), ((5, -12.6), (6, -18.6))):
+        p.conducto([a, b], [1.1, .5], am)
+    w = p.forma([(-6, -1), (3, -1), (2, 5), (-5, 6), (-9, 3)]) if not alas else p.forma([(-6, 0), (2, 1), (-1, -7), (-8, -13), (-11, -10)])
+    p.pon(w, am, np.clip(p.luz(w, 5) - .1, 0, 1), .8)
+    p.pon(p.poli([(12, -7), (19, -5), (12, -2)]), R("b8420c f07a20 ffae52"), np.clip(.6 - p.Y / 9 - .5, 0, 1) + .2, .8)
+    r = 3.4 if susto else 2.4
+    p.pon(p.elipse_(7.4, -6.4, r, r * 1.15), R("ffffff") if susto else R("1c0c14"), 0, .5)
+    p.pon(p.elipse_(8 if susto else 6.8, -6.4 if susto else -7.4, 1.2 if susto else .9, 1.2 if susto else .9), R("1c0c14") if susto else R("ffffff"), 0, 0)
+    p.pon(p.elipse_(4, -2, 2.2, 1.4), R("ff9b6a"), 0, 0)
+    return p
+
+
+AUTOS = ("8c1420 d2283a ff5c58 ffa694", "8a5a08 dc9c14 ffcc3a fff09a", "0f5a40 1c946a 48d09a b4f6d4", "123a86 2a68d0 62a4ff c0e0ff", "5a2486 9446cc c886f4 f0d0ff")
+
+
+@lru_cache(12)
+def auto(tipo, col):
+    """Vehículo de juguete mirando a la derecha, ruedas apoyadas en y = 0. tipo: 0 auto, 1 colectivo, 2 camión."""
+    p = Placa(-32, -34, 32, 3, 6, 72)
+    c, vid = R(AUTOS[col]), R("24507a 5aa6d6 b8ecff f2ffff")
+    if tipo == 0:
+        q = p.forma([(-15, -3), (-16, -9), (-10, -11), (-6, -18), (5, -18), (10, -11), (16, -9), (16, -3)])
+        ven, ru = [[(-7.6, -11), (-5, -16), (-.6, -16), (-.6, -11)], [(1, -11), (1, -16), (4.4, -16), (7.6, -11)]], (-9, 9)
+    elif tipo == 1:
+        q = p.poli([(-26, -3), (-26, -25), (-24, -28), (23, -28), (26, -24), (27, -12), (27, -3)])
+        ven, ru = [[(x, -15), (x, -24), (x + 7.6, -24), (x + 7.6, -15)] for x in (-23, -13.5, -4, 5.5, 15)], (-16, 16)
+    else:
+        q = p.poli([(10, -3), (10, -21), (20, -21), (25, -12), (28, -10), (28, -3)])
+        caja = p.poli([(-28, -5), (-28, -29), (8, -29), (8, -5)])
+        p.pon(caja, R("7c88a4 b4c0d6 e6eef8 ffffff"), np.clip(1 - (p.Y + 29) / 34, 0, 1), 1)
+        for x in range(-23, 6, 6):
+            p.pon(caja & (np.abs(p.X - x) < .5), R("7c88a4"), 0, 0)
+        p.pon((p.Y > -5.4) & (p.Y < -3) & (p.X > -28) & (p.X < 12), NEGRO_R, 0, 0)
+        ven, ru = [[(12.4, -12), (12.4, -18.6), (18.8, -18.6), (22.4, -12)]], (-20, -8, 19)
+    p.pon(q, c, np.clip(p.luz(q, 9) * 1.05, 0, 1), 1)
+    for v in ven:
+        m = p.poli(v)
+        p.pon(m, vid, np.clip(.4 - (p.Y + 12) / 14 + .4 * ((p.X - p.Y) % 9 < 2), 0, 1), .7)
+    v = ven[-1]
+    x, y = (sum(z[i] for z in v) / 4 for i in (0, 1))
+    m = p.elipse_(x - .6, y + 1.2, 2.7, 3) & p.poli(v)      # maneja un pollito
+    p.pon(m, R("ffd23e"), 0, .4); p.pon(p.elipse_(x + .6, y + .2, .7, .8) & m, R("1c0c14"), 0, 0); p.pon(p.elipse_(x + 2.2, y + 1.4, 1, .7), R("f07a20"), 0, 0)
+    for x in ru:
+        p.pon(p.elipse_(x, -3.2, 4.6, 4.6), R("14141e 34364a 5a5e78"), np.clip(.5 - p.Y / 9 - .4, 0, 1), .7)
+        p.pon(p.elipse_(x, -3.2, 2, 2), R("aab4c8 f0f4ff"), .6, .3)
+    xf = {0: 15, 1: 25.6, 2: 26.4}[tipo]
+    p.pon(p.elipse_(xf, -8, 1.6, 2), R("fff4a0"), 0, .4)
+    return p
+
+
+NEGRO_R = R("14141e")
+
+
+def eje_ang(x, y, rumbo, paso=254 / 699):
+    """Eje para tj.dobla desde el hombro (x, y) con rumbo(s) en grados (0 = derecha, 90 = arriba)."""
+    ss = np.linspace(0, 254, 700)
+    h = np.radians(tj.gaussian_filter(np.pad(np.asarray(rumbo(ss), float), 30, mode="edge"), 9)[30:-30])
+    g = np.stack([np.cos(h), -np.sin(h)], 1)
+    c = np.array([x, y]) + np.vstack([[0, 0], np.cumsum(g[:-1] * paso, 0)])
+    return ss, c, np.stack([g[:, 1], -g[:, 0]], 1), g
+
+
+def rumbo_en(ej, s):
+    """Ángulo en grados (para rigida o pega) de la línea del cuerpo en s."""
+    g = ej[3][int(np.clip(np.searchsorted(ej[0], s), 0, len(ej[0]) - 1))]
+    return math.degrees(math.atan2(g[1], g[0]))
