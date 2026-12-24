@@ -13,7 +13,7 @@ import math
 import re
 import subprocess
 import sys
-from multiprocessing import Pool
+from multiprocessing import get_context
 from pathlib import Path
 
 import numpy as np
@@ -508,7 +508,7 @@ def renderizar(ruta, carpeta, nombre):
                            "-i", str(wav), "-vf", f"scale={W * ESC}:{H * ESC}:flags=neighbor,format=yuv420p", "-c:v", "libx264",
                            "-preset", "medium", "-crf", "15", *(["-maxrate", "12M", "-bufsize", "24M"] if W > 270 else []), "-c:a", "aac", "-aac_coder", "fast", "-b:a", "256k", "-t", str(m.DUR), "-movflags", "+faststart",
                            str(mp4)], stdin=subprocess.PIPE)
-    with Pool(initializer=_inicio, initargs=(ruta,)) as p:
+    with get_context("fork").Pool(initializer=_inicio, initargs=(ruta,)) as p:  # Python 3.14 cambió el arranque por defecto y perdía la resolución del tema
         for b in p.imap(_bytes, range(int(m.DUR * FPS)), chunksize=8):
             ff.stdin.write(b)
     ff.stdin.close()
