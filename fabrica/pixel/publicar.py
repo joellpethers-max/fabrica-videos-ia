@@ -23,7 +23,7 @@ def calendario():
     return json.loads(CALENDARIO.read_text()) if CALENDARIO.exists() else {}
 
 
-def hueco_libre(ahora=None, horas=26):
+def hueco_libre(ahora=None, horas=48):
     """Próximo horario sin video dentro de las próximas `horas`, o None."""
     ahora = ahora or datetime.now(timezone.utc)
     if YA.exists():
