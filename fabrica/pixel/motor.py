@@ -3,12 +3,14 @@
 Un tema es un módulo de temas/ con: TITULO, DESCRIPCION, HASHTAGS, FUENTES, DUR, EVENTOS, CARTELES, CAMARA, CORTES, DROP
 y la función escena(t, cam, interior) -> Lienzo. Imagen y sonido salen de la misma lista EVENTOS.
 Cada tema elige su ritmo: BPM (120 si no se dice), DUR, DROP y, si quiere, su propia MUSICA(k) en lugar del arreglo de base.
+LIENZO = (360, 640, 3) en el tema sube la resolución (por defecto 270x480 x4).
 Uso: python motor.py temas/001_inodoro.py CARPETA [--cuadros 0 1.5 ...]   (numpy, scipy, Pillow y ffmpeg)
 """
 import argparse
 import importlib.util
 import json
 import math
+import re
 import subprocess
 import sys
 from multiprocessing import Pool
@@ -285,7 +287,7 @@ def cuadro(m, t):
         a[np.abs(PY - lim) < 2] = (255, 240, 150)
     if m.DROP[0] <= t < m.DROP[0] + .15:
         a = (a * .45 + 140).astype(np.uint8)
-    _cartel(a, t, m.CARTELES)
+    getattr(m, "cartel", _cartel)(a, t, m.CARTELES)
     return a
 
 
@@ -427,6 +429,12 @@ def sonido(m):
 def cargar(ruta):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     sys.modules.setdefault("motor", sys.modules[__name__])
+    q = re.search(r"^LIENZO = \((\d+), (\d+), (\d+)\)", Path(ruta).read_text(encoding="utf-8"), re.M)
+    if q:  # el tema pide más resolución: ancho, alto y aumento
+        global W, H, ESC, PX, PY, TRAMA
+        W, H, ESC = map(int, q.groups())
+        TRAMA = np.tile(BAYER, (H // 4 + 1, W // 4 + 1))[:H, :W]
+        PY, PX = np.mgrid[0:H, 0:W].astype(np.float32)
     sp = importlib.util.spec_from_file_location("tema", ruta)
     m = importlib.util.module_from_spec(sp)
     sp.loader.exec_module(m)
