@@ -23,13 +23,13 @@ def calendario():
     return json.loads(CALENDARIO.read_text()) if CALENDARIO.exists() else {}
 
 
-def hueco_libre(ahora=None, horas=48):
+def hueco_libre(ahora=None, horas=56):
     """Próximo horario sin video dentro de las próximas `horas`, o None."""
     ahora = ahora or datetime.now(timezone.utc)
     if YA.exists():
         return (ahora + timedelta(minutes=12)).strftime("%Y-%m-%dT%H:%M:%SZ")
     dia, cal = ahora.replace(hour=0, minute=0, second=0, microsecond=0), calendario()
-    for h in sorted(dia + timedelta(days=d, hours=x) for d in range(3) for x in HORAS_UTC):
+    for h in sorted(dia + timedelta(days=d, hours=x) for d in range(4) for x in HORAS_UTC):
         if ahora + MARGEN <= h <= ahora + timedelta(hours=horas) and h.strftime("%Y-%m-%dT%H:%M:%SZ") not in cal:
             return h.strftime("%Y-%m-%dT%H:%M:%SZ")
     return None
