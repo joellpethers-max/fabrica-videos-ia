@@ -648,10 +648,6 @@ def auto(tipo, col):
     for v in ven:
         m = p.poli(v)
         p.pon(m, vid, np.clip(.4 - (p.Y + 12) / 14 + .4 * ((p.X - p.Y) % 9 < 2), 0, 1), .7)
-    v = ven[-1]
-    x, y = (sum(z[i] for z in v) / 4 for i in (0, 1))
-    m = p.elipse_(x - .6, y + 1.2, 2.7, 3) & p.poli(v)      # maneja un pollito
-    p.pon(m, R("ffd23e"), 0, .4); p.pon(p.elipse_(x + .6, y + .2, .7, .8) & m, R("1c0c14"), 0, 0); p.pon(p.elipse_(x + 2.2, y + 1.4, 1, .7), R("f07a20"), 0, 0)
     for x in ru:
         p.pon(p.elipse_(x, -3.2, 4.6, 4.6), R("14141e 34364a 5a5e78"), np.clip(.5 - p.Y / 9 - .4, 0, 1), .7)
         p.pon(p.elipse_(x, -3.2, 2, 2), R("aab4c8 f0f4ff"), .6, .3)
@@ -676,3 +672,39 @@ def rumbo_en(ej, s):
     """Ángulo en grados (para rigida o pega) de la línea del cuerpo en s."""
     g = ej[3][int(np.clip(np.searchsorted(ej[0], s), 0, len(ej[0]) - 1))]
     return math.degrees(math.atan2(g[1], g[0]))
+
+
+class escalado:
+    """with escalado(l, x, y, ox, oy, k): dibuja a escala k, con el punto (ox, oy) de la escena puesto en (x, y)."""
+    def __init__(self, l, x, y, ox, oy, k):
+        self.l, self.d = l, (x, y, ox, oy, k)
+
+    def __enter__(self):
+        l, (x, y, ox, oy, k) = self.l, self.d
+        self.x = l.X, l.Y, l.cx, l.cy, l.s
+        l.X, l.Y, l.cx, l.cy, l.s = (l.X - x) / k + ox, (l.Y - y) / k + oy, (l.cx - x) / k + ox, (l.cy - y) / k + oy, l.s * k
+
+    def __exit__(self, *a):
+        self.l.X, self.l.Y, self.l.cx, self.l.cy, self.l.s = self.x
+
+
+@lru_cache(1)
+def hueso_frente():
+    """Solo el fémur, para que la bola quede delante de la pelvis."""
+    p = Placa(-46, -24, 50, 196, 5, 15)
+    b = p.poli(tj.curva([(4, -6), (13, -1), (20, -9), (26, -4), (24, 10), (15, 26), (9, 60), (7, 110), (10, 150), (16, 168), (13, 182), (-12, 182), (-15, 168), (-6, 150), (-4, 110), (0, 60), (3, 28), (-1, 12), (-5, 7)]))
+    p.esponja(b, 2.5, 50, 1.8)
+    q = p.elipse_(0, 0, 11.8, 11.8)
+    p.pon(q, tj.DISCO, np.clip(p.luz(q, 3) + .2, 0, 1), .9)      # cartílago
+    p.esponja(p.elipse_(0, 0, 9.8, 9.8), 2.2, 51, .9)
+    p.rgb = p.rgb * np.clip((195 - p.Y) / 26, 0, 1)[..., None]
+    return p
+
+
+def pierna_frente(l, placa, x, y, ang, k, espejo, f=1.0):
+    c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    dx, dy = l.X - x, l.Y - y
+    if espejo:
+        dx = -dx
+    X, Y = c * dx - s * dy, s * dx + c * dy
+    return muestra(l, placa, X, np.where(Y > 14, 14 + (Y - 14) / k, Y), f)

@@ -13,7 +13,6 @@ from motor import *
 LIENZO = (360, 640, 3)
 TITULO = "Tu plancha es un puente: ¿aguanta el tránsito? 🌉"
 DESCRIPCION = ("Si la cadera se hunde, la zona lumbar se arquea y los autos se caen. Con el abdomen firme, el puente se sostiene: el músculo tira sin acortarse.\n"
-               "🐥 Hay un pollito escondido. ¿En qué segundo lo viste?\n"
                "Esquema simplificado: también sostienen glúteos, piernas y hombros. Si duele, frená y consultá a un profesional.")
 HASHTAGS = "#PorDentro #Pilates #Reformer #Plancha #Shorts"
 FUENTES = ["https://www.ncbi.nlm.nih.gov/books/NBK537140/", "https://pmc.ncbi.nlm.nih.gov/articles/PMC12155697", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6222157"]
@@ -30,11 +29,11 @@ _e = [(0, "el puente se hunde", "estirar"), (1, "patinan los autos", "resorte"),
       (5, "corte: la cintura por dentro", "corte"), (6, "se hunde", "estirar"), (7, "etiqueta", "tecla"), (8, "crujen las vértebras", "zap"), (9, "se hunde más", "tope"), (10, "abdomen apagado", "tecla"), (11, "chispa que se apaga", "gota"), (12, "cruje", "zap"), (13, "se apaga", "gota"),
       (14, "cara de dolor", "golpe"), (15, "gota", "gota"), (16, "rebobina", "cadena"), (17, "suben los autos", "cadena"), (18, "se enciende el abdomen", "laser"), (19, "se tensa el cable", "estirar"), (20, "puente firme", "campana"),
       (21, "entramos al músculo", "corte"), (22, "agarran", "clic"), (23, "tiran", "estirar"), (24, "etiqueta", "tecla"), (25, "tiran", "estirar"), (26, "agarran", "clic"), (27, "tiran", "estirar"), (28, "agarran", "clic"), (29, "tiran más", "estirar"), (30, "aguantan", "motor"),
-      (32, "pasa el tránsito", "drop"), (33, "bocina", "campana"), (34, "pasa el colectivo", "motor"), (35, "firme", "tope"), (36, "pasa el camión", "motor"), (37, "firme", "tope"), (38, "bocina", "campana"), (39, "saltan", "resorte"),
-      (40, "por fuera: puente entero", "magia"), (41, "saltan", "resorte"), (42, "cara feliz", "pop"), (43, "pregunta", "campana"), (44, "otra vez afuera", "barrido"), (45, "tiembla", "resorte"), (46, "empieza a hundirse", "estirar"), (47, "patinan", "tope")]
+      (32, "pasa el tránsito", "drop"), (33, "bocina", "campana"), (34, "pasa el colectivo", "motor"), (35, "firme", "tope"), (36, "pasa el camión", "motor"), (37, "firme", "tope"), (38, "bocina", "campana"), (39, "sigue el tránsito", "motor"),
+      (40, "por fuera: puente entero", "magia"), (41, "sigue el tránsito", "motor"), (42, "cara feliz", "pop"), (43, "en línea", "campana"), (44, "otra vez afuera", "barrido"), (45, "tiembla", "resorte"), (46, "empieza a hundirse", "estirar"), (47, "patinan", "tope")]
 EVENTOS = [(b * P, q, s) for b, q, s in _e]
 CARTELES = [(.15 * P, 3.9 * P, ["¿PLANCHA?", "¡SE CAE TODO!"]), (7 * P, 9.9 * P, ["LA CINTURA", "SE HUNDE"]), (10 * P, 13.9 * P, ["ABDOMEN", "APAGADO"]),
-            (24 * P, 30.9 * P, ["TIRAN", "SIN ACORTARSE"]), (33 * P, 39.9 * P, ["ABDOMEN FIRME,", "PUENTE FIRME"]), (42.1 * P, 44 * P, ["¿VISTE", "AL POLLITO?"])]
+            (24 * P, 30.9 * P, ["TIRAN", "SIN ACORTARSE"]), (33 * P, 39.9 * P, ["ABDOMEN FIRME,", "PUENTE FIRME"]), (42.1 * P, 44 * P, ["CADERA", "EN LÍNEA"])]
 G = (159, 330, .9)
 _c = [(0, *G), (3.4, *G), (4.4, 160, 384, 2.2), (5, 160, 386, 2.5), (5.01, 172, 382, 2.0), (9, 178, 386, 2.5), (14, 182, 388, 2.6), (14.01, 180, 320, 1), (16, 180, 320, 1), (16.01, *G), (17.9, *G),
       (17.91, 172, 372, 1.8), (20, 184, 376, 2.3), (21, 190, 384, 7), (21.01, 180, 320, 1), (32, 180, 320, 1), (32.01, 168, 366, 1.75), (40, 172, 368, 1.65), (40.01, *G), (42, *G), (42.01, 180, 320, 1), (44, 180, 320, 1), (44.01, *G), (48, *G)]
@@ -99,10 +98,12 @@ def _camino():
 def calle(ej, s, h=0.0):
     """Punto a h por encima de la calle que corre por la espalda."""
     x, y = _camino()
-    if s < 0:       # al final hay una rampa: salen volando por encima de la cabeza
+    if s < 0:       # la ruta sigue de largo, como un viaducto, por detrás de la cabeza
         x0, y0 = calle(ej, 0, h)
-        q = -s
-        return x0 + q, y0 - q * 1.15 + q * q * .0125
+        return x0 - s, y0 - 11 * (1 - math.exp(s / 16))
+    if s > 240:
+        x0, y0 = calle(ej, 240, h)
+        return x0 - (s - 240), y0 + 5 * (1 - math.exp((240 - s) / 16))
     return tj.lugar(ej, min(s, 254), -float(np.interp(s, x, y)) - h)
 
 
@@ -129,14 +130,14 @@ def flota(b):
         k = sua(b, 16, 2.6)
         r = [(*FLOTA[i], mez((142, 104, 68)[i], INI[i], k), (0, -60 * math.sin(k * math.pi) if i != 1 else 0, 360 * k if i != 1 else 0)) for i in range(3)]
         return r
-    return [(*FLOTA[i], 262 - (b * 34 + i * 88) % 440, None) for i in range(5)]
+    return [(*FLOTA[i], 325 - (b * 34 + i * 88) % 440, None) for i in range(5)]
 
 
 def transito(l, b, ej, borde=True):
     x, y = _camino()
     for w, c in ((3.6, NEG), (2.4, (62, 66, 92))):
-        l.color(l.linea([calle(ej, s, -1.2) for s in np.linspace(2, 246, 60)], w), c)
-    for s in range(8, 244, 14):
+        l.color(l.linea([calle(ej, s, -1.2) for s in np.linspace(-130, 340, 110)], w), c)
+    for s in range(-130, 336, 14):
         l.color(l.linea([calle(ej, s, -.4), calle(ej, s + 6, -.4)], .7), (255, 226, 120))
     for tipo, col, s, ex in flota(b):
         if s < -170:
@@ -147,9 +148,6 @@ def transito(l, b, ej, borde=True):
         if ex:
             p0, a = (p0[0] + ex[0], p0[1] + ex[1]), a + ex[2]
         ta.rigida(l, ta.auto(tipo, col), p0[0], p0[1] - .4, a, .74)
-        if not ex and (s < 0):
-            for i in range(3):
-                l.color(l.elipse(p0[0] - 20 - 6 * i, p0[1] - 4 + 3 * math.sin(b * 9 + i), 2.6 - .6 * i, 2.2 - .5 * i), (240, 246, 255))
 
 
 def puente(l, ej, m, frente):
@@ -203,9 +201,6 @@ def exterior(t, cam):
     ej, S, C_, T, m, dx = esqueleto(b)
     malo = m > .5
     tj.pega(l, "fondo", SALA)
-    # el pollito escondido: espía atrás de la planta
-    if 16 <= b < 21 or 40 <= b < 42:
-        ta.rigida(l, ta.pollito(), 312, 448 - 5 * math.sin(b * math.pi) ** 2, 0, .62, True)
     maquina(l, dx)
     barra(l)
     puente(l, ej, m, False)
@@ -244,6 +239,7 @@ def interior(t, cam):
     maquina(l, dx, True)
     barra(l, True)
     act = 0 if malo else sua(b, 17.9, 1.4) * (.6 + .4 * math.exp(-(b % 1) * 2))
+    tj.pega(l, "cara", ("dolor" if malo else "foco", 0), S[0] + 30, S[1] + 8 + 5 * m, 80 + 14 * m, .86, tono=lambda c: c * [.34, .40, .55] + [8, 16, 34])
     M, i, s, v = ta.lamina(l, ej, "dentro", lambda s, v: np.where(v > 0, v * (1 + .10 * act * np.exp(-((s - 66) / 24) ** 2)), v))
     rec = M & (i == 6)
     if malo:
@@ -337,15 +333,8 @@ def sarcomero(t, cam):
     return l
 
 
-def feliz(t, cam):
-    l = ta.retrato(t, t / P, "feliz", SALA)
-    k = sua(t / P, 42.2, .5)
-    ta.rigida(l, ta.pollito(1), 196, 200 - 32 * k + 4 * math.sin(t * 9), 0, 2.0 * k + .05)     # asoma del turbante
-    return l
-
-
 _m = ta.Montaje(P, [(0, 5, "fuera"), (5, 14, "dentro"), (14, 16, "dolor"), (16, 17.9, "fuera"), (17.9, 21, "dentro"), (21, 32, "sarcomero"), (32, 40, "dentro"), (40, 42, "fuera"), (42, 44, "feliz"), (44, 48, "fuera")], _c,
-                {"fuera": exterior, "dentro": interior, "sarcomero": sarcomero, "dolor": lambda t, c: ta.retrato(t, t / P, "dolor", SALA), "feliz": feliz},
+                {"fuera": exterior, "dentro": interior, "sarcomero": sarcomero, "dolor": lambda t, c: ta.retrato(t, t / P, "dolor", SALA), "feliz": lambda t, c: ta.retrato(t, t / P, "feliz", SALA)},
                 [(5, 14, "ANATOMÍA"), (17.9, 31.98, "FISIOLOGÍA"), (31.98, 42, "BIOMECÁNICA")], (16, 17.6), 31,
                 [(120, ROJO, None), (490, ROJO, lambda t: tj.lugar(esqueleto(t / P)[0], 74, -6)), (490, GRIS, lambda t: tj.lugar(esqueleto(t / P)[0], 70, 13)),
                  (300, TEAL, None), (500, VERDE_L, None), (520, VERDE_L, None)])
