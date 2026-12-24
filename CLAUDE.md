@@ -10,6 +10,7 @@ Responde al usuario en español.
 - `fabrica/pixel/cuerpo.py`: cuerpo articulado de Pipo (piel y rayos X), reformer, mini-Pipos y lupa, para los videos de pilates.
 - `fabrica/pixel/anatomia.py`: primeros planos con nombres, sarcómero, nervios y vectores (capas 1 anatomía, 2 fisiología, 3 biomecánica).
 - **Desde el 24/12/2026 el canal publica solo análisis de ejercicios de pilates reformer** (pedido del usuario). La lista está en `fabrica/pixel/pilates.txt`; `generar_solo: false` en `config.json` evita que Gemini publique otros temas.
+- **Desde el 24/12/2026 todos los videos nuevos van con el estilo "lámina" en alta de `010_reformer_puente.py`** (pedido del usuario): mismo nivel de detalle o más, con Pipo, las tres capas y ritmo propio. El estilo de 270x480 queda solo para lo ya publicado.
 - `fabrica/pixel/tejidos.py`: estilo "lámina" en alta (360x640 x3, `LIENZO` en el tema): cuerpo por dentro y por fuera pintado una vez y doblado sobre el esqueleto, cabeza de Pipo en alta, letras de píxeles. Ejemplo: `010_reformer_puente.py`.
 - `fabrica/pixel/por_aprobar/`: videos hechos que el usuario todavía no aprobó. No se publican; mientras haya alguno y no quede cola, no se generan otros. Al aprobarlos se mueven a `temas/` de a uno.
 - `fabrica/pixel/temas/NNN_*.py`: un video por archivo. `001_inodoro.py` es el ejemplo aprobado por el dueño y el que imita Gemini.

@@ -1,6 +1,5 @@
-# Serie de pilates reformer: ejercicio | reformer | error principal a corregir. Hechos: footwork, hundred, elephant (reformer clásico de madera).
+# Serie de pilates reformer: ejercicio | reformer | error principal a corregir. Hechos: footwork, hundred, elephant (reformer clásico de madera), puente (aluminio moderno).
 # Cada uno se hace con las tres capas (anatomía, fisiología, biomecánica) y ritmo propio, y pasa por por_aprobar/ antes de publicarse.
-Bridge (puente) | aluminio moderno | arquear la zona lumbar en vez de subir con los glúteos
 Long stretch (plancha) | aluminio moderno | hundir la cadera
 Jumpboard (saltos) | con tabla de salto | aterrizar con las rodillas hacia adentro
 Feet in straps (círculos de piernas) | clásico de madera | mover la pelvis al hacer el círculo
