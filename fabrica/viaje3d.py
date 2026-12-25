@@ -238,6 +238,7 @@ def madera(nombre, a, b_, escala=1., rug=.35, tablas=0.):
 # ---------- Escenario: objetos que se rehacen en cada fotograma ----------
 class Set:
     def __init__(self):
+        self.huellas = {}
         self.o, self.usado, self.mat, self.luz = {}, set(), {}, {}
         sc = bpy.context.scene
         self.cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
@@ -257,7 +258,9 @@ class Set:
         P = np.asarray(P, "f4").reshape(-1, 3)
         idx = np.asarray(idx).reshape(-1, 3)
         o = self.o.get(k)
-        if o is None or len(o.data.vertices) != len(P) or len(o.data.polygons) != len(idx):
+        huella = (len(P), len(idx), hash(idx.astype("i4").tobytes()))      # no alcanza con contar puntos: la malla puede unirse distinto
+        if o is None or self.huellas.get(k) != huella:
+            self.huellas[k] = huella
             me = bpy.data.meshes.new(k)
             me.vertices.add(len(P)); me.loops.add(idx.size); me.polygons.add(len(idx))
             me.loops.foreach_set("vertex_index", idx.reshape(-1).astype("i4"))

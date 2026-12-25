@@ -16,7 +16,7 @@ import sala3d as SA
 import viaje3d as V
 from formas3d import cable, esfera, ruido, tri
 
-PULSOS, FPS, P = 12, 30, .75
+PULSOS, FPS, P = 12, 30, .75      # pulsos, cuadros por segundo y duración del pulso
 TOTAL = int(PULSOS * P * FPS)
 CORTE = 6                     # hasta acá la pierna de cerca; después, la cadera
 
