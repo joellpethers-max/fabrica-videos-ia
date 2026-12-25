@@ -192,9 +192,11 @@ def puntos():
         v1, v2 = a["r"] - a["t"], a["bola"] - a["t"]
         an = math.degrees(math.acos(v1 @ v2 / np.linalg.norm(v1) / np.linalg.norm(v2)))
         pie = v2 / np.linalg.norm(v2)
+        un = a["r"] + a["e"] * (.155 - .012 * (1 - a["k"])) + a["nn"] * .029          # el mismo recorrido del tendón que en pierna()
+        fin = a["tal"] + a["nn"] * .012 - pie * .008
+        ct = lambda w: un * (1 - w) + fin * w + a["nn"] * (.010 * math.sin(math.pi * w) * (1 - w))
         s = q["s"]
-        sal.append(dict(k=round(a["k"], 3), ang=round(an, 1), rod=pr(a["r"]), tob=pr(a["t"]), dedos=pr(a["bola"]), talon=pr(a["tal"]), gem=pr(a["r"] + a["e"] * .11 + a["nn"] * .055), sol=pr(a["r"] + a["e"] * .24 + a["nn"] * .034),
-                        aq=pr(a["r"] + a["e"] * .33 + a["nn"] * .036), tib=pr(a["r"] + a["e"] * .16 - a["nn"] * .012), vena=pr(a["r"] + a["e"] * .28 + a["nn"] * .018),
+        sal.append(dict(k=round(a["k"], 3), ang=round(an, 1), rod=pr(a["r"]), tob=pr(a["t"]), dedos=pr(a["bola"]), talon=pr(a["tal"]), gem=pr(a["r"] + a["e"] * .11 + a["nn"] * .055), sol=pr(ct(.40) - a["e"] * .055), aq=pr(ct(.78)), tib=pr(a["r"] + a["e"] * .16 - a["nn"] * .012), vena=pr(a["r"] + a["e"] * .28 + a["nn"] * .018),
                         ca=pr(q["cad"] + (-.02 + .035 * s, -.135, .085 - .035 * s)), cb=pr(q["cad"] + (-.02 - .035 * s, .135, .085 + .035 * s)), s=round(s, 3)))
     return sal
 
