@@ -708,3 +708,22 @@ def pierna_frente(l, placa, x, y, ang, k, espejo, f=1.0):
         dx = -dx
     X, Y = c * dx - s * dy, s * dx + c * dy
     return muestra(l, placa, X, np.where(Y > 14, 14 + (Y - 14) / k, Y), f)
+
+
+def rodilla(C_, T, lado=-1, l1=77.0, l2=75.0):
+    """Dónde queda la rodilla entre la cadera y el tobillo, sin que la pierna cambie de largo."""
+    d = max(math.dist(C_, T), 1e-6)
+    u = (T[0] - C_[0]) / d, (T[1] - C_[1]) / d
+    a = (l1 * l1 - l2 * l2 + d * d) / (2 * d)
+    h = math.sqrt(max(l1 * l1 - a * a, 0)) * lado
+    return C_[0] + u[0] * a - u[1] * h, C_[1] + u[1] * a + u[0] * h
+
+
+def barra_pies(l, mat, x=286, y=404, oscuro=False):
+    """Barra de pies alta, vista de costado."""
+    c, n = (R(q)[2] for q in MAT[mat])
+    if oscuro:
+        c, n = (60, 86, 108), (34, 60, 78)
+    c, n = tuple(int(q) for q in c), tuple(int(q) for q in n)
+    l.color(l.linea([(x, y), (x + 14, y + 40), (318, 486)], 4.2), NEG); l.color(l.linea([(x, y), (x + 14, y + 40), (318, 486)], 2.8), c)
+    l.color(l.elipse(x, y, 7, 7), NEG); l.color(l.elipse(x, y, 5.6, 5.6), n); l.color(l.elipse(x - 1.4, y - 1.6, 2, 2), c)
