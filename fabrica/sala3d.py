@@ -69,6 +69,7 @@ def rodilla(h, a, l1=.43, l2=.41):
 def pose(b, V):
     """k de cada pie: 0 talón arriba (puntas), 1 talón abajo."""
     vivo = float(V.sua(b, 57.2, .3) * (1 - V.sua(b, 62.4, .6)))
+    vivo = max(vivo, .22 * float(V.sua(b, .3, .5) * (1 - V.sua(b, 4., .8))))
     w = .5 - .5 * math.cos(math.pi * (b - 58))
     w = float(V.sua(w, .1, .8))
     k0 = V.mez(.78, w, vivo); k1 = V.mez(.16, 1 - w, vivo)
@@ -266,9 +267,9 @@ def sala(E, b):
     a = q["a"]
     g = a["r"] * .60 + a["t"] * .40 + (0, -.05, -.03)
     if b < 5:
-        z = float(V.sua(b, 2.9, 2.1)) ** 1.3
+        z = float(V.sua(b, 1.9, 3.1)) ** 1.5
         amp = float(V.sua(b, 0, 3.4))
-        o0, f0 = OJO + np.array((-.10, .22, -.03)) * amp, FOCO
+        o0, f0 = OJO + np.array((-.22, .40, -.08)) * amp, FOCO
         o, f = V.mez(o0, g + np.array((-.02, -.20, .02)), z), V.mez(f0, g, min(1, z * 1.25))
     elif b < 60:
         z = 1 - float(V.sua(b, 57.4, 1.5))

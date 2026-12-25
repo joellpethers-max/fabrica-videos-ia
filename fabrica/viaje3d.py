@@ -443,7 +443,7 @@ def _capas():
     t = (.5 + .5 * np.sin(i * 12.9))[..., None]
     cp = mez((.80, .30, .13), (.50, .07, .05), sua(S, .5, 1.3)[..., None])
     cg = mez((.92, .52, .10), (1., .72, .26), t) * (.55 + .5 * lob[..., None])
-    cm = mez((.30, .02, .02), (.62, .07, .05), (fib ** .8)[..., None])
+    cm = mez((.42, .04, .035), (.80, .14, .10), (fib ** .8)[..., None])
     C = piel[..., None] * cp + gra[..., None] * cg + mus[..., None] * cm
     p, _, X, Y = cam.en(s)
     Q = p[:, None] + (R * np.cos(A))[..., None] * X[:, None] + (R * np.sin(A))[..., None] * Y[:, None]
@@ -453,11 +453,12 @@ def _capas():
 def capas(b, k):
     """Atravesar piel, grasa y músculo. k: 0 afuera, 1 al llegar a la vena."""
     cam, Q, U, C, ix = _capas()
-    E.malla("capas", Q, ix, E.m("capas", lambda: tejido("capas", (1, 1, 1), (.75, .75, .75), niebla=(.015, .001, .001), dens=.13, color=True, relieve=.6, fino=.2, sss=.4, radio=.15)), U, C)
+    E.malla("capas", Q, ix, E.m("capas", lambda: tejido("capas", (1, 1, 1), (.75, .75, .75), niebla=(.05, .006, .005), dens=.07, color=True, relieve=.6, fino=.2, sss=.4, radio=.15)), U, C)
     s = .4 + 21.5 * k
     p, t, x, y = cam.en(np.array([s, s + 2.5]))
     E.camara(p[0], p[1], x[0] * math.cos(.5 * k) + y[0] * math.sin(.5 * k), 88, 2.2, 16.)
-    linterna(p[0], p[1], x[0], 55)
+    linterna(p[0], p[1], x[0], 60 + 45 * float(sua(s, 7.5, 3)))
+    E.foco("fondo", cam.en(np.array([min(s + 6, 25)]))[0][0], 40 + 40 * float(sua(s, 6, 3)), (1, .5, .35), .4)
 
 
 # --- Vena ---
@@ -728,7 +729,7 @@ def capilar(b):
             continue
         ox = float(sua(b + .28 * i, 34.2, 2.6))
         X, T, A, B = cam.en(np.array([z]))
-        ti = .42 * math.sin(i * 1.7 + 1.1 + b * .9)
+        ti = .30 + .55 * math.sin(i * 1.7 + 1.1 + b * 1.1)
         v = T[0] + ti * A[0] + .18 * math.cos(i * 2.3 + b) * B[0]; v /= np.linalg.norm(v)
         u = np.cross(v, B[0]); u /= np.linalg.norm(u)
         M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2] = u * .45, v * .45, np.cross(u, v) * .45
@@ -749,7 +750,7 @@ def capilar(b):
         E.copia(f"o{i}", ("bola", _mbola), M, (1, 1, 1), mo)
     ojo = p[0] + .08 * math.sin(b) * x[0]
     E.camara(ojo, p[1], x[0] * math.cos(.12 * b) + y[0] * math.sin(.12 * b), 86, 1.5, 16.)
-    linterna(ojo, p[1], x[0], 16, lado=.2, tam=.08)
+    linterna(ojo, p[1], x[0], 34, lado=.42, tam=.06)
     for j, d in enumerate((2.5, 6.5, 10.5)):
         z = min(s + d, 35)
         E.foco(f"aire{j}", cam.punto(np.array([z]), np.array([2.1 + j * 2.2]), np.array([1.6]))[0], 130, (1, .90, .82), .8)
@@ -811,13 +812,13 @@ def aorta(b):
 # --- Capilares entre las fibras del músculo ---
 @lru_cache(1)
 def cam_mus():
-    return Camino([(0, 0, 0), (.1, 6, .1), (-.15, 12, .1), (.1, 18, 0), (0, 30, 0)])
+    return Camino([(0, 0, 0), (.1, 6, .1), (-.15, 12, .1), (.1, 18, 0), (-.1, 30, .1), (0, 48, 0)])
 
 
 def musculo(b):
     cam = cam_mus()
     c_ = float(sum(sua(b, x, .22) * (1 - sua(b, x + .45, .5)) for x in range(48, 56)))
-    s = float(tramo(b, (48, .6), (52, 6.), (56, 12.5)))
+    s = float(tramo(b, (48, .6), (52, 10.), (56, 22.)))
     N, D = (.05, .005, .004), .065
     rg = np.random.default_rng(3)
     m = E.m("fib", lambda: tejido("fib", (.68, .105, .070), (.40, .035, .028), N, D, tipo="musculo", relieve=.34, sss=.4, radio=.2, rug=.45, mojado=.30))
@@ -845,9 +846,9 @@ def musculo(b):
         c = cam.punto(z, fa(z), fr(z))
         q, _, ix = cable(c, (.150 if j == 0 else .125) + .008 * np.sin(z * 4), 26)
         E.malla(f"capm{j}", q, ix, mc, np.stack(np.broadcast_arrays(np.linspace(0, 1.2, 27)[None], z[:, None] * .8, 0.), -1))
-        for i in range(60):
-            zz = (i * .47 + v * (1.6 * (b - 48) + .35 * np.floor(b) + .35 * float(sua(b % 1, 0, .3)))) % 28.2
-            if not z[0] + .5 < zz < min(z[-1], 29):
+        for i in range(94):
+            zz = (i * .47 + v * (1.6 * (b - 48) + .35 * np.floor(b) + .35 * float(sua(b % 1, 0, .3)))) % 44.2
+            if not z[0] + .5 < zz < min(z[-1], 47):
                 continue
             X, T, A, B = cam.en(np.array([zz]))
             X = cam.punto(np.array([zz]), np.array([fa(zz)]), np.array([fr(zz)]))[0]
@@ -874,7 +875,7 @@ def musculo(b):
     p = p - np.array([cor * 1.05, -cor * .55])
     E.camara(p[0], p[1], x[0] * math.cos(.2 + .05 * (b - 48)) + y[0] * math.sin(.2 + .05 * (b - 48)), 80, 2.6, 22.)
     linterna(p[0], p[1], x[0], 90 + 60 * c_, lado=.4, tam=.1)
-    E.foco("fondo", cam.en(np.array([min(s + 8, 29)]))[0][0], 260 + 200 * c_, (1, .55, .36), .5)
+    E.foco("fondo", cam.en(np.array([min(s + 8, 47)]))[0][0], 260 + 200 * c_, (1, .55, .36), .5)
 
 
 # --- Sala: Pipo en el reformer ---
