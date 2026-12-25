@@ -727,3 +727,147 @@ def barra_pies(l, mat, x=286, y=404, oscuro=False):
     c, n = tuple(int(q) for q in c), tuple(int(q) for q in n)
     l.color(l.linea([(x, y), (x + 14, y + 40), (318, 486)], 4.2), NEG); l.color(l.linea([(x, y), (x + 14, y + 40), (318, 486)], 2.8), c)
     l.color(l.elipse(x, y, 7, 7), NEG); l.color(l.elipse(x, y, 5.6, 5.6), n); l.color(l.elipse(x - 1.4, y - 1.6, 2, 2), c)
+
+
+# ---------- Terminación: luces, reflejos y viñeta ----------
+def pulido(f, bloom=.55, vin=.34):
+    """Envuelve una toma: los brillos irradian luz y los bordes quedan más oscuros."""
+    g = np.clip(1 - vin * np.clip(np.hypot((PX - W / 2) / W, (PY - H / 2) / H) * 1.5 - .35, 0, 1) ** 1.3, 0, 1)[..., None]
+
+    def toma(t, cam):
+        l = f(t, cam)
+        a = l.a.astype(np.float32)
+        q = np.clip(a - 176, 0, 79)[::2, ::2]
+        b = np.repeat(np.repeat(tj.gaussian_filter(q, (3.5, 3.5, 0)), 2, 0), 2, 1)
+        l.a = np.clip((a + b * bloom) * g, 0, 255).astype(np.uint8)
+        return l
+    return toma
+
+
+def reflejo(l, y=553, k=.26):
+    """El piso encerado refleja lo que tiene encima (y = altura donde apoyan las patas)."""
+    y0 = int((y - l.cy) * l.s + H / 2)
+    n = min(H - y0, y0)
+    if n > 0 and y0 < H:
+        r = l.a[y0 - n:y0][::-1].astype(np.float32)
+        w = (k * np.clip(1 - np.arange(n) / (150 * l.s), 0, 1))[:, None, None]
+        l.a[y0:y0 + n] = (l.a[y0:y0 + n] * (1 - w) + r * w).astype(np.uint8)
+
+
+def sombra(l, x, y, rx, ry=4, k=.5):
+    m = l.elipse(x, y, rx, ry)
+    l.a[m] = (l.a[m] * (1 - k)).astype(np.uint8)
+
+
+def aura(l, m, c, k=.5, r=8):
+    """Resplandor alrededor de una silueta."""
+    w = tj.gaussian_filter(m.astype(np.float32), r) * ~m
+    l.a = np.clip(l.a + w[..., None] * np.array(c) * k, 0, 255).astype(np.uint8)
+
+
+# ---------- Cabeza y cuello por dentro ----------
+@lru_cache(1)
+def cerebro():
+    """Cerebro de perfil mirando a la derecha, en las coordenadas de la cabeza de Pipo."""
+    p = Placa(-36, -42, 30, 26, 6, 81)
+    X, Y = p.X, p.Y
+    cr = p.forma([(-30, -10), (-27, -25), (-12, -35), (6, -34), (19, -25), (21, -12), (12, -5), (-2, -3), (-10, 5), (-24, 4)])
+    p.pon(cr, tj.HUESO_C, np.clip(p.luz(cr, 5), .2, 1), 1)
+    p.pon(tj._mengua(cr, 9), R("2a1420"), 0, .4)
+    ta_ = p.forma([(-14, -6), (-6, -6), (-6, 6), (-9, 20), (-14, 20), (-15, 6)])
+    p.pon(ta_, R("a8783a dcb468 ffe6a8"), p.luz(ta_, 4), .7)
+    cb = p.forma([(-26, -6), (-14, -7), (-12, 1), (-20, 5), (-26, 1)])
+    p.pon(cb, R("7a3048 b8586c e88c94 ffc4c0"), np.clip(.55 + .4 * np.sin((Y + .3 * X) * 3.2), 0, 1), .8)
+    c = p.forma([(-27, -10), (-25, -23), (-12, -32), (5, -31), (16, -23), (18, -13), (8, -8), (-4, -7), (-14, -6)])
+    n1, n2 = p.ruido(5, 3), p.ruido(4, 7)
+    g = np.sin(X * .95 + 9 * n1) + np.sin(Y * 1.05 + 9 * n2)
+    v = np.clip(.62 + .35 * p.luz(c, 13) - .25 * (np.abs(g) < .24) * 2, 0, 1)
+    p.pon(c, R("5c2440 96405c d06c80 f49ca0 ffd0c8"), v, .9)
+    p.pon(c & (np.abs(g) < .17), R("6e2a48"), 0, 0)
+    p.pon(p.tubo([(-16, -12), (-4, -16), (10, -14)], .7) & c, R("5c2440"), 0, 0)
+    return p
+
+
+@lru_cache(3)
+def _cuello(dentro):
+    """Cuello de perfil: x crece hacia el cráneo (34), y > 0 = adelante."""
+    p = Placa(-2, -13, 40, 13, 6, 82)
+    q = p.forma([(-2, -10), (16, -8.6), (40, -10), (40, 9), (18, 7.6), (-2, 10)])
+    if not dentro:
+        p.pon(q, tj.PIEL_P, np.clip(.75 - p.Y / 26, 0, 1), .9)
+        for y in (-3, 3):
+            p.pon(p.tubo([(4, y), (20, y * .7), (36, y)], .4), tj.PIEL_P, .3, 0)
+        return p
+    n = tj._mengua(q, 9)
+    if dentro == "hueso":            # solo la columna: se dibuja encima de la cabeza en penumbra
+        n = n & False
+    else:
+        p.pon(q, tj.PIEL_C, .75, .8)
+    p.pon(n, tj.MUSCULO2, .25, .3)
+    p.fibras(n & (p.Y < -5), (0, -7), (38, -7), paso=.6, luz=2)
+    p.fibras(n & (p.Y > 5), (0, 7), (38, 6.6), paso=.6, luz=2)
+    if dentro != "hueso":
+        p.conducto([(-2, 4), (20, 3.4), (40, 4)], 1.7, R("2f6a7a 6cb4c0 c8f0f0"))
+    p.conducto([(-2, -4.4), (20, -4), (40, -4.2)], 1.1, tj.NERVIO)
+    for i in range(8):
+        x = 1 + 5 * i
+        p.pon(p.elipse_(x + 2.5, -.6, .8, 2.4), tj.DISCO, .8, .3)
+        p.esponja(p.forma([(x - 1.8, -2.8), (x + 1.8, -2.8), (x + 1.8, 1.8), (x - 1.8, 1.8)]), .9, i, .5)
+    return p
+
+
+def en_cabeza(cab, x, y, esc=.88):
+    """Punto del mundo de una coordenada de la cabeza; cab = (x, y, ángulo)."""
+    c, s = math.cos(math.radians(cab[2])), math.sin(math.radians(cab[2]))
+    return cab[0] + esc * (x * c - y * s), cab[1] + esc * (x * s + y * c)
+
+
+def _eje_cuello(ej, cab):
+    """Del final de la columna del tronco a la base del cráneo; la médula del cuello empalma con la del tronco."""
+    a, b = tj.lugar(ej, 5, -7.6), en_cabeza(cab, -8, 17)
+    L = max(math.dist(a, b), 1)
+    return a, b, L, (b[0] - a[0]) / L, (b[1] - a[1]) / L
+
+
+def cuello(l, ej, cab, dentro=False, f=1.0):
+    """Une la cabeza con el tronco."""
+    a, b, L, ux, uy = _eje_cuello(ej, cab)
+    dx, dy = l.X - b[0], l.Y - b[1]
+    q, w = dx * ux + dy * uy, -dx * uy + dy * ux
+    muestra(l, _cuello(dentro), np.where(q > -L, 36 + q, -99), w, f)
+
+
+def cabeza_rx(l, ej, cab, animo, luz=.5):
+    """Cabeza en penumbra con el cerebro a la vista y el cuello por dentro."""
+    cuello(l, ej, cab, True)
+    m = tj.pega(l, "cara", (animo, 0), cab[0], cab[1], cab[2], .88, tono=lambda c: c * [.42, .46, .60] + [10, 18, 36])
+    cuello(l, ej, cab, "hueso", .85)
+    z = rigida(l, cerebro(), cab[0], cab[1], cab[2], .88, f=.72 + .4 * luz)
+    if luz > .6:
+        brillo(l, z, (luz - .6) * 1.2, (60, 60, 20), .1)
+    return m | z
+
+
+def _medula_cuello(ej, cab):
+    a, b, L, ux, uy = _eje_cuello(ej, cab)
+    return [(p[0] + 4.3 * uy, p[1] - 4.3 * ux) for p in (b, a)]
+
+
+def ruta(ej, cab, tray):
+    """Camino de la señal, siempre por dentro: cerebro, médula y después los puntos (s, v) del cuerpo."""
+    q = [en_cabeza(cab, *z) for z in ((2, -20), (-6, -12), (-10, 0), (-10, 12))] + _medula_cuello(ej, cab) + [tj.lugar(ej, s, v) for s, v in tray]
+    d = np.concatenate([[0], np.cumsum([math.dist(a, b) for a, b in zip(q, q[1:])])])
+    u = np.linspace(0, d[-1], 90)
+    return [(float(np.interp(z, d, [p[0] for p in q])), float(np.interp(z, d, [p[1] for p in q]))) for z in u]
+
+
+def senal(l, q, k, c=TEAL, r=1.0, cola=.2):
+    """Impulso que recorre el camino q (k de 0 a 1)."""
+    if not 0 < k <= 1:
+        return
+    j = int(k * (len(q) - 1))
+    i = max(0, j - int(cola * len(q)))
+    if j > i:
+        l.color(l.linea(q[i:j + 1], [r * (.5 + 1.1 * (n / (j - i))) for n in range(j - i + 1)]), c)
+        l.color(l.linea(q[(i + j) // 2:j + 1], r * .6), (255, 255, 240))
+    chispa(l, *q[j], r * 5, c)

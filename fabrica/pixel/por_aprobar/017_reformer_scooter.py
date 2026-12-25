@@ -26,18 +26,18 @@ CORTES = (-2, -1, DUR + 1, DUR + 2)
 PULSO, CAJA, AMBIENTE = "motor", "golpe", None
 SUBIDA = (22 * P, 33 * P)
 SACUDIDA = .5
-_e = [(0, "empuja con la espalda", "estirar"), (1, "titila la luz", "zap"), (2, "titila", "zap"), (3, "se corta la luz", "golpe"), (4, "a oscuras", "suspiro"), (5, "se acerca la cámara", "barrido"),
+_e = [(0, "empuja con la espalda", "estirar"), (1, "titila la luz", "zap"), (2, "titila", "zap"), (3, "se corta la luz", "golpe"), (4, "se apaga la ciudad", "barrido"), (5, "a oscuras", "suspiro"),
       (6, "corte: la cadera por dentro", "corte"), (7, "etiqueta", "tecla"), (8, "se arquea", "zap"), (9, "se balancea", "resorte"), (10, "etiqueta: apagado", "tecla"), (11, "la chispa se apaga", "gota"), (12, "se arquea", "zap"), (13, "la chispa se apaga", "gota"),
       (14, "cara de dolor", "golpe"), (15, "gota", "gota"), (16, "rebobina", "cadena"), (17, "vuelve atrás", "cadena"), (18, "tronco quieto", "tope"), (19, "se enciende el glúteo", "laser"), (20, "corre la chispa", "laser"), (21, "se acerca", "barrido"),
       (22, "entramos al nervio", "corte"), (23, "sale la orden", "burbuja"), (24, "llega otra", "zap"), (25, "etiqueta", "tecla"), (26, "llega otra", "zap"), (27, "cruza", "burbuja"), (28, "más rápido", "zap"), (29, "cruza", "burbuja"), (30, "más", "zap"), (31, "más", "zap"), (32, "todo encendido", "magia"),
-      (34, "vuelve la luz", "drop"), (35, "empuja la cadera", "estirar"), (36, "vuelve", "soplido"), (37, "empuja", "estirar"), (38, "otro barrio", "clic"), (39, "empuja", "estirar"), (40, "otro barrio", "clic"), (41, "empuja", "estirar"), (42, "otro barrio", "clic"), (43, "empuja", "estirar"),
+      (34, "vuelve la luz", "drop"), (35, "empuja la cadera", "estirar"), (36, "vuelve", "soplido"), (37, "empuja", "estirar"), (38, "otro barrio", "clic"), (39, "empuja", "estirar"), (40, "otro barrio", "clic"), (41, "empuja", "estirar"), (42, "vuelve toda la ciudad", "magia"), (43, "fuegos artificiales", "pop"),
       (44, "la ciudad encendida", "magia"), (45, "empuja", "estirar"), (46, "vuelve", "soplido"), (47, "empuja", "estirar"), (48, "cara feliz", "pop"), (49, "campana", "campana"), (50, "otra vez", "barrido"), (51, "se balancea", "resorte"), (52, "titila", "zap"), (53, "titila más", "zap")]
 EVENTOS = [(b * P, q, s) for b, q, s in _e]
 CARTELES = [(2.9 * P, 5.9 * P, ["¡CORTASTE", "LA LUZ!"]), (7 * P, 9.9 * P, ["EMPUJA", "LA ESPALDA"]), (10 * P, 13.9 * P, ["GLÚTEO", "APAGADO"]),
-            (25 * P, 32.9 * P, ["EL NERVIO", "ENCIENDE"]), (35 * P, 43.9 * P, ["CADERA EMPUJA,", "TRONCO QUIETO"]), (48 * P, 50.1 * P, ["¡VOLVIÓ", "LA LUZ!"])]
-G = (146, 322, .9)
-_c = [(0, *G), (4.6, *G), (5.6, 148, 362, 1.6), (6, 148, 364, 1.7), (6.01, 152, 372, 1.7), (10, 152, 370, 1.8), (14, 148, 370, 2.0), (14.01, 180, 320, 1), (16, 180, 320, 1), (16.01, *G), (18.9, *G),
-      (18.91, 148, 372, 1.7), (21, 142, 366, 2.3), (22, 138, 362, 7), (22.01, 180, 320, 1), (34, 180, 320, 1), (34.01, 138, 380, 1.45), (44, 134, 380, 1.5), (44.01, *G), (48, *G), (48.01, 180, 320, 1), (50, 180, 320, 1), (50.01, *G), (54, *G)]
+            (25 * P, 32.9 * P, ["EL NERVIO", "ENCIENDE"]), (35 * P, 40.9 * P, ["CADERA EMPUJA,", "TRONCO QUIETO"]), (48 * P, 50.1 * P, ["¡VOLVIÓ", "LA LUZ!"])]
+G = (152, 330, 1.02)
+_c = [(0, *G), (2.6, *G), (3.4, 160, 336, 1.14), (4, 160, 336, 1.16), (4.01, 180, 320, 1), (6, 180, 320, 1), (6.01, 170, 366, 1.5), (10, 160, 368, 1.7), (14, 148, 370, 2.0), (14.01, 180, 320, 1), (16, 180, 320, 1), (16.01, *G), (18.9, *G),
+      (18.91, 188, 350, 1.55), (20.4, 176, 354, 1.75), (21.2, 146, 362, 2.4), (22, 138, 362, 7), (22.01, 180, 320, 1), (34, 180, 320, 1), (34.01, 160, 372, 1.38), (37.99, 158, 372, 1.45), (38, 132, 362, 2.35), (41, 130, 362, 2.6), (41.01, 180, 320, 1), (44, 180, 320, 1), (44.01, *G), (48, *G), (48.01, 180, 320, 1), (50, 180, 320, 1), (50.01, *G), (54, *G)]
 CAMARA = [(b * P, x, y, z) for b, x, y, z in _c]
 
 
@@ -171,7 +171,7 @@ def esqueleto(b):
     S = (236 + m * (4 + 12 * e), 315 + m * (4 + 17 * e))
     T = (92 + dx, 421)
     K = ta.rodilla(C_, T)
-    return dict(ej=tj.eje(S, C_, K, T, 2 + m * (5 + 7 * e)), S=S, C=C_, T=T, dx=dx, m=m, e=e)
+    return dict(ej=tj.eje(S, C_, K, T, 2 + m * (5 + 7 * e)), S=S, C=C_, T=T, dx=dx, m=m, e=e, cab=(S[0] + 30, S[1] - 15 + 6 * m * e, 34 + 10 * m * e + 2 * (1 - m) * math.sin(b * math.pi / 2)))
 
 
 @lru_cache(1)
@@ -238,6 +238,7 @@ def exterior(t, cam):
     sala(l, b)
     apoyo(l, h, "piel", .72)
     maquina(l, h["dx"])
+    ta.sombra(l, h["T"][0] + 34, 448, 50)
     tj.pega(l, "pie", (False,), *h["T"], 40)
     M, i, s, v = ta.lamina(l, h["ej"], "piel")
     x, y = tj.lugar(h["ej"], 106, -10)
@@ -250,27 +251,96 @@ def exterior(t, cam):
         w = np.clip(1.15 - np.hypot(l.X - x, l.Y - y)[z] / 22, 0, 1)
         k = (w * (.35 + .5 * h["e"]))[:, None]
         l.a[z] = np.clip(l.a[z] * (1 - k) + np.array([255, 196, 70]) * k, 0, 255).astype(np.uint8)
-        for j in range(5):
-            r = (b * .5 + j / 5) % 1
-            ta.chispa(l, mez(x, 120, r) + 5 * math.sin(r * 9 + j), mez(y - 14, 312, r), 1.4 + 4 * math.sin(r * math.pi), (255, 224, 110))
     an = "dolor" if m > .5 else "foco" if b < 46 else "feliz"
-    tj.pega(l, "cara", (an, 0), S[0] + 30 + (.8 * math.sin(t * 40) if m > .9 else 0), S[1] - 15 + 6 * m * h["e"], 34 + 10 * m * h["e"] + 2 * math.sin(b * math.pi / 2), .88)
+    ta.cuello(l, h["ej"], h["cab"])
+    tj.pega(l, "cara", (an, 0), h["cab"][0] + (.8 * math.sin(t * 40) if m > .9 else 0), *h["cab"][1:], .88)
     brazo(l, S)
     if m > .5:
         ta.gotas(l, S[0] + 34, S[1] - 34, b)
+    ta.reflejo(l)
     ta.polvo(l, t, (180, 200, 255), 26, 5)
     return l
 
 
-def cable(l, a, z, b, on):
-    """Cable del glúteo a la ciudad."""
-    s = np.linspace(0, 1, 36)
-    q = [(mez(a[0], z[0], u), mez(a[1], z[1], u) + 16 * math.sin(u * math.pi)) for u in s]
-    l.color(l.linea(q, 2.2), NEG); l.color(l.linea(q, 1.3), (255, 206, 84) if on else (66, 74, 98))
-    if on:
-        for j in range(4):
-            u = (b * .7 + j / 4) % 1
-            ta.chispa(l, *q[int(u * 35)], 5.5, (255, 238, 150))
+@lru_cache(1)
+def _torres():
+    """Ciudad en primer plano: (color de cada píxel, ventanas, sorteo, manzana)."""
+    a = np.zeros((H, W, 3), np.uint8)
+    k = np.clip(PY / 420, 0, 1)[..., None]
+    a[:] = np.array([5, 8, 30]) * (1 - k) + np.array([50, 44, 104]) * k
+    rg = np.random.default_rng(17)
+    for _ in range(90):
+        x, y = rg.integers(0, W), rg.integers(0, 230)
+        a[y, x] = (200, 210, 255) if rg.random() < .6 else (120, 130, 190)
+    lu = np.hypot(PX - 280, PY - 178)
+    a[lu < 70] = np.clip(a[lu < 70] + (np.clip(1 - lu[lu < 70] / 70, 0, 1)[:, None] ** 2 * 80), 0, 255)
+    a[lu < 30] = (236, 240, 255)
+    for x, y, r in ((272, 170, 6), (290, 186, 8), (284, 164, 3)):
+        a[np.hypot(PX - x, PY - y) < r] = (204, 212, 240)
+    v, so, orden = np.zeros((H, W), bool), np.ones((H, W)), np.zeros((H, W))
+    for capa, (c, anc, alt, vw, vh) in enumerate((((40, 40, 92), (20, 34), (150, 260), 5, 7), ((26, 28, 70), (30, 48), (110, 210), 7, 10), ((14, 17, 46), (44, 66), (70, 150), 10, 14))):
+        x = -10
+        base = 470 + 8 * capa
+        while x < W:
+            w, h = int(rg.integers(*anc)), int(rg.integers(*alt))
+            z = (PX >= x) & (PX < x + w) & (PY >= base - h) & (PY < base)
+            a[z] = c
+            a[z & (PX < x + 2)] = tuple(q + 26 for q in c)
+            a[(np.abs(PX - x - w // 2) < 1) & (PY >= base - h - 16) & (PY < base - h)] = c
+            v[z] = False
+            ve = z & ((PX - x) % vw > 1) & ((PX - x) % vw < vw - 1) & ((PY - base + h) % vh > 2) & ((PY - base + h) % vh < vh - 1) & (PX < x + w - 2)
+            v |= ve
+            s = np.sin(np.floor((PX - x) / vw) * 12.9 + np.floor((PY - base + h) / vh) * 78.2 + x) * 43758.5
+            so[z] = (s - np.floor(s))[z]
+            orden[z] = (x + w / 2) / W
+            x += w + int(rg.integers(-4, 4))
+    return a, v, so, orden
+
+
+def ciudad(t, cam):
+    """Toda la ciudad: se apaga manzana por manzana y después vuelve, y en una ventana está Pipo."""
+    b = t / P
+    l = Lienzo((180, 320, 1))
+    a, v, so, orden = _torres()
+    l.a = a.copy()
+    if b < 10:
+        k = (b - 4) / 1.5
+        on = v & (orden > k * 1.15) & (so < .85)
+    else:
+        k = (b - 41) / 2.2
+        on = v & (np.abs(orden - .5) * 2 < k * 1.25) & (so < .45 + .5 * k)
+    l.a[v] = (24, 28, 60)
+    l.a[on] = np.where(so[on][:, None] > .7, (255, 196, 110), (255, 232, 140))
+    l.a = np.clip(l.a + tj.gaussian_filter(on.astype(np.float32), 9)[..., None] * np.array([190, 120, 50]), 0, 255).astype(np.uint8)
+    # el edificio de Pipo
+    ok = b > 10
+    l.pinta(l.caja(112, 300, 248, 486), C("0c1030 1a2050 2c3474"), np.clip(1 - (PX - 112) / 150, 0, 1))
+    for y in (312, 452):
+        for x in range(122, 240, 20):
+            enc = ok and k > .2 or (not ok and k < .5)
+            l.color(l.caja(x, y, x + 12, y + 14), (255, 226, 130) if enc else (28, 32, 66))
+    l.color(l.caja(126, 336, 234, 444), (180, 190, 220)); l.color(l.caja(130, 340, 230, 440), (70, 84, 150) if ok else (22, 26, 58))
+    if ok:
+        l.a[l.caja(130, 340, 230, 440)] = (255, 214, 130)
+    tj.pega(l, "cara", ("feliz" if ok else "dolor", 0), 180, 402 + 2 * math.sin(b * math.pi), 4 * math.sin(b * math.pi / 2), 1.25, tono=None if ok else (lambda c: c * [.5, .52, .75]))
+    l.color(l.caja(126, 440, 234, 446), (180, 190, 220))
+    # río: la ciudad reflejada
+    n = H - 488
+    yy = np.arange(n)
+    for j in yy:
+        d = int(3 * math.sin(j * .55 + t * 4) * (1 + j / 60))
+        l.a[488 + j] = np.roll(l.a[max(486 - int(j * 1.5), 0)], d, 0) * (.62 - .35 * j / n) + np.array([4, 8, 26])
+    if ok:                  # fuegos artificiales
+        for i, (x, y, c) in enumerate(((70, 130, (255, 134, 184)), (190, 96, (134, 245, 150)), (120, 200, (255, 214, 90)), (300, 90, (110, 240, 216)))):
+            f = (b - 41.5 - .45 * i) / 1.3
+            if 0 < f < 1:
+                for g in range(18):
+                    u = math.radians(g * 20)
+                    r = 62 * (1 - (1 - f) ** 2.4)
+                    l.color(l.elipse(x + r * math.cos(u), y + r * math.sin(u) + 22 * f * f, 2.6 * (1 - f) + .4), c)
+                    l.color(l.elipse(x + r * .6 * math.cos(u + .2), y + r * .6 * math.sin(u + .2) + 18 * f * f, 1.8 * (1 - f) + .3), (255, 255, 255))
+    ta.polvo(l, t, (150, 160, 220), 14, 3)
+    return l
 
 
 def interior(t, cam):
@@ -284,11 +354,13 @@ def interior(t, cam):
     apoyo(l, h, "piel", .22)
     mal = m > .5
     act = 0 if mal else sua(b, 18.9, 1.2) * (.35 + .65 * (e if b >= 34 else .6 + .4 * math.sin(b * math.pi * 2)))
-    tono = lambda c: c * [.34, .40, .55] + [8, 16, 34]
-    tj.pega(l, "cara", ("dolor" if mal else "foco", 0), h["S"][0] + 30, h["S"][1] - 15, 34, .88, tono=tono)
+    ta.lamina(l, ta.eje_libre([(h["S"][0] - 1, h["S"][1] + 2), ((h["S"][0] + 286) / 2 - 7, (h["S"][1] + 404) / 2 + 7), (286, 404)], 108), "brazo_d")
+    cab = h["cab"]
+    ta.cabeza_rx(l, ej, cab, "dolor" if mal else "foco", .3 if mal else .5 + .5 * math.exp(-(b % 2) * 2))
     tj.pega(l, "pie", (True,), *h["T"], 40)
     M, i, s, v = ta.lamina(l, ej, "dentro", lambda s, v: np.where(v < 0, v / (1 + (.18 * act - .06 * mal) * np.exp(-((s - 107) / 13) ** 2)), v))
     glu, isq = M & (i == 3), M & (i == 8)
+    ta.aura(l, M, (200, 40, 40) if mal else (210, 150, 50), .5 if mal else .3 + .5 * act)
     if mal:
         ta.apaga(l, glu)
         for j, (x, y) in enumerate(tj.LUMBARES):
@@ -298,23 +370,22 @@ def interior(t, cam):
             ta.chispa(l, *tj.lugar(ej, x + 2, y - 7), 1 + 3.6 * e, (255, 92, 60))
         x, y = tj.lugar(ej, 34, -34)          # el tronco se balancea
         ta.flecha(l, x - 8 * (1 - e), y - 12, -38, 34, "8a1c1c ff5a46 ffc0a8")
-        ta.corre(l, ej, tj.NERVIO_GLUTEO[2:], (b % 2) / 2 * .8, .1, (92, 124, 140), .5 * (1 - (b % 2) / 2) + .1)
+        k = (b % 2) / 2                  # la orden sale débil y se pierde por el camino
+        ta.senal(l, ta.ruta(ej, cab, [(12, -12), *tj.NERVIO_GLUTEO]), k * .75, (120, 140, 160), .8 * (1 - k) + .1)
     else:
         onda = np.clip(np.sin(s * .55 - t * 11) * 2 - 1, 0, 1)
         ta.brillo(l, glu, act, (90, 62, 6), .35)
         ta.brillo(l, glu, act * onda[glu], (60, 60, 20), .1)
         ta.brillo(l, isq, .45 * act)
-        k = (b % 2) / 2
-        ta.corre(l, ej, tj.NERVIO_GLUTEO, min(k * 3, 1), .3, (255, 226, 110))
+        k = ((b + .7) % 2) / 2           # cerebro, médula y glúteo: todo por dentro
+        ta.senal(l, ta.ruta(ej, cab, [(12, -12), *tj.NERVIO_GLUTEO]), min(k * 2.4, 1), (255, 226, 110), 1.1)
         for r in tj.RAMAS:
-            ta.corre(l, ej, r, min(max(k * 3 - .7, 0), 1), .5, (255, 226, 110), .8)
+            ta.corre(l, ej, r, min(max(k * 2.4 - .85, 0) * 2, 1), .5, (255, 226, 110), .8)
         if b >= 34:
             q = [tj.lugar(ej, x, -13.5) for x in np.linspace(20, 78, 12)]      # el tronco, derecho como una regla
             l.color(l.linea(q, 1.8), NEG); l.color(l.linea(q, 1.0), VERDE_L)
             if (b % 2) < 1:
                 ta.flecha(l, h["T"][0] - 8, h["T"][1] - 26, 180, 30)
-    a = tj.lugar(ej, 107, -25)
-    cable(l, a, (a[0] - 22, l.cy + (232 - 320) / l.s), b, not mal and act > .05)
     return l
 
 
@@ -403,8 +474,8 @@ def sinapsis(t, cam):
     return l
 
 
-_m = ta.Montaje(P, [(0, 6, "fuera"), (6, 14, "dentro"), (14, 16, "dolor"), (16, 18.9, "fuera"), (18.9, 22, "dentro"), (22, 34, "sinapsis"), (34, 44, "dentro"), (44, 48, "fuera"), (48, 50, "feliz"), (50, 54, "fuera")], _c,
-                {"fuera": exterior, "dentro": interior, "sinapsis": sinapsis, "dolor": lambda t, c: ta.retrato(t, t / P, "dolor", SALA_OFF), "feliz": lambda t, c: ta.retrato(t, t / P, "feliz", SALA_ON)},
+_m = ta.Montaje(P, [(0, 4, "fuera"), (4, 6, "ciudad"), (6, 14, "dentro"), (14, 16, "dolor"), (16, 18.9, "fuera"), (18.9, 22, "dentro"), (22, 34, "sinapsis"), (34, 41, "dentro"), (41, 44, "ciudad"), (44, 48, "fuera"), (48, 50, "feliz"), (50, 54, "fuera")], _c,
+                {"fuera": ta.pulido(exterior), "dentro": ta.pulido(interior, .7), "sinapsis": ta.pulido(sinapsis), "ciudad": ta.pulido(ciudad, .7), "dolor": lambda t, c: ta.retrato(t, t / P, "dolor", SALA_OFF), "feliz": lambda t, c: ta.retrato(t, t / P, "feliz", SALA_ON)},
                 [(6, 14, "ANATOMÍA"), (18.9, 33.98, "FISIOLOGÍA"), (33.98, 48, "BIOMECÁNICA")], (16, 18.4), 33,
                 [(116, ROJO, None), (510, ROJO, lambda t: tj.lugar(esqueleto(t / P)["ej"], 74, -9)), (510, GRIS, lambda t: tj.lugar(esqueleto(t / P)["ej"], 108, -12)),
                  (520, TEAL, None), (520, VERDE_L, None), (520, (255, 220, 110), None)])

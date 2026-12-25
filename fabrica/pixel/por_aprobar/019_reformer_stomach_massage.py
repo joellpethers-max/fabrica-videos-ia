@@ -28,15 +28,15 @@ SACUDIDA = .5
 _e = [(0, "laten dos corazones", "latido"), (1, "empuja", "estirar"), (2, "uno se apaga", "latido"), (3, "vuelve", "soplido"), (4, "se acerca la cámara", "barrido"),
       (5, "corte: la pierna por dentro", "corte"), (6, "etiqueta", "tecla"), (7, "la sangre se frena", "gota"), (8, "late flojo", "latido"), (9, "etiqueta: lento", "tecla"), (10, "la sangre se frena", "gota"), (11, "late flojo", "latido"),
       (12, "cara de esfuerzo", "suspiro"), (13, "gota", "gota"), (14, "rebobina", "cadena"), (15, "vuelve atrás", "cadena"), (16, "se enciende la pantorrilla", "laser"), (17, "sube el talón", "latido"), (18, "se acerca", "barrido"),
-      (19, "entramos a la vena", "corte"), (20, "aprieta", "glug"), (21, "suelta", "aire"), (22, "aprieta", "glug"), (23, "suelta", "aire"), (24, "aprieta", "glug"), (25, "suelta", "aire"), (26, "aprieta", "glug"), (27, "sube", "burbuja"),
+      (19, "entramos a la vena", "corte"), (20, "aprieta", "glug"), (21, "suelta", "aire"), (22, "aprieta", "glug"), (23, "suelta", "aire"), (24, "viaje por la vena", "barrido"), (25, "pasa una compuerta", "glug"), (26, "pasa otra", "glug"), (27, "llega al corazón", "latido"),
       (29, "empuja con las piernas", "drop"), (30, "baja el talón", "estirar"), (31, "sube el talón: bombea", "glug"), (32, "vuelve", "soplido"), (33, "empuja", "latido"), (34, "baja el talón", "estirar"), (35, "sube el talón: bombea", "glug"), (36, "vuelve", "soplido"),
       (37, "por fuera: laten los dos", "magia"), (38, "baja el talón", "estirar"), (39, "bombea", "glug"), (40, "cara feliz", "pop"), (41, "campana", "campana"), (42, "otra vez", "barrido"), (43, "talón quieto", "tope")]
 EVENTOS = [(b * P, q, s) for b, q, s in _e]
 CARTELES = [(.15 * P, 3.9 * P, ["¡TENÉS", "DOS CORAZONES!"]), (6 * P, 8.9 * P, ["TALÓN QUIETO:", "BOMBEA MENOS"]), (9 * P, 11.9 * P, ["LA SANGRE", "SUBE LENTO"]),
-            (21 * P, 27.9 * P, ["APRIETA", "Y SUBE"]), (30 * P, 36.9 * P, ["TALÓN BAJA,", "TALÓN SUBE"]), (40.1 * P, 42.1 * P, ["¿MOVISTE", "EL TALÓN?"])]
+            (20.2 * P, 23.9 * P, ["APRIETA", "Y SUBE"]), (30 * P, 36.9 * P, ["TALÓN BAJA,", "TALÓN SUBE"]), (40.1 * P, 42.1 * P, ["¿MOVISTE", "EL TALÓN?"])]
 G = (192, 352, 1.3)
 _c = [(0, *G), (3.4, *G), (4.4, 196, 366, 1.65), (5, 198, 368, 1.7), (5.01, 172, 392, 1.6), (9, 190, 394, 1.8), (12, 196, 396, 1.9), (12.01, 180, 320, 1), (14, 180, 320, 1), (14.01, *G), (15.9, *G),
-      (15.91, 186, 394, 1.6), (18, 206, 398, 2.0), (19, 214, 402, 7), (19.01, 180, 320, 1), (29, 180, 320, 1), (29.01, 180, 392, 1.45), (37, 180, 390, 1.5), (37.01, *G), (40, *G), (40.01, 180, 320, 1), (42, 180, 320, 1), (42.01, *G), (44, *G)]
+      (15.91, 186, 394, 1.6), (18, 206, 398, 2.0), (19, 214, 402, 7), (19.01, 180, 320, 1), (29, 180, 320, 1), (29.01, 180, 388, 1.38), (32.99, 180, 386, 1.45), (33, 216, 398, 2.2), (37, 220, 398, 2.4), (37.01, *G), (40, *G), (40.01, 180, 320, 1), (42, 180, 320, 1), (42.01, *G), (44, *G)]
 CAMARA = [(b * P, x, y, z) for b, x, y, z in _c]
 
 
@@ -101,7 +101,7 @@ def esqueleto(b):
     bx, by = 25, 12          # la bola del pie queda siempre en la barra
     T = (BARRA[0] - 4 - (bx * math.cos(r) - by * math.sin(r)), BARRA[1] - (bx * math.sin(r) + by * math.cos(r)))
     K = ta.rodilla(C_, T)
-    return dict(ej=tj.eje(S, C_, K, T, -13), S=S, C=C_, K=K, T=T, an=an, dx=dx, e=e, tal=tal, ap=ap)
+    return dict(ej=tj.eje(S, C_, K, T, -13), S=S, C=C_, K=K, T=T, an=an, dx=dx, e=e, tal=tal, ap=ap, cab=(S[0] + 6, S[1] - 30, 4 + (3 * math.sin(b * math.pi / 2) if not malo(b) else 0)))
 
 
 @lru_cache(1)
@@ -200,13 +200,15 @@ def exterior(t, cam):
     mal = malo(b)
     tj.pega(l, "fondo", SALA)
     maquina(l, h["dx"])
+    ta.sombra(l, h["C"][0], 448, 40)
     tj.pega(l, "pie", (False,), *h["T"], h["an"])
     ta.lamina(l, ej, "piel")
     ventana(l, ej, 22, 56, ROJO if mal else TEAL)
     ventana(l, ej, 184, 232, ROJO if mal else TEAL)
     vivo = not mal or b < 1.6 or b > 43.6
     an = "dolor" if mal else "foco" if b < 38 else "feliz"
-    tj.pega(l, "cara", (an, 0), S[0] + 6, S[1] - 30, 4 + 3 * math.sin(b * math.pi / 2), .88)
+    ta.cuello(l, ej, h["cab"])
+    tj.pega(l, "cara", (an, 0), *h["cab"], .88)
     brazo(l, h)
     if mal:
         ta.gotas(l, S[0] + 6, S[1] - 58, b)
@@ -218,6 +220,7 @@ def exterior(t, cam):
             for g in range(0, 360, 45):
                 u = math.cos(math.radians(g)), math.sin(math.radians(g))
                 l.color(l.linea([(x + u[0] * (24 + 14 * k), y + u[1] * (24 + 14 * k)), (x + u[0] * (30 + 18 * k), y + u[1] * (30 + 18 * k))], 1.3 * (1 - k)), c)
+    ta.reflejo(l)
     ta.polvo(l, t, (220, 255, 230), 28, 5)
     return l
 
@@ -230,10 +233,13 @@ def interior(t, cam):
     l = Lienzo(cam)
     ta.fondo_corte(l, t)
     maquina(l, h["dx"], True)
-    tj.pega(l, "cara", ("dolor" if mal else "foco", 0), S[0] + 6, S[1] - 30, 4, .88, tono=lambda c: c * [.34, .40, .55] + [8, 16, 34])
+    C_ = h["C"]
+    ta.lamina(l, ta.eje_libre([(S[0] - 2, S[1] + 4), (S[0] - 4, S[1] + 52), (C_[0] + 19, 440)], 108), "brazo_d")
+    ta.cabeza_rx(l, ej, h["cab"], "dolor" if mal else "foco", .4)
     tj.pega(l, "pie", (True,), *h["T"], h["an"])
     M, i, s, v = ta.lamina(l, ej, "dentro", lambda s, v: np.where(v < 0, v / (1 + .30 * ap * np.exp(-((s - 203) / 14) ** 2)), v))
     gem = M & (i == 10)
+    ta.aura(l, M, (170, 40, 60) if mal else (40, 170, 150), .4 if mal else .3 + .5 * ap)
     if mal:
         ta.apaga(l, gem)
         z = M & (s > 226) & (v < 2)
@@ -338,9 +344,98 @@ def vena(t, cam):
     return l
 
 
-_m = ta.Montaje(P, [(0, 5, "fuera"), (5, 12, "dentro"), (12, 14, "dolor"), (14, 15.9, "fuera"), (15.9, 19, "dentro"), (19, 29, "vena"), (29, 37, "dentro"), (37, 40, "fuera"), (40, 42, "feliz"), (42, 44, "fuera")], _c,
-                {"fuera": exterior, "dentro": interior, "vena": vena, "dolor": lambda t, c: ta.retrato(t, t / P, "dolor", SALA), "feliz": lambda t, c: ta.retrato(t, t / P, "feliz", SALA)},
+# ---------- Viaje por dentro de la vena, hasta el corazón ----------
+def viaje(t, cam):
+    l = Lienzo((180, 320, 1))
+    b = t / P
+    f = min((b - 24) / 4.6, 1)
+    cx, cy = 180 + 26 * math.sin(b * 1.3) * (1 - f), 312 + 20 * math.cos(b * 1.1) * (1 - f)
+    dx, dy = PX - cx, PY - cy
+    r, a = np.hypot(dx, dy) + 1e-3, np.arctan2(dy, dx)
+    av = (b - 24) * 2.1 + .9 * (math.floor((b - 24) / 2) + sua((b - 24) / 2 % 1, 0, .3))
+    z = 120 / r + av                         # profundidad de cada punto de la pared
+    pliegue = .5 + .5 * np.sin(z * 5 + 1.2 * np.sin(a * 3))
+    veta = .5 + .5 * np.sin(a * 11 + 2 * np.sin(z * 2.3) + np.sin(a * 5 + z))
+    luz_ = np.clip(r / 300, 0, 1) ** .8
+    l.pinta(np.ones((H, W), bool), C("14061c 3a0f34 6e1c48 a83a5c dc6c74 ffb0a0"), np.clip(luz_ * (.62 + .30 * pliegue + .16 * veta), 0, 1), False)
+    azul = np.clip(np.sin(a * 3 + z * .7) - .72, 0, 1) * 3 * luz_
+    l.a = np.clip(l.a * (1 - .5 * azul[..., None]) + np.array([60, 66, 190]) * .5 * azul[..., None], 0, 255).astype(np.uint8)
+    # el corazón, al final del túnel
+    k = .10 + 1.0 * f ** 2.6
+    late = 1 + .10 * _late(b)
+    w = np.clip(1 - r / (60 + 190 * f), 0, 1) ** 2
+    l.a = np.clip(l.a + w[..., None] * np.array([255, 120, 90]) * (.4 + .5 * f), 0, 255).astype(np.uint8)
+    ta.rigida(l, _corazon(), cx, cy + 6, -6, 12 * k * late)
+    # compuertas que se abren al pasar y glóbulos que nos adelantan
+    cosas = [("v", z0, 0.0, 0.0) for z0 in (2.4, 5.0, 7.6, 10.2)]
+    rg = np.random.default_rng(9)
+    cosas += [("g", rg.uniform(0, 16), rg.uniform(0, 6.283), rg.uniform(.30, .82)) for _ in range(74)]
+    dist = []
+    for tipo, z0, an, ra in cosas:
+        d = z0 - av if tipo == "v" else (z0 - av * 1.25) % 16
+        if d <= 0:
+            continue
+        dist.append((d + .16, tipo, an, ra))
+    for d, tipo, an, ra in sorted(dist, reverse=True):
+        R_ = 120 / d
+        if R_ > 620 or R_ < 14:
+            continue
+        ox, oy = cx, cy
+        if tipo == "v":
+            ab = 1 - sua(d, .9, 1.5)                # las dos hojas se separan cuando llegamos
+            v = np.clip(1 - ((PY - oy) / R_) ** 2, 0, 1) ** .5
+            rr = np.hypot(PX - ox, PY - oy)
+            hueco = np.abs(PX - ox) - R_ * v * (.05 + .80 * ab)
+            m = (rr < R_) & (hueco > 0)
+            s_ = float(np.clip(1.15 - d / 9, .35, 1))
+            pl = .5 + .5 * np.sin(np.arctan2(PY - oy, np.abs(PX - ox) - 1.3 * R_) * 26)
+            l.pinta(m, (C("6a3458 a8608c d89cc0 f8dcec") * s_).astype(np.uint8), np.clip(.35 + .45 * np.clip(hueco / (R_ * .6), 0, 1) + .16 * pl, 0, 1), False)
+            g = max(1.2, R_ * .035)
+            l.color(m & (hueco < g), tuple(int(c * s_) for c in (255, 240, 250)))
+            l.color((np.abs(rr - R_) < g), tuple(int(c * s_) for c in (84, 26, 62)))
+        else:
+            x, y = ox + R_ * ra * math.cos(an), oy + R_ * ra * math.sin(an)
+            q = min(R_ * .085, 40)
+            if q > 1.2 and -50 < x < W + 50 and -50 < y < H + 50:
+                e = q * (.55 + .4 * abs(math.sin(t * 2 + an * 5)))
+                s_ = min(.45 + R_ / 200, 1)
+                l.color(l.elipse(x, y, q + 1.3, e + 1.3), NEG)
+                l.pinta(l.elipse(x, y, q, e), (C("7a0c20 b01c30 e0404a ff8a80") * s_).astype(np.uint8), np.clip(.85 - (PY - y + e) / (2.4 * e), 0, 1), False)
+                l.color(l.elipse(x, y + e * .1, q * .45, e * .42), tuple(int(v * s_) for v in (150, 22, 44)))
+    return l
+
+
+def pulsos(l, b, vivo):
+    """Dos líneas de pulso: la del corazón y la de la pantorrilla, que se queda plana si no trabaja."""
+    l.a[548:632, 22:338] = (l.a[548:632, 22:338] * .22 + np.array([4, 10, 18])).astype(np.uint8)
+    onda = lambda u: 15 * math.exp(-((u - .30) / .035) ** 2) - 6 * math.exp(-((u - .38) / .03) ** 2) + 4 * math.exp(-((u - .62) / .07) ** 2)
+    for y, c, d, on in ((572, (255, 104, 112), 0, lambda u: 1), (612, TEAL, .5, vivo)):
+        q = []
+        for x in range(62, 332, 2):
+            u = b - (330 - x) / 110
+            q.append((x, y - onda((u + d) % 1) * on(u)))
+        l.color(l.linea(q, 2.2), NEG); l.color(l.linea(q, 1.2), c if on(b) else ROJO)
+        l.color(l.elipse(*q[-1], 3.4), (255, 255, 255))
+        ta.rigida(l, _corazon(), 42, y, 0, 1.05 * (1 + .14 * _late(b + d) * on(b)), f=1 if on(b) else .45)
+
+
+_m = ta.Montaje(P, [(0, 5, "fuera"), (5, 12, "dentro"), (12, 14, "dolor"), (14, 15.9, "fuera"), (15.9, 19, "dentro"), (19, 24, "vena"), (24, 29, "viaje"), (29, 37, "dentro"), (37, 40, "fuera"), (40, 42, "feliz"), (42, 44, "fuera")], _c,
+                {"fuera": ta.pulido(exterior), "dentro": ta.pulido(interior, .7), "vena": ta.pulido(vena), "viaje": ta.pulido(viaje, .6), "dolor": lambda t, c: ta.retrato(t, t / P, "dolor", SALA), "feliz": lambda t, c: ta.retrato(t, t / P, "feliz", SALA)},
                 [(5, 12, "ANATOMÍA"), (15.9, 28.98, "FISIOLOGÍA"), (28.98, 40, "BIOMECÁNICA")], (14, 15.6), 28,
                 [(116, ROJO, None), (516, ROJO, lambda t: esqueleto(t / P)["T"]), (516, (140, 156, 255), lambda t: tj.lugar(esqueleto(t / P)["ej"], 218, -4)),
                  (524, TEAL, None), (524, VERDE_L, None), (520, VERDE_L, None)])
-escena, cartel = _m.escena, _m.cartel
+cartel = _m.cartel
+
+
+def escena(t, cam, dentro):
+    l = _m.escena(t, cam, dentro)
+    b = t / P
+    if b < 4.2 or b >= 42:
+        n = Lienzo((180, 320, 1)); n.a = l.a
+        pulsos(n, b if b < 40 else b - 44, lambda u: 1.0 if u < 1.6 else 0.0)
+        l = n
+    elif 37 <= b < 40:
+        n = Lienzo((180, 320, 1)); n.a = l.a
+        pulsos(n, b, lambda u: 1.0)
+        l = n
+    return l
