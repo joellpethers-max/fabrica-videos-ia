@@ -285,7 +285,7 @@ def cuadro(m, t):
         lim = mez(-30, H + 30, k) + np.floor(PX / 6) % 2 * 4
         a = np.where((PY < lim)[..., None], m.escena(t, cam, True).a, m.escena(t, cam, False).a)
         a[np.abs(PY - lim) < 2] = (255, 240, 150)
-    if m.DROP[0] <= t < m.DROP[0] + .15:
+    if m.DROP[0] <= t < m.DROP[0] + .15 and getattr(m, "DESTELLO", True):
         a = (a * .45 + 140).astype(np.uint8)
     getattr(m, "cartel", _cartel)(a, t, m.CARTELES)
     return a
