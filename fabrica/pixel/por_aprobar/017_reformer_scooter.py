@@ -337,6 +337,7 @@ def _union():
     q = p.forma([(150, -20), (210, -20), (214, 70), (232, 130), (290, 170), (322, 230), (318, 296), (270, 322), (180, 328), (90, 322), (42, 296), (38, 230), (70, 170), (128, 130), (146, 70)])
     p.pon(q, R("7a5410 c8922a f4cc62 ffeaa4"), np.clip(p.luz(q, 26) * 1.1, 0, 1), 2.2)
     d = tj._mengua(q, 21)
+    p.term = q
     p.pon(d, R("4a3a6a 6a5690 9078b4"), np.clip(.4 + .35 * p.ruido(8) + .3 * p.luz(q, 60), 0, 1), 1)
     for x, y, a in ((96, 236, .5), (266, 232, -.5), (180, 168, 1.4)):         # mitocondrias
         c, s = math.cos(a), math.sin(a)
@@ -363,7 +364,8 @@ def sinapsis(t, cam):
         f = .95
     y0 = -40 + 420 * min(f / .32, 1)
     if f < .4:
-        z = (np.abs(PY - y0) < 34) & (np.abs(PX - 180) < 34 + np.clip(PY - 60, 0, 110) * 1.0) & (PY < 326)
+        u = _union()
+        z = (np.abs(PY - y0) < 34) & u.term[((PY - u.y0) * u.e).astype(int), ((PX - u.x0) * u.e).astype(int)]
         w = np.clip(1 - np.abs(PY - y0) / 34, 0, 1)[z]
         l.a[z] = np.clip(l.a[z] + w[:, None] * np.array([190, 170, 60]), 0, 255).astype(np.uint8)
     rg = np.random.default_rng(3)
