@@ -129,7 +129,7 @@ def esfera(n=20, m=28):
     return P.astype("f4"), P.astype("f4"), tri(n, m + 1)
 
 
-def hojas(cam, s0, R, n, abre, hondo=1.2, rebote=0., aguas_abajo=False, nu=44, nv=22, fase=0., t=0.):
+def hojas(cam, s0, R, n, abre, hondo=1.2, rebote=0., aguas_abajo=False, nu=90, nv=40, fase=0., t=0., pared=None):
     """Válvula de n hojas, prendida a la pared en s0. abre: 0 cerrada, 1 abierta. Devuelve lista de (P, N, U, idx).
 
     Las de las venas y la aorta son bolsillos (el fondo queda aguas arriba); con aguas_abajo=True son velos como los de la tricúspide."""
@@ -146,9 +146,13 @@ def hojas(cam, s0, R, n, abre, hondo=1.2, rebote=0., aguas_abajo=False, nu=44, n
         gap = .035 * R * arco; x1 += gap * np.cos(c0 / 2 + c1 / 2); y1 += gap * np.sin(c0 / 2 + c1 / 2)
         fl = 1 + .025 * np.sin(9 * u + 11 * t + i) * abre
         x2, y2 = R * (1 - .16 * arco) * fl * np.cos(an), R * (1 - .16 * arco) * fl * np.sin(an)
-        ab = np.clip(abre * (1.15 - .15 * k), 0, 1)
+        ab = np.clip(abre * (.62 + .80 * arco), 0, 1)                    # el medio de cada hoja se abre primero: boca redondeada
         xb, yb = x1 * (1 - ab) + x2 * ab, y1 * (1 - ab) + y2 * ab         # borde libre
-        xa, ya = R * 1.02 * np.cos(an), R * 1.02 * np.sin(an)              # prendida a la pared
+        Ra = R * 1.02
+        if pared is not None:              # sigue la pared de verdad y se mete un poco: sin huecos ni bordes sueltos
+            sa = s0 + 0 * arco if aguas_abajo else s0 - hondo * arco
+            Ra = pared(sa, an) + .06
+        xa, ya = Ra * np.cos(an), Ra * np.sin(an)              # prendida a la pared
         w = v ** (1.0 + .5 * (1 - abre))
         panza = np.sin(np.pi * v) * arco * R * (.20 * (1 - abre) + .05) * (-1 if not aguas_abajo else .6)
         X, Y = xa * (1 - w) + xb * w, ya * (1 - w) + yb * w

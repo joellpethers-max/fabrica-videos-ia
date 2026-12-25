@@ -291,7 +291,7 @@ def _biomecanica(a, b, q):
     px = lambda n: (q[n][0] * W, q[n][1] * H)
     if b < 66:
         k = float(sua(b, 60.3, .5))
-        for n, w, x, c in (("gem", (60, 1040), "GEMELO", (255, 150, 130)), ("sol", (330, 1130), "SÓLEO", (255, 150, 130)), ("aq", (610, 1080), "TENDÓN DE AQUILES", (255, 236, 200))):
+        for n, w, x, c in (("gem", (60, 1040), "GEMELO", (255, 150, 130)), ("sol", (330, 1130), "SÓLEO", (255, 150, 130)), ("aq", (550, 1080), "TENDÓN DE AQUILES", (255, 236, 200))):
             _flecha(a, px(n), w, x, k, c)
         # ángulo del tobillo, entre la tibia y el pie
         T, R_, D = px("tob"), px("rod"), px("dedos")

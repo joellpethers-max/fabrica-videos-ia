@@ -38,7 +38,7 @@ jobs:
       - name: Calcular
         env:
           PARTE: ${{ matrix.parte }}
-        run: python -W ignore fabrica/biomec3d.py cuadros --cuadros "$PARTE:270:9" --ancho 810 --alto 1440 --muestras 16 | grep -v "Saved\|Time:"
+        run: python -W ignore fabrica/biomec3d.py cuadros --cuadros "$PARTE:270:9" --ancho 1080 --alto 1920 --muestras 16 | grep -v "Saved\|Time:"
       - uses: actions/upload-artifact@v4
         with:
           name: biomec-${{ matrix.parte }}
@@ -65,7 +65,7 @@ jobs:
           n=$(ls cuadros/viaje_*.png | wc -l)
           [ "$n" = 270 ] || { echo "::error::$n fotogramas de 270"; exit 1; }
           mkdir -p fabrica/clips3d
-          ffmpeg -y -loglevel error -framerate 30 -i cuadros/viaje_%04d.png -c:v libx264 -preset slow -crf 17 -maxrate 14M -bufsize 28M -pix_fmt yuv420p fabrica/clips3d/biomec.mp4
+          ffmpeg -y -loglevel error -framerate 30 -i cuadros/viaje_%04d.png -c:v libx264 -preset slow -crf 17 -maxrate 16M -bufsize 32M -pix_fmt yuv420p fabrica/clips3d/biomec.mp4
           ls -la fabrica/clips3d/biomec.mp4
       - name: Guardar en el repositorio
         run: |

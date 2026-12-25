@@ -85,50 +85,237 @@ def pose(b, V):
     return q
 
 
-def cuerpo(q):
-    """Cuerpo de una sola pieza: huesos envueltos en carne que se funden entre sí (superficie implícita)."""
-    from skimage.measure import marching_cubes
-    lo, hi, d = np.array((-.22, -.33, .58)), np.array((1.46, .33, 1.36)), .0095
-    n = np.ceil((hi - lo) / d).astype(int)
-    G = np.stack(np.meshgrid(*[lo[i] + d * np.arange(n[i]) for i in range(3)], indexing="ij"), -1).astype("f4")
-    S, H = q["hom"], q["cad"]
-    tr = []                                  # (a, b, radio a, radio b, color)
-    for y in (-.07, .07):
-        tr += [(S + (.03, y, 0), S + (.22, y * .85, .012), .105, .100, 1), (S + (.22, y * .85, .012), H + (-.12, y * .75, -.005), .100, .082, 1), (H + (-.12, y * .75, -.005), H + (0, y, 0), .084, .105, 1)]
-    for s in (-1, 1):
-        ho = S + (.015, s * .165, .005)
-        co, mu = ho + (.24, s * .055, -.045), ho + (.45, s * .035, -.075)
-        tr += [(ho, ho + (.10, s * .025, -.012), .062, .052, 1), (ho + (.10, s * .025, -.012), co, .050, .040, 0), (co, mu, .041, .027, 0), (mu, mu + (.055, 0, -.004), .030, .026, 0), (mu + (.05, .012, 0), mu + (.10, .016, -.008), .013, .011, 0), (mu + (.05, -.008, 0), mu + (.105, -.006, -.008), .013, .011, 0)]
-    for k in "ab":
-        p = q[k]
-        m = p["h"] * .5 + p["r"] * .5
-        e = p["t"] - p["r"]; e /= np.linalg.norm(e); nn = np.array((e[2], 0, -e[0]))
-        ge = p["r"] + e * .115 + nn * (.026 + .010 * (1 - p["k"]))                      # vientre de la pantorrilla (abajo, porque está acostado)
-        tr += [(p["h"], m, .098, .080, 1), (m, p["r"], .078, .057, 0), (p["r"], p["r"] + e * .10, .054, .052, 0), (p["r"] + e * .03 + nn * .008, ge, .045, .059, 0),
-               (ge, p["r"] + e * .25 + nn * .012, .057, .037, 0), (p["r"] + e * .22, p["t"], .038, .031, 0), (p["t"], p["tal"], .034, .030, 2), (p["t"], p["bola"] + (-.018, 0, 0), .036, .034, 2),
-               (p["tal"], p["bola"] + (-.02, 0, 0), .026, .032, 2), (p["bola"] + (-.018, 0, 0), p["ded"] + (-.016, 0, 0), .031, .021, 2)]
-    D, cu, col = np.full(G.shape[:3], 9., "f4"), np.full(G.shape[:3], 9., "f4"), np.zeros(G.shape[:3], "i1")
-    for a, b, r0, r1, c in tr:
+def cadena(pts, radios, corre=None, n=30, redondo=.035):
+    """Miembro liso: una curva sin quiebres con el grosor cambiando de a poco. radios: (altura 0..1, radio)."""
+    from scipy.interpolate import PchipInterpolator
+    from scipy.ndimage import gaussian_filter1d
+    pts = np.asarray(pts, float)
+    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
+    m = 400
+    u = np.linspace(0, d[-1], m)
+    c = np.stack([np.interp(u, d, pts[:, k]) for k in range(3)], 1)
+    c = gaussian_filter1d(c, redondo / d[-1] * m, axis=0, mode="nearest", radius=int(3 * redondo / d[-1] * m))
+    c = c + (pts[0] - c[0]) * np.clip(1 - u / .08, 0, 1)[:, None] + (pts[-1] - c[-1]) * np.clip(1 - (d[-1] - u) / .08, 0, 1)[:, None]
+    x, r = np.array(radios, float).T
+    w = np.linspace(0, 1, n + 1)
+    c = np.stack([np.interp(w * d[-1], u, c[:, k]) for k in range(3)], 1)
+    if corre is not None:                    # el eje de la carne se corre respecto del hueso (la pantorrilla va atrás)
+        x2, k2 = np.array(corre[1], float).T
+        c = c + np.asarray(corre[0])[None] * PchipInterpolator(x2, k2)(w)[:, None]
+    r = PchipInterpolator(x, r)(w)
+    return [(c[i], c[i + 1], r[i], r[i + 1]) for i in range(n)]
+
+
+def campo(G, lo, d, tr, k=0., margen=.10):
+    """Distancia a un grupo de conos (k: cuánto se funden entre sí)."""
+    n = np.array(G.shape[:3])
+    D = np.full(G.shape[:3], 9., "f4")
+    for a, b, r0, r1 in tr:
         a, b = np.asarray(a, float), np.asarray(b, float)
-        m0 = np.maximum(((np.minimum(a, b) - max(r0, r1) - .08 - lo) / d).astype(int), 0); m1 = np.minimum(((np.maximum(a, b) + max(r0, r1) + .08 - lo) / d).astype(int) + 1, n)
+        m0 = np.clip(((np.minimum(a, b) - max(r0, r1) - margen - lo) / d).astype(int), 0, n); m1 = np.clip(((np.maximum(a, b) + max(r0, r1) + margen - lo) / d).astype(int) + 1, 0, n)
         z = tuple(slice(i, j) for i, j in zip(m0, m1))
-        g = G[z]; ab = b - a
-        t = np.clip(((g - a) @ ab) / (ab @ ab), 0, 1)
+        g, ab = G[z], b - a
+        t = np.clip(((g - a) @ ab) / (ab @ ab + 1e-12), 0, 1)
         e = np.linalg.norm(g - a - t[..., None] * ab, axis=-1) - (r0 + (r1 - r0) * t)
-        k = .030 if c != 2 else .020
-        h = np.clip(.5 + .5 * (D[z] - e) / k, 0, 1)
-        nuevo = D[z] * (1 - h) + e * h - k * h * (1 - h)
-        q_ = e < cu[z]
-        D[z] = nuevo; col[z] = np.where(q_, c, col[z]); cu[z] = np.minimum(cu[z], e)
-    P, ix, N, _ = marching_cubes(D, 0., spacing=(d,) * 3)
-    P = P + lo
-    mejor, c_ = np.full(len(P), 9.), np.zeros(len(P), int)       # de qué parte es cada punto, para vestirlo
-    for a, b, r0, r1, c in tr:
+        D[z] = funde(D[z], e, k) if k else np.minimum(D[z], e)
+    return D
+
+
+def funde(a, b, k):
+    h = np.clip(.5 + .5 * (a - b) / k, 0, 1)
+    return a * (1 - h) + b * h - k * h * (1 - h)
+
+
+def grilla(lo, hi, d):
+    n = np.ceil((np.asarray(hi) - lo) / d).astype(int)
+    return np.stack(np.meshgrid(*[lo[i] + d * np.arange(n[i]) for i in range(3)], indexing="ij"), -1).astype("f4")
+
+
+def malla_lisa(D, d, lo):
+    """Superficie de D = 0 con los triángulos emparejados: sin puntos pegados, que ensucian la luz."""
+    from scipy.sparse import coo_matrix, diags
+    from skimage.measure import marching_cubes
+    P, ix, _, _ = marching_cubes(D, 0., spacing=(d,) * 3)
+    a = np.concatenate([ix[:, [0, 1]], ix[:, [1, 2]], ix[:, [2, 0]]])
+    W = coo_matrix((np.ones(len(a) * 2), (np.concatenate([a[:, 0], a[:, 1]]), np.concatenate([a[:, 1], a[:, 0]]))), shape=(len(P),) * 2).tocsr()
+    W = diags(1 / np.asarray(W.sum(1)).ravel()) @ W
+    P = P.astype(float)
+    for k in (.55, -.57, .55, -.57, .55, -.57):       # empareja sin achicar
+        P = P + k * (W @ P - P)
+    return P + lo, ix[:, ::-1]
+
+
+def cerca(P, tr):
+    m = np.full(len(P), 9.)
+    for a, b, r0, r1 in tr:
         a, b = np.asarray(a, float), np.asarray(b, float); ab = b - a
-        t = np.clip(((P - a) @ ab) / (ab @ ab), 0, 1)
-        e = np.linalg.norm(P - a - t[:, None] * ab, axis=1) - (r0 + (r1 - r0) * t)
-        z = e < mejor - 1e-6; mejor[z], c_[z] = e[z], c
-    return P, ix[:, ::-1], c_, q
+        t = np.clip(((P - a) @ ab) / (ab @ ab + 1e-12), 0, 1)
+        m = np.minimum(m, np.linalg.norm(P - a - t[:, None] * ab, axis=1) - (r0 + (r1 - r0) * t))
+    return m
+
+
+def cortar(P, ix, L):
+    """Parte la malla justo por donde L vale 0: borde recto y limpio. Devuelve puntos, triángulos con L<0 y con L>=0, y L."""
+    pos = L[ix] >= 0
+    c = pos.sum(1)
+    neg, sip, mix = ix[c == 0], ix[c == 3], ix[(c == 1) | (c == 2)]
+    if not len(mix):
+        return P, neg, sip, L
+    p = L[mix] >= 0
+    solo = np.where(p.sum(1) == 1, np.argmax(p, 1), np.argmin(p, 1))
+    f = np.arange(len(mix))
+    a, b, e = mix[f, solo], mix[f, (solo + 1) % 3], mix[f, (solo + 2) % 3]
+    ar = np.sort(np.concatenate([np.stack([a, b], 1), np.stack([a, e], 1)]), 1)
+    u, inv = np.unique(ar, axis=0, return_inverse=True)
+    inv = inv.reshape(-1)
+    t = (L[u[:, 0]] / (L[u[:, 0]] - L[u[:, 1]]))[:, None]
+    Q = np.concatenate([P, P[u[:, 0]] * (1 - t) + P[u[:, 1]] * t])
+    ab, ae = inv[:len(mix)] + len(P), inv[len(mix):] + len(P)
+    uno, dos = np.stack([a, ab, ae], 1), np.concatenate([np.stack([ab, b, e], 1), np.stack([ab, e, ae], 1)])
+    arriba = p[f, solo]
+    d2 = np.concatenate([arriba, arriba])
+    return Q, np.concatenate([neg, uno[~arriba], dos[d2]]), np.concatenate([sip, uno[arriba], dos[~d2]]), np.concatenate([L, np.zeros(len(u))])
+
+
+def brazo(q, s):
+    """Brazo real: hombro, bíceps, codo, antebrazo y muñeca. Devuelve los conos, el codo y la muñeca."""
+    ho = q["hom"] + (.015, s * .165, .005)
+    co, mu = ho + (.235, s * .080, -.050), ho + (.445, s * .096, -.0865)
+    c = cadena((ho, co, mu), ((0, .0600), (.10, .0585), (.22, .0490), (.34, .0455), (.46, .0385), (.53, .0375), (.62, .0405), (.72, .0370), (.86, .0275), (.95, .0225), (1, .0225)),
+               ((0, 0, 1.), ((0, 0), (.2, .002), (.34, .006), (.5, 0), (.62, .003), (.8, 0), (1, 0))), 44, .030)
+    return c, co, mu
+
+
+def mano(mu, s):
+    """Mano apoyada con la palma hacia abajo. Devuelve palma, dedos y dónde va cada uña."""
+    ad = -s                                  # el pulgar queda del lado del cuerpo
+    w = lambda x, y, z: mu + (x, ad * y, z)
+    z0 = .6565 - mu[2]                       # altura de los dedos apoyados en el tapizado
+    nud = ((.086, .0265, .0088, .070), (.090, .0085, .0091, .079), (.086, -.0095, .0088, .072), (.077, -.0265, .0078, .055))
+    palma = [(w(-.012, 0, .001), w(.012, .003, 0), .0225, .0200), (w(.012, .003, 0), w(.012, -.003, 0), .0190, .0190)]
+    palma += [(w(.014, y * .45, -.002), w(x - .006, y, z0 + .0085), .0165, .0118) for x, y, _, _ in nud] + [(w(.018, .014, -.007), w(.050, .030, z0 + .007), .0150, .0125), (w(.02, -.014, -.007), w(.060, -.025, z0 + .005), .0145, .0105)]
+    dedos, un = [], []
+    for i, (x, y, g, L) in enumerate(nud):
+        ab = y * 2.6                         # abanico leve de los dedos
+        u = np.array((1., ad * ab, 0)) / math.hypot(1, ab)
+        a = w(x - .004, y, z0 + .0090)
+        b = a + u * L * .44 + (0, 0, .0035)
+        c = b + u * L * .30 + (0, 0, -.0050)
+        e = c + u * L * .22; e[2] = mu[2] + z0 + g * .10
+        dedos.append([(a, a + (b - a) * .5, g * 1.10, g * .94), (a + (b - a) * .5, b, g * .94, g * 1.02), (b, b + (c - b) * .5, g * 1.02, g * .87), (b + (c - b) * .5, c, g * .87, g * .92), (c, e, g * .92, g * .76)])
+        un.append((e, (e - c) / np.linalg.norm(e - c), g * .76))
+    a, b, c, e = w(.016, .015, -.003), w(.046, .040, z0 + .010), w(.070, .053, z0 + .0085), w(.090, .058, z0 + .0035)
+    dedos.append([(a, b, .0165, .0118), (b, c, .0118, .0104), (c, e, .0108, .0088)])
+    un.append((e, (e - c) / np.linalg.norm(e - c), .0088))
+    return palma, dedos, un
+
+
+def brazos(q):
+    """Los dos brazos con sus manos, en malla fina: {lado: (puntos, triángulos, color)} y las uñas."""
+    from scipy.ndimage import gaussian_filter
+    r, un = {}, []
+    p0, _, i0 = esfera(16, 22)
+    for s in (-1, 1):
+        c, co, mu = brazo(q, s)
+        c = c[7:]
+        palma, dedos, u = mano(mu, s)
+        t = np.array([x[k] for x in c + palma + sum(dedos, []) for k in (0, 1)])
+        d = .0034
+        lo = t.min(0) - .065
+        G = grilla(lo, t.max(0) + .06, d)
+        B = funde(campo(G, lo, d, c, 0, .05), campo(G, lo, d, palma, .012, .05), .012)
+        D = np.minimum.reduce([funde(B, campo(G, lo, d, x, .003, .05), .007) for x in dedos])
+        e = np.array((.235, s * .080, -.050)); e /= np.linalg.norm(e)
+        D = np.maximum(D, -((G - q["hom"] - (.110, s * .200, -.013)) @ e + .003))        # nace justo en la boca de la manga
+        P, ix = malla_lisa(gaussian_filter(np.clip(D, -.05, .05), 1.), d, lo)
+        col = np.tile(PIEL, (len(P), 1)) * (1 + .05 * ruido(P * 2.2))[:, None]
+        rojo = np.zeros(len(P))              # nudillos, puntas de los dedos y codo, apenas más rosados
+        for x in dedos:
+            for z, g in ((x[0][0], .012), (x[-2][0] if len(x) > 3 else x[1][0], .009), (x[-1][1], .011)):
+                rojo = np.maximum(rojo, np.exp(-(np.linalg.norm(P - z, axis=1) / g / 1.25) ** 2))
+        rojo = np.maximum(rojo, .6 * np.exp(-(np.linalg.norm(P - co, axis=1) / .045) ** 2))
+        col = col * (1 - .22 * rojo)[:, None] + np.array((.90, .16, .08)) * (.22 * rojo)[:, None]
+        r["i" if s < 0 else "d"] = P, ix, np.clip(col, 0, 1)
+        for e, v, g in u:                    # uñas
+            l = np.cross((0, 0, 1.), v); l /= np.linalg.norm(l); n = np.cross(v, l)
+            o = e + v * g * .22 + n * g * .74
+            x = p0.reshape(-1, 3)
+            un.append((o + x[:, :1] * v * g * .78 + x[:, 1:2] * l * g * .62 + (x[:, 2:] * .26 - .22 * x[:, 1:2] ** 2) * n * g, i0))
+    return r, junta(un)
+
+
+def cuerpo(q):
+    """Cuerpo liso de una sola pieza. Devuelve {parte: (puntos, triángulos)}: tela, piel, piel_a, media, media_a."""
+    from scipy.ndimage import gaussian_filter
+    lo, d = np.array((-.22, -.36, .56)), .0085
+    G = grilla(lo, (1.46, .36, 1.36), d)
+    S, H = q["hom"], q["cad"]
+    tor = []
+    for y in (-.07, .07):
+        tor += [(S + (.03, y, 0), S + (.22, y * .85, .010), .104, .098), (S + (.22, y * .85, .010), H + (-.12, y * .75, -.004), .098, .084), (H + (-.12, y * .75, -.004), H + (0, y, 0), .084, .102)]
+    M = {}
+    for n in "ab":
+        p = q[n]
+        e = p["t"] - p["r"]; e /= np.linalg.norm(e); nn = np.array((e[2], 0, -e[0]))
+        ac = 1 - p["k"]                      # con el talón arriba el gemelo se acorta y engorda un poco
+        pierna = cadena((p["h"], p["r"], p["t"]), ((0, .101), (.12, .097), (.28, .083), (.42, .067), (.50, .0585), (.57, .0535), (.68, .0570 + .002 * ac), (.78, .0480), (.89, .0345), (.96, .0300), (1, .0305)),
+                        (nn, ((0, 0), (.25, -.004), (.45, 0), (.55, .003), (.68, .013 + .003 * ac), (.80, .008), (.93, .001), (1, 0))), 44)
+        pie = [(p["t"], p["tal"], .0315, .0290), (p["t"], p["bola"] + (-.018, 0, 0), .0335, .0320), (p["tal"], p["bola"] + (-.02, 0, 0), .0265, .0310), (p["bola"] + (-.018, 0, 0), p["ded"] + (-.016, 0, 0), .0310, .0225)]
+        M[n] = pierna, pie
+    for s in (-1, 1):                        # acá solo la manga; el brazo y la mano van aparte, con más detalle
+        M["i" if s < 0 else "d"] = [(*t[:2], t[2] + .0055, t[3] + .0055) for t in brazo(q, s)[0] if np.linalg.norm(np.asarray(t[0]) - q["hom"] - (.015, s * .165, .005)) < .150], []
+    T = campo(G, lo, d, tor, .035)
+    D = None
+    for n, (br, ext) in M.items():
+        X = campo(G, lo, d, br)
+        if n in "id":                        # la manga termina en un corte recto y macizo, del que sale el brazo
+            w = -1 if n == "i" else 1
+            e = np.array((.235, w * .080, -.050)); e /= np.linalg.norm(e)
+            X = np.where(X < 5, np.maximum(X, ((G - S - (.110, w * .200, -.013)) @ e).astype("f4")), X)
+        if ext:
+            X = funde(X, campo(G, lo, d, ext, .022), .022)
+        X = np.where(X < 5, funde(T, X, .045 if len(ext) == 4 else .022), T)
+        D = X if D is None else funde(D, X, .010)
+    P, ix = malla_lisa(gaussian_filter(np.minimum(D, .2), 1.25), d, lo)
+    # hasta dónde llega cada prenda: L < 0 adentro de la tela; L2 > 0 adentro de la media
+    dt = cerca(P, tor)
+    dm = {n: cerca(P, br + ext) for n, (br, ext) in M.items()}
+    n_ = list(dm)
+    quien = np.argmin(np.stack([dm[n] for n in n_]), 0)
+    cual = np.where(dt < np.min(np.stack([dm[n] for n in n_]), 0) - .004, -1, quien)
+    L, L2, pa = np.full(len(P), -.05), np.full(len(P), -.05), np.full(len(P), -.05)
+    for i, n in enumerate(n_):
+        z = cual == i
+        if n in "ab":
+            p = q[n]; f, e = p["r"] - p["h"], p["t"] - p["r"]
+            lf, le = np.linalg.norm(f), np.linalg.norm(e)
+            L[z] = (P[z] - (p["h"] + p["r"]) / 2) @ f / lf
+            v = (P[z] - p["r"]) @ e / le - .93 * le
+            pie = cerca(P[z], M[n][1]) < cerca(P[z], M[n][0]) - .012
+            L2[z] = np.where(pie, np.maximum(v, .01), v)
+            L[z] = np.where(L2[z] > -.1, np.maximum(L[z], .01), L[z])
+            if n == "a":
+                pa[z] = 1.
+    r = {}
+    m = len(P)
+    def usa(P, ix):
+        u, inv = np.unique(ix, return_inverse=True)
+        return P[u], inv.reshape(-1, 3)
+    P1, tela, resto, _ = cortar(P, ix, L)
+    r["tela"] = usa(P1, tela)
+    k = len(P1) - m
+    if k:                                    # los puntos nuevos del borde heredan los datos del punto más cercano
+        from scipy.spatial import cKDTree
+        j = cKDTree(P).query(P1[m:])[1]
+        pa, L2 = np.concatenate([pa, pa[j]]), np.concatenate([L2, np.full(k, -.05)])
+    P2, piel, media, _ = cortar(P1, resto, L2)
+    if len(P2) > len(P1):
+        from scipy.spatial import cKDTree
+        pa = np.concatenate([pa, pa[cKDTree(P1).query(P2[len(P1):])[1]]])
+    for x, t in (("piel", piel), ("media", media)):
+        z = (pa[t] > 0).sum(1) >= 2
+        r[x], r[x + "_a"] = usa(P2, t[~z]), usa(P2, t[z])
+    return r
 
 
 def cabeza(E, V, C, giro, animo, b):
@@ -203,7 +390,7 @@ def _fijo():
     q["metal"] = junta([cable([(x, -.36, .475), (x, 0, .475), (x, .36, .475)], .008, 12)[::2] for x in ()] + [cable([(-1.55, y, .468), (0, y, .468), (1.55, y, .468)], .010, 12)[::2] for y in (-.355, .355)] +
                        [cable(np.array([(1.12, y, .46), (1.20, y, .70), (1.28, y, .90), (1.32, y * .985, .985), (1.32, y * .93, 1.0), (1.32, y * .8, 1.0)]), .017, 18)[::2] for y in (-.40, .40)])
     q["barra"] = cable([(1.32, y, 1.0) for y in np.linspace(-.34, .34, 12)], .030, 28)[::2]
-    q["ventana"] = junta([cajab((x - .03, 2.05, .75), (x + .03, 2.12, 2.75), .008) for x in (-1.75, -.95, -.15, .65)] + [cajab((-1.78, 2.05, z - .03), (.68, 2.12, z + .03), .008) for z in (.75, 1.75, 2.75)])
+    q["ventana"] = junta([cajab((x - .03, 2.05, .75), (x + .03, 2.12, 2.75), .008) for x in (-1.75, -.95, -.15, .65)] + [cajab((-1.785, 2.044, z - .031), (.685, 2.126, z + .031), .008) for z in (.75, 1.75, 2.75)])
     q["estante"] = junta([cajab((1.15, 1.85, z), (2.35, 2.15, z + .035), .008) for z in (1.35, 1.95)])
     return q
 
@@ -234,30 +421,41 @@ def sala(E, b):
     E.malla("carro", *cajab((x - 1.0, -.33, .505), (x + .15, .33, .566), .012), mm)
     E.malla("homb", *junta([cajab((x - .69, s * .165 - .055, .64), (x - .62, s * .165 + .055, .80), .028, 7) for s in (-1, 1)]), cuero)
     E.malla("resor", *junta([resorte((x + .14, y, .50), (1.55, y, .43)) for y in (-.20, -.07, .07, .20)]), cromo)
-    P, ix, col, _ = cuerpo(q)
-    piel = E.m("cuerpo", lambda: V.liso("cuerpo", (1, 1, 1), .44, coat=.18, sss=.30, relieve=.10, escala=90., color=True))
-    tela = E.m("tela", lambda: V.liso("tela", tuple(AZUL), .62, tela=.6, relieve=.35, escala=320.))
-    media = E.m("media", lambda: V.liso("media", (.80, .20, .36), .85, tela=.8, relieve=.5, escala=300.))
-    t = col[ix]
-    may = np.where(t[:, 0] == t[:, 1], t[:, 0], t[:, 2])
-    for n, (c, m) in enumerate(((0, piel), (1, tela), (2, media))):
-        z = ix[may == c]
-        u, inv = np.unique(z, return_inverse=True)
-        E.malla(f"cue{n}", P[u], inv.reshape(-1, 3), m, C=np.tile(PIEL, (len(u), 1)))
-    an = []                                 # ribetes rosas del traje y de las medias
-    def aro(c, e, r, g=.0085):
+    c = cuerpo(q)
+    piel = E.m("cuerpo", lambda: V.liso("cuerpo", (1, 1, 1), .46, coat=.10, sss=.35, relieve=.035, escala=160., color=True))
+    tela = E.m("tela", lambda: V.liso("tela", tuple(AZUL), .62, tela=.6, relieve=.22, escala=380.))
+    media = E.m("media", lambda: V.liso("media", (.80, .20, .36), .85, tela=.8, relieve=.25, escala=340.))
+    for n, m in (("tela", tela), ("piel", piel), ("piel_a", piel), ("media", media), ("media_a", media)):
+        E.malla("cue_" + n, *c[n], m, C=np.tile(PIEL, (len(c[n][0]), 1)))
+    br, un = brazos(q)
+    for n, (Pp, ix, co) in br.items():
+        E.malla("brazo_" + n, Pp, ix, piel, C=co)
+    E.malla("unas", *un, E.m("una", lambda: V.liso("una", (.90, .42, .22), .22, coat=.6, sss=.3)))
+    def aro(c, e, r, g=.0075, fijo=False):               # ribetes rosas: siguen el contorno real de la prenda
         e = np.asarray(e, float) / np.linalg.norm(e)
         a = np.cross(e, (0, 1, .1)); a /= np.linalg.norm(a); d = np.cross(e, a)
-        w = np.linspace(0, 2 * np.pi, 40)[:, None]
-        an.append(cable(np.asarray(c) + r * (np.cos(w) * a + np.sin(w) * d), g, 12)[::2])
+        w = np.linspace(0, 2 * np.pi * 1.03, 76)          # se pisa un poco: sin costura
+        P = np.concatenate([x[0] for x in cc.values()])
+        P = P[np.abs((P - c) @ e) < .012]
+        P = P[np.linalg.norm(P - c, axis=1) < r * 1.30]
+        x, y = (P - c) @ a, (P - c) @ d
+        an, R = np.arctan2(y, x), np.hypot(x, y)
+        k = np.exp(6. * np.cos(w[:, None] - an[None]) * 4)
+        R = (k * R).sum(1) / k.sum(1) if len(P) > 12 and not fijo else np.full(len(w), r)
+        return cable(np.asarray(c) + (R * np.cos(w))[:, None] * a + (R * np.sin(w))[:, None] * d, g, 14)[::2]
+    cc, an = c, {"": [], "_a": []}
     for n in "ab":
         z = q[n]
-        aro((z["h"] + z["r"]) / 2, z["r"] - z["h"], .0815)
-        aro(z["t"] * .93 + z["r"] * .07, z["t"] - z["r"], .0335, .009)
+        k = "_a" if n == "a" else ""
+        an[""].append(aro((z["h"] + z["r"]) / 2, z["r"] - z["h"], .083))
+        an[k].append(aro(z["t"] * .93 + z["r"] * .07, z["t"] - z["r"], .033, .008))
     for w in (-1, 1):
-        ho = q["hom"] + (.015, w * .165, .005)
-        aro(ho + (.105, w * .026, -.013), (.1, w * .025, -.012), .0525)
-    E.malla("aros", *junta(an), E.m("ribete", lambda: V.liso("ribete", (.85, .20, .38), .6, tela=.5)))
+        e = np.array((.235, w * .080, -.050)); e /= np.linalg.norm(e)
+        p = q["hom"] + (.110, w * .200, -.013)
+        t = min(brazo(q, w)[0], key=lambda t: abs((t[0] - p) @ e))
+        an[""].append(aro(t[0], e, t[2] + .0035, .0080, True))
+    for k in an:
+        E.malla("aros" + k, *junta(an[k]), E.m("ribete", lambda: V.liso("ribete", (.85, .20, .38), .6, tela=.5)))
     animo = float(V.sua(b, 57, .5) * (1 - V.sua(b, 62.6, .7)))
     cabeza(E, V, q["hom"] + (-.235, 0, .055), .10 * math.sin(b * math.pi / 4), animo, b)
     # luz: ventana de costado, sol bajo y relleno suave

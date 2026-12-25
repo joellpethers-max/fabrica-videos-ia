@@ -15,6 +15,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
+from scipy.ndimage import gaussian_filter1d
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -143,7 +144,7 @@ def tejido(nombre, base, hondo, niebla=(.02, .002, .003), dens=.08, vasos=0., va
     b["Roughness"].default_value = rug
     b["Subsurface Weight"].default_value, b["Subsurface Scale"].default_value = sss, radio
     b["Subsurface Radius"].default_value = (1., .28, .18)
-    b["Coat Weight"].default_value, b["Coat Roughness"].default_value, b["Coat IOR"].default_value = mojado, .09, 1.38
+    b["Coat Weight"].default_value, b["Coat Roughness"].default_value, b["Coat IOR"].default_value = mojado, .20, 1.36
     q.une(n, b["Coat Normal"])
     if brillo:
         q.une(col, b["Emission Color"]); b["Emission Strength"].default_value = brillo
@@ -159,7 +160,7 @@ def membrana(nombre, col, niebla=(.02, .002, .003), dens=.08, deja=.55, claro=0.
     g = q.ruido(u, 3., 2.)
     c = q.mix(q.mate("MULTIPLY", q.rampa(fib, .4, .7), .55), col, tuple(min(1, x * 1.35 + .05) for x in col))
     v = q.mate("ABSOLUTE", q.mate("SUBTRACT", q.ruido(u, 2.2, 2., .4, .8), .5))
-    c = q.mix(q.mate("MULTIPLY", q.rampa(v, .012, .003), .28), c, vena)
+    c = q.mix(q.mate("MULTIPLY", q.rampa(v, .014, .003), .12), c, vena)
     h = q.mate("ADD", fib, q.mate("MULTIPLY", g, .6))
     if tipo == "celdas":
         w = q("VectorMath", _operation="MULTIPLY", i0=u, i1=(2.2, 2.2, 1.1))
@@ -168,7 +169,7 @@ def membrana(nombre, col, niebla=(.02, .002, .003), dens=.08, deja=.55, claro=0.
         borde, nuc = q.rampa(e, .0, .07), q.rampa(d, .36, .10)
         h = q.mate("ADD", q.mate("MULTIPLY", g, .5), q.mate("ADD", q.mate("MULTIPLY", borde, .6), q.mate("MULTIPLY", nuc, 1.6)))
         c = q.mix(q.mate("MULTIPLY", nuc, .65), q.mix(borde, vena, col), tuple(x * .45 for x in vena))
-    n = q("Bump", Strength=.45, Distance=.05, Height=h)
+    n = q("Bump", Strength=.20, Distance=.05, Height=h)
     q.une(c, q.b.inputs["Base Color"]); q.une(n, q.b.inputs["Normal"])
     q.b.inputs["Roughness"].default_value = .3
     q.b.inputs["Coat Weight"].default_value, q.b.inputs["Coat Roughness"].default_value = 1., .10
@@ -315,6 +316,7 @@ class Set:
             self.luz[k] = bpy.data.objects.new(k, d)
             bpy.context.scene.collection.objects.link(self.luz[k])
         o = self.luz[k]
+        o.data.specular_factor = .04 if k == "fondo" else .35 if k == "cam" else 1.      # la luz del fondo no deja manchas blancas
         o.location, o.data.energy, o.data.color = loc, max(fuerza, 0), col
         if tipo == "AREA":
             o.data.size = tam
@@ -453,7 +455,7 @@ def _capas():
 def capas(b, k):
     """Atravesar piel, grasa y músculo. k: 0 afuera, 1 al llegar a la vena."""
     cam, Q, U, C, ix = _capas()
-    E.malla("capas", Q, ix, E.m("capas", lambda: tejido("capas", (1, 1, 1), (.75, .75, .75), niebla=(.05, .006, .005), dens=.07, color=True, relieve=.6, fino=.2, sss=.4, radio=.15)), U, C)
+    E.malla("capas", Q, ix, E.m("capas", lambda: tejido("capas", (1, 1, 1), (.75, .75, .75), niebla=(.05, .006, .005), dens=.07, color=True, relieve=.22, sss=.45, radio=.2, rug=.45, mojado=.35)), U, C)
     s = .4 + 21.5 * k
     p, t, x, y = cam.en(np.array([s, s + 2.5]))
     E.camara(p[0], p[1], x[0] * math.cos(.5 * k) + y[0] * math.sin(.5 * k), 88, 2.2, 16.)
@@ -484,7 +486,7 @@ def r_vena(q):
     def r(S, A):
         x = np.stack([np.cos(A) * .22, np.sin(A) * .22, S * .10], -1)
         sen = sum(.20 * np.exp(-((S - v + .35) / .75) ** 2) for v in VALV)          # la vena se ensancha detrás de cada válvula
-        pl = .035 * ruido(np.stack([np.cos(A) * .9, np.sin(A) * .9, S * .06], -1), 1)
+        pl = .012 * ruido(np.stack([np.cos(A) * .9, np.sin(A) * .9, S * .06], -1), 1)
         return (1.12 + .16 * ruido(x) + pl + sen) * (1 - q * (.30 * np.cos(A) ** 2 + .05))
     return r
 
@@ -497,7 +499,7 @@ def vena(b):
     r = r_vena(q)
     S = np.linspace(max(s - 1.2, 0), s + 21, 430)
     Pp, _, U, ix = tubo(cam, S, r, 220)
-    E.malla("vena", Pp, ix, E.m("vena", lambda: tejido("vena", (.78, .27, .21), (.52, .10, .095), N, D, vasos=.75, relieve=.42, sss=.45, radio=.3, fino=.10)), U)
+    E.malla("vena", Pp, ix, E.m("vena", lambda: tejido("vena", (.78, .27, .21), (.52, .10, .095), N, D, vasos=.30, relieve=.16, sss=.5, radio=.35, rug=.42, mojado=.45)), U)
     mv = E.m("hoja", lambda: membrana("hoja", (.80, .50, .42), N, D, .5))
     for i, v in enumerate(VALV):
         if not s - 1.5 < v < s + 17:
@@ -507,7 +509,7 @@ def vena(b):
             if j == i or (j < i and False):
                 ab = max(ab, float(sua(b, x - .02, .30) * (1 - sua(b, x + 1.35, .45))))
         reb = .05 * math.sin(b * math.pi) * (1 - ab) + (.12 * math.exp(-(b - BOMBA[i] - 1.7) * 4) if b > BOMBA[i] + 1.7 else 0)
-        for j, (Q, _, u, ix2) in enumerate(hojas(cam, v, 1.17 * (1 - .14 * q), 2, ab, 1.5, reb, fase=.5 + 1.1 * i, t=b)):
+        for j, (Q, _, u, ix2) in enumerate(hojas(cam, v, 1.17 * (1 - .14 * q), 2, ab, 1.5, reb, fase=.5 + 1.1 * i, t=b, pared=r)):
             E.malla(f"hoja{i}_{j}", Q, ix2, mv, u)
     p, t, x, y = cam.en(np.array([s, s + 3.]))
     ojo, foco = p[0] + .10 * math.sin(b * .9) * x[0] + .08 * math.cos(b * .7) * y[0], p[1]
@@ -528,7 +530,7 @@ def vena(b):
     E.camara(ojo, foco, x[0] * math.cos(.04 * b) + y[0] * math.sin(.04 * b), 80, np.linalg.norm(ph - ojo) + .3, 16.)
     linterna(ojo, foco, x[0], 190 + 50 * q)
     pl = cam.en(np.array([min(s + 8.5, 43)]))[0][0]
-    E.foco("fondo", pl, 260, (1, .50, .34), .5)
+    E.foco("fondo", pl, 120, (1, .45, .30), .8)
 
 
 # --- Corazón derecho ---
@@ -541,10 +543,10 @@ def r_cor(ap):
     def r(S, A):
         base = np.interp(S, [0, 3, 6.4, 7.2, 8.5, 12, 16, 19.5, 21.5, 24, 40], [1.9, 2.8, 2.5, 1.95, 2.6, 3.0, 2.6, 1.55, 1.30, 1.45, 1.4])
         x = np.stack([np.cos(A) * .36, np.sin(A) * .36, S * .045], -1)
-        cos_ = np.clip(1 - np.abs(ruido(x + .03 * ruido(x * 2)[..., None])) * 3.2, 0, 1) ** 1.5        # columnas carnosas
-        cos2 = np.clip(1 - np.abs(ruido(x * (1.7, 1.7, 2.2), 1)) * 2.6, 0, 1) ** 1.6
+        cos_ = np.exp(-(ruido(x) / .20) ** 2)        # columnas carnosas
+        cos2 = np.exp(-(ruido(x * (1.4, 1.4, 1.6), 1) / .22) ** 2)
         k = np.interp(S, [0, 1, 5, 7, 8, 9.5, 17, 20], [.1, .5, .5, .04, .1, 1, 1, .05])
-        return base * (1 - ap * .24 * np.interp(S, [6.5, 9, 18, 21], [0, 1, 1, .2])) - k * (.52 * cos_ + .15 * cos2) + .10 * ruido(np.stack([np.cos(A) * .2, np.sin(A) * .2, S * .06], -1), 2)
+        return base * (1 - ap * .24 * np.interp(S, [6.5, 9, 18, 21], [0, 1, 1, .2])) - k * (.40 * cos_ + .06 * cos2) + .10 * ruido(np.stack([np.cos(A) * .2, np.sin(A) * .2, S * .06], -1), 2)
     return r
 
 
@@ -555,7 +557,7 @@ def corazon(b):
     N, D = (.050, .004, .004), .060
     r = r_cor(ap)
     Pp, _, U, ix = tubo(cam, np.linspace(max(s - 1.5, 0), s + 20, 470), r, 300)
-    E.malla("cor", Pp, ix, E.m("cor", lambda: tejido("cor", (.70, .15, .105), (.40, .040, .036), N, D, vasos=.35, relieve=.5, sss=.4, radio=.35, fino=.12)), U)
+    E.malla("cor", Pp, ix, E.m("cor", lambda: tejido("cor", (.70, .15, .105), (.40, .040, .036), N, D, vasos=.18, relieve=.16, sss=.5, radio=.4, rug=.42, mojado=.5)), U)
     # tricúspide: tres velos con cuerdas que los sostienen
     ab = float(sua(b, 22.9, .5) * (1 - sua(b, 26.9, .35)))
     mv = E.m("velo", lambda: membrana("velo", (.84, .56, .46), N, D, .5))
@@ -563,14 +565,14 @@ def corazon(b):
     ps, cs, n0 = [], [], 0
     rg = np.random.default_rng(5)
     if s < 16:
-        for i, (Q, _, u, ix2) in enumerate(hojas(cam, 7., 2.02, 3, ab, 2.4, 0, True, fase=.4, t=b)):
+        for i, (Q, _, u, ix2) in enumerate(hojas(cam, 7., 2.02, 3, ab, 2.4, 0, True, fase=.4, t=b, pared=r)):
             E.malla(f"velo{i}", Q, ix2, mv, u)
             for g in range(3):
                 an = .4 + 2 * np.pi * (i + .5 + .20 * (g - 1)) / 3
                 sp = 12.6 + .5 * g
                 base = cam.punto(np.array([sp]), np.array([an]), np.array([float(r(np.array([sp]), np.array([an]))[0]) - .75]))[0]
                 for h in range(4):
-                    v = Q[-1, int(np.clip(4 + (g * 4 + h) * 3.1, 2, 41))]
+                    v = Q[-1, int(np.clip(8 + (g * 4 + h) * 6.6, 4, 85))]
                     w = np.linspace(0, 1, 14)[:, None]
                     c = v * (1 - w) + base * w + (np.sin(w * np.pi) * (.10 * (1 - .8 * (1 - ab)))) * rg.standard_normal(3)
                     q, _, t3 = cable(c, .020 + .022 * w[:, 0] ** 2 + .012 * (1 - w[:, 0]) ** 4, 8)
@@ -585,7 +587,7 @@ def corazon(b):
                 R = float(r(np.array([sp]), np.array([an]))[0])
                 c = cam.punto(sp + 1.5 * (1 - w), np.full(26, an), R + .3 - (1.02) * np.sin(w * np.pi / 2))
                 q, _, t3 = cable(c, np.interp(w, [0, .5, .9, 1], [.52, .33, .15, .02]), 26)
-                q = q + .05 * ruido(q * .35)[..., None]
+                q = q + .02 * ruido(q * .2)[..., None]
                 ps.append(q.reshape(-1, 3)); cs.append(t3 + n0); n0 += len(ps[-1])
         E.malla("papilar", np.concatenate(ps), np.concatenate(cs), E.m("cor", None))
     ps, cs, n0 = [], [], 0
@@ -593,17 +595,17 @@ def corazon(b):
         s0, a0, da, ds = rg.uniform(9, 18), rg.uniform(0, 6.28), rg.uniform(.5, 1.0) * rg.choice([-1, 1]), rg.uniform(-1.2, 1.2)
         if not s - 1 < s0 < s + 16:
             continue
-        w = np.linspace(0, 1, 26)
+        w = np.linspace(0, 1, 60)
         A = a0 + da * w
-        R = r(s0 + ds * w, A)
-        c = cam.punto(s0 + ds * w, A, R + .12 - .42 * np.sin(np.pi * w) ** .7)
+        R = gaussian_filter1d(r(s0 + ds * w, A), 9, mode='nearest')
+        c = cam.punto(s0 + ds * w, A, R + .16 - .44 * np.sin(np.pi * w))
         q, _, t3 = cable(c, .075 + .05 * rg.random() + .10 * (np.abs(w - .5) * 2) ** 3, 18)
         ps.append(q.reshape(-1, 3)); cs.append(t3 + n0); n0 += len(ps[-1])
     if ps:
         E.malla("trab", np.concatenate(ps), np.concatenate(cs), E.m("cor", None))
     ap2 = float(sua(b, 27.35, .4))      # válvula pulmonar
     if s < 24:
-        for i, (Q, _, u, ix2) in enumerate(hojas(cam, 21.8, 1.36, 3, ap2, 1.3, 0, fase=1., t=b)):
+        for i, (Q, _, u, ix2) in enumerate(hojas(cam, 21.8, 1.36, 3, ap2, 1.3, 0, fase=1., t=b, pared=r)):
             E.malla(f"pulm{i}", Q, ix2, mv, u)
     p, t, x, y = cam.en(np.array([s, min(s + 3.4, cam.L - 1)]))
     ojo = p[0] + .12 * math.sin(b * .8) * x[0] + .1 * math.cos(b * .9) * y[0]
@@ -620,7 +622,7 @@ def corazon(b):
     protagonista(ph, None, b, .21, OSCURA * 1.35, mg)
     E.camara(ojo, p[1], x[0] * math.cos(.05 * b) + y[0] * math.sin(.05 * b), 84, np.linalg.norm(ph - ojo) + .5, 14.)
     linterna(ojo, p[1], x[0], 720, lado=.5, tam=.14)
-    E.foco("fondo", cam.en(np.array([min(s + 9, cam.L - 1)]))[0][0], 800, (1, .48, .32), .7)
+    E.foco("fondo", cam.en(np.array([min(s + 9, cam.L - 1)]))[0][0], 300, (1, .42, .28), 1.1)
 
 
 # --- Pulmón por fuera ---
@@ -785,10 +787,10 @@ def aorta(b):
     N, D = (.050, .004, .0035), .070
     r = r_aor(q)
     Pp, _, U, ix = tubo(cam, np.linspace(max(s - 1.5, 0), min(s + 23, cam.L - .1), 520), r, 260)
-    E.malla("aor", Pp, ix, E.m("aor", lambda: tejido("aor", (.80, .36, .25), (.56, .13, .09), N, D, vasos=.45, vaso=(.42, .03, .025), tipo="elastica", relieve=.38, sss=.5, radio=.35, fino=.08)), U)
+    E.malla("aor", Pp, ix, E.m("aor", lambda: tejido("aor", (.80, .36, .25), (.56, .13, .09), N, D, vasos=.22, vaso=(.42, .03, .025), tipo="elastica", relieve=.20, sss=.5, radio=.4, rug=.42, mojado=.5)), U)
     if s < 12:
         ab = float(sua(b, 39.98, .28) * (1 - sua(b, 42, .5)))
-        for i, (Q, _, u, ix2) in enumerate(hojas(cam, 6., 1.68, 3, ab, 1.55, .04 * math.sin(b * 6), fase=.5, t=b * 3, nu=56, nv=26)):
+        for i, (Q, _, u, ix2) in enumerate(hojas(cam, 6., 1.68, 3, ab, 1.55, .04 * math.sin(b * 6), fase=.5, t=b * 3, pared=r)):
             E.malla(f"aov{i}", Q, ix2, E.m("aov", lambda: membrana("aov", (.86, .62, .50), N, D, .5)), u)
     p, t, x, y = cam.en(np.array([s, s + 3.2]))
     ojo = p[0] + .14 * math.sin(b * 1.7) * x[0] + .1 * math.cos(b * 1.4) * y[0]
@@ -821,7 +823,7 @@ def musculo(b):
     s = float(tramo(b, (48, .6), (52, 10.), (56, 22.)))
     N, D = (.05, .005, .004), .065
     rg = np.random.default_rng(3)
-    m = E.m("fib", lambda: tejido("fib", (.68, .105, .070), (.40, .035, .028), N, D, tipo="musculo", relieve=.34, sss=.4, radio=.2, rug=.45, mojado=.30))
+    m = E.m("fib", lambda: tejido("fib", (.68, .105, .070), (.40, .035, .028), N, D, tipo="musculo", relieve=.20, sss=.45, radio=.2, rug=.48, mojado=.22))
     ps, us, cs, n0 = [], [], [], 0
     z = np.linspace(max(s - 1., 0), s + 16, 330)
     n = 0
