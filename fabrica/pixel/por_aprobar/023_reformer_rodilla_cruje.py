@@ -48,7 +48,7 @@ PUNTO = lambda b: (255, 140, 60) if b < 16 else (70, 170, 255) if b < 24 else (2
 
 def medidas(a, b, q):
     if b < 24:
-        X.flecha(a, X.px(q["cel"]), (740, 620), "CÉLULA", X.sua(b, 16.5, .4) * (1 - X.sua(b, 19.2, .4)))
+        X.flecha(a, X.px(q["cel"]), (740, 620), "CÉLULA", X.sua(b, 16.4, .3) * (1 - X.sua(b, 17.8, .3)))
         return
     A, R, T, F = (X.px(q[n]) for n in ("cad", "rod", "tob", "pie"))
     if b < 42:
