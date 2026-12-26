@@ -1,0 +1,30 @@
+# Por qué la gente mira, termina y comparte: guía para cada video
+
+Cada video nuevo completa esta ficha ANTES de escribir la escena. Si una respuesta sale floja, se cambia la idea, no el cartel.
+
+## Lo que está estudiado
+- **Hueco de curiosidad** (Loewenstein 1994; Golman y Loewenstein 2016): la curiosidad es una pregunta concreta sin cerrar. Funciona cuando la persona ya sabe un poco y cree que la respuesta está por llegar. Una pregunta por video, abierta en el primer segundo y cerrada recién después del corte fuerte.
+- **La respuesta es un premio, y lo que se ve con curiosidad se recuerda mejor** (Kang 2009): la explicación importante va justo cuando la pregunta está más abierta.
+- **Se comparte lo que activa** (Berger y Milkman 2012): asombro, sorpresa, risa, un poco de alarma. La tristeza y la calma frenan. Cada video busca asombro ("esto pasa dentro mío") más una dosis chica de alarma que se resuelve bien.
+- Estos estudios muestran tendencias, no garantías: ningún video tiene la viralidad asegurada.
+
+## Criterio propio (a confirmar con las estadísticas del canal)
+- **Habla de vos**: tu cuerpo, algo que ya sentiste (crujido, temblor, mareo). Vale más que un dato sobre "el cuerpo humano".
+- **Se entiende sin sonido y sin saber pilates** en el primer segundo; el ejercicio es el escenario, no el gancho.
+- **Un cambio visual cada 2 o 3 segundos** y una sola imagen que se recuerde y se pueda contar en una frase.
+- **Motivo para mandarlo**: "esto te pasa a vos", útil para una profe o un amigo.
+- **El final empalma con el principio** para que se vuelva a ver.
+
+## Límites
+Nada falso ni exagerado: dos fuentes serias por dato, sin prometer curas ni asustar con lesiones. El título promete solo lo que el video muestra.
+
+## Ficha
+| Pregunta | Respuesta |
+|---|---|
+| ¿Qué sintió ya la persona en su cuerpo? | |
+| ¿Qué pregunta se abre en el segundo 1? | |
+| ¿Qué cree la gente (y está mal)? | |
+| ¿Qué imagen no vio nunca? | |
+| ¿Qué emoción activa? | |
+| ¿A quién se lo mandaría y por qué? | |
+| ¿Qué se lleva para hacer hoy? | |
