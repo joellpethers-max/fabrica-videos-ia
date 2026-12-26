@@ -1,0 +1,88 @@
+name: Rescate de viajes 3D
+
+# Si a una parte de un viaje 3D no le alcanzó el tiempo, calcula solo esos cuadros en tandas cortas y arma el clip con lo que ya salió bien en otras corridas.
+# Se lanza a mano. No sube nada a YouTube ni a TikTok.
+on:
+  workflow_dispatch:
+    inputs:
+      tareas:
+        description: 'Lista JSON de {"guion":"viaje3d","rango":"desde:hasta:paso"}; [] para solo montar'
+        default: '[]'
+      montar:
+        description: 'JSON {"clip":"viaje","cuadros":1440,"de":[{"corrida":123,"patron":"viaje-*"}]}; vacío para solo calcular'
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  calcular:
+    if: inputs.tareas != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        t: ${{ fromJSON(inputs.tareas) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Instalar Blender
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq --no-install-recommends libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1
+          pip install -q bpy==5.3.1 scipy scikit-image
+      - name: Calcular
+        env:
+          GUION: ${{ matrix.t.guion }}
+          RANGO: ${{ matrix.t.rango }}
+        run: |
+          set -o pipefail
+          python -W ignore "fabrica/$GUION.py" cuadros --cuadros "$RANGO" --ancho 1080 --alto 1920 --muestras 16 | grep -v "Saved\|Time:"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rescate-${{ matrix.t.guion }}-${{ strategy.job-index }}
+          path: cuadros
+          retention-days: 3
+          compression-level: 0
+
+  montar:
+    if: inputs.montar != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      PEDIDO: ${{ inputs.montar }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Juntar los cuadros
+        run: |
+          python3 - <<'P'
+          import json, os, subprocess
+          for i, d in enumerate(json.loads(os.environ["PEDIDO"])["de"]):
+              subprocess.run(["gh", "run", "download", str(d["corrida"]), "-p", d["patron"], "-D", f"bajado/{i}"], check=True)
+          P
+          mkdir cuadros
+          find bajado -name 'viaje_*.png' -exec mv -n {} cuadros/ \;
+      - name: Montar y guardar
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          CLIP=$(jq -r .clip <<< "$PEDIDO"); N=$(jq -r .cuadros <<< "$PEDIDO")
+          n=$(ls cuadros/viaje_*.png | wc -l)
+          [ "$n" = "$N" ] || { echo "::error::$n fotogramas de $N"; exit 1; }
+          ffmpeg -y -loglevel error -framerate 30 -i cuadros/viaje_%04d.png -c:v libx264 -preset slow -crf 17 -maxrate 16M -bufsize 32M -pix_fmt yuv420p "fabrica/clips3d/$CLIP.mp4"
+          ls -la "fabrica/clips3d/$CLIP.mp4"
+          git config user.name "fabrica-videos-ia"
+          git config user.email "actions@users.noreply.github.com"
+          git add "fabrica/clips3d/$CLIP.mp4"
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Viaje 3D armado: $CLIP"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i * 5)); done
+          exit 1
