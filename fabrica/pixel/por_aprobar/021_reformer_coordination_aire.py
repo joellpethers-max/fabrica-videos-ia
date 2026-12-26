@@ -31,7 +31,7 @@ _e += [(b, "suelta" if b % 6 < 3 else "toma", "soplido" if b % 6 < 3 else "aire"
 EVENTOS = [(b * P, q, s) for b, q, s in _e]
 CARTELES = [(.3 * P, 3.7 * P, ["SEGUÍ", "ESTE AIRE"]), (9.5 * P, 13.2 * P, ["¿HASTA DÓNDE", "LLEGA?"]), (17.6 * P, 21.4 * P, ["300 MILLONES", "DE BOLSITAS"]), (30.2 * P, 33.4 * P, ["SOLTÁ", "EL AIRE"]), (42.3 * P, 45.7 * P, ["¡NO AGUANTES", "EL AIRE!"]), (46.4 * P, 49.8 * P, ["EXHALÁ", "Y ESTIRÁ"])]
 COLOR = [(120, 214, 255), (255, 220, 120), (120, 214, 255), (120, 214, 255), (255, 110, 96), (150, 245, 150)]
-ALTURA = {3: 1430}
+ALTURA = {3: 1430, 4: 1450, 5: 1450}
 CAMARA = [(0, 540, 960, 1), (DUR, 540, 960, 1)]
 CLIP3D = "viaje_021"
 SALTOS = (4, 6, 10, 12, 14, 16, 17, 23, 30, 42, 46)
@@ -40,7 +40,7 @@ NOTAS = [(4.3, 6.9, "ANATOMÍA", "LARINGE", "Las cuerdas vocales se\nabren para 
          (17.3, 22.9, "ANATOMÍA", "ALVÉOLOS", "Paredes finísimas\ncubiertas de vasitos"), (23.2, 27.9, "FISIOLOGÍA", "DE AIRE A SANGRE", "El oxígeno cruza la pared\ny la sangre se pone roja"),
          (30.2, 33.6, "FISIOLOGÍA", "EXHALA", "El abdomen aprieta:\nel diafragma sube"), (33.7, 36, "FISIOLOGÍA", "INHALA", "El diafragma baja:\nel pulmón se llena"), (36.1, 39.6, "FISIOLOGÍA", "EXHALA", "El abdomen aprieta:\nel diafragma sube"), (39.7, 41.9, "FISIOLOGÍA", "INHALA", "El diafragma baja:\nel pulmón se llena"),
          (42.2, 46, "BIOMECÁNICA", "ERROR", "Sin abdomen, la zona\nlumbar se despega"), (46.2, 49.9, "BIOMECÁNICA", "BIEN", "El abdomen sostiene:\nla espalda no se mueve")]
-FLECHAS = [(5.2, 6.4, (330, 1010), (70, 1420), "CUERDAS VOCALES"), (7.5, 9.0, (300, 760), (70, 560), "CARTÍLAGO"), (19, 21.2, (760, 1130), (600, 1560), "ALVÉOLO"), (24.2, 27.7, (560, 930), (250, 1430), "GLÓBULO ROJO")]
+FLECHAS = [(5.2, 6.4, (330, 1010), (70, 1420), "CUERDAS VOCALES"), (7.5, 9.0, (300, 760), (70, 560), "CARTÍLAGO"), (19, 21.2, (760, 1050), (690, 620), "ALVÉOLO"), (24.2, 27.7, (560, 930), (250, 1430), "GLÓBULO ROJO")]
 RUTA = [(4.1, 75, 40), (6, 75, 58), (9, 75, 78), (12, 70, 88), (17, 60, 104), (23, 57, 110), (28, 57, 112)]
 PUNTO = lambda b: (70, 170, 255)
 

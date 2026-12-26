@@ -37,7 +37,7 @@ def pose(b):
     d = v3(math.cos(an), 0, math.sin(an))
     t = bo + .150 * d + (-.03, 0, 0)
     h = q["cad"] + v3(.02, -.090, 0)
-    r = SA.rodilla(h, t) + v3(0, .085 * g * (1 - .45 * k), 0)             # el error: la rodilla se mete hacia adentro
+    r = SA.rodilla(h, t) + v3(0, .105 * g * (1 - .30 * k), 0)             # el error: la rodilla se mete hacia adentro
     e = uni(t - r); nn = uni((e[2], 0, -e[0]))
     q["a"] = dict(h=h, r=r, t=t, bola=bo, ded=bo + (.028, 0, .058), tal=t + .040 * nn + .030 * d, e=e, nn=nn, k=.35 - .2 * k)
     q["b"] = X.pierna_aire(q["cad"] + v3(.02, .09, 0), 88, 4, .03, 45)
@@ -144,7 +144,7 @@ def articulacion(b):
         E.malla(f"meni{sg}", P, i2, mm, U)
     # ligamentos cruzados: haces de fibras que se tuercen
     ml = E.m("lig", lambda: V.tejido("lig", (.95, .90, .80), (.80, .66, .52), NR, DR, relieve=.14, sss=.5, radio=.2, rug=.28, mojado=.9))
-    for j, (a, z_, R) in enumerate(((v3(.35, -1.9, .1), v3(-.95, 2.6, 3.7), .50), (v3(-.1, 3.4, -.1), v3(.95, -.2, 3.7), .55))):
+    for j, (a, z_, R) in enumerate(((v3(.35, -1.9, -.85), v3(-.95, 2.6, 3.7), .50), (v3(-.1, 3.4, -.85), v3(.95, -.2, 3.7), .55))):
         ps = []
         w = np.linspace(0, 1, 70)
         for i in range(30):
@@ -207,6 +207,11 @@ def burbuja():
 NC, DC = (.018, .050, .135), .062
 
 
+def cam_car(b):
+    s = float(tramo(b, (16, -3.6), (24, 4.2)))
+    return v3(.25 * math.sin(b * .7), s, .25 + .12 * math.sin(b * .9)), v3(.1, s + 4., .15), (.25 * math.sin(b * .35), 0, 1), 76
+
+
 def cartilago(b):
     """Red de colágeno, células en sus huecos y agua que sale con la carga y vuelve al soltar."""
     E = V.E
@@ -252,10 +257,9 @@ def cartilago(b):
             continue
         g = .045 + .07 * abs(q["v"][i])
         bola(E, f"ag{i}", p, g, mh2 if i % 3 else ma)
-    s = float(tramo(b, (16, -3.6), (24, 4.2)))
-    o = v3(.25 * math.sin(b * .7), s, .25 + .12 * math.sin(b * .9) - .10 * car)
-    f = v3(.1, s + 4., .15 + .25 * car)
-    E.camara(o, f, (.25 * math.sin(b * .35), 0, 1), 76, 3.6, 12.)
+    o, f, up, fov = cam_car(b)
+    s = o[1]
+    E.camara(o, f, up, fov, 3.6, 12.)
     V.linterna(o, f, (1, 0, 0), 120, (1., .97, .94), .7, .3)
     E.foco("arriba", (0, s + 5, 6.), 700 - 260 * car, (.60, .82, 1.), 1.6)
     E.foco("fondo", (1.5, s + 10, -2.), 420, (.85, .60, 1.), 1.4)
@@ -441,6 +445,8 @@ def biomec(b):
 
 
 def puntos(b):
+    if 16 <= b < 24:
+        return dict(cel=X.proyecta(*cam_car(b))(v3(1.75, 2.6, -.5)))
     if not 32 <= b < 53:
         return {}
     q = pose(b)

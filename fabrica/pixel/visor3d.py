@@ -261,7 +261,7 @@ def armar(m):
             im = im.resize((W, H), Image.BILINEAR, ((W - w) / 2, (H - h) / 2, (W + w) / 2, (H + h) / 2))
         a = np.asarray(im, np.float32)
         for c, col, an in m["CORTES3D"]:
-            k = max(0, 1 - abs(b - c) / an)
+            k = .8 * max(0, 1 - abs(b - c) / an)
             if k > 0:
                 a = a * (1 - k) + np.array(col, np.float32) * k
         l = _Hoja()
@@ -278,13 +278,13 @@ def armar(m):
             k = sua(b, r[0][0], .6) * (1 - sua(b, r[-1][0] - .5, .5))
             if k > 0:
                 punto_mapa(a, b, r, np.array(m["PUNTO"](b), float), k)
-        for b0, b1, cp, lugar, que in m["NOTAS"]:
+        for b0, b1, cp, lugar, que, *alto in m["NOTAS"]:
             if b0 <= b < b1:
                 k = sua(b, b0, .3) * (1 - sua(b, b1 - .15, .15))
                 que = que(q) if callable(que) else que
                 col = ROJO if lugar.startswith("ERROR") else VERDE if lugar.startswith("BIEN") else (255, 255, 255)
                 mapa = m.get("RUTA") and m["RUTA"][0][0] <= b < m["RUTA"][-1][0]
-                pega(a, _ficha(cp, lugar, que, col), (210 if mapa else 46) - int(40 * (1 - sua(b, b0, .3))), 232, k)
+                pega(a, _ficha(cp, lugar, que, col), (210 if mapa else 46) - int(40 * (1 - sua(b, b0, .3))), alto[0] if alto else 232, k)
         for b0, b1, z, w, x in m["FLECHAS"]:
             if b0 <= b < b1:
                 flecha(a, z, w, x, sua(b, b0, .3) * (1 - sua(b, b1 - .15, .15)))

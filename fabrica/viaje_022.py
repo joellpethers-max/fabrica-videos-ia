@@ -85,7 +85,7 @@ GAFA = ("cabeza", "oreja0", "oreja1")
 def cuarto(b):
     E = V.E
     q = pose(b)
-    vid = 1.4 < b < 7
+    vid = 1.95 < b < 7
     c = X.Cristal(E, GAFA + ("banda", "casco", "rodete"), ()) if vid else E
     if vid:                                                       # el turbante sigue puesto, también de cristal pero rosa
         class Dos(X.Cristal):
@@ -99,7 +99,7 @@ def cuarto(b):
     X.correas(E, q); X.luces(E)
     o0, f0 = v3(1.55, -2.45, 1.75), v3(.14, 0, .97)
     if b < 7:
-        k = float(max(onda(b, 1.5, .3, 1.8, 1.), onda(b, 3.0, .2, 3.2, .8), sua(b, 4.0, .5)))
+        k = float(max(onda(b, 2.0, .3, 2.3, .8), onda(b, 3.0, .2, 3.2, .8), sua(b, 4.0, .5)))
         if vid:
             cerebro(E, q, b, k)
         cc, M, t = X.marco_cabeza(q)
@@ -170,7 +170,7 @@ def neurona(sem, lejos=True):
         t = j * 2.1 + rg.uniform(0, 1)
         z = rg.uniform(1.4, 3.)
         rama(v3(0, 0, z), uni((math.cos(t), math.sin(t), .5)), 1.3, .055, 2, .3)
-    w = np.linspace(0, 1, 60)
+    w = np.linspace(0, 2.2, 130)
     c = np.stack([.10 * np.sin(w * 7), .10 * np.cos(w * 5) - .1, -.55 - 11 * w], 1)
     ps.append(cable(c, np.interp(w, [0, .04, .1, 1], [.17, .10, .075, .07]), 14)[::2])
     return SA.junta(ps)
@@ -188,6 +188,8 @@ def corteza(b):
             lugares.append(c)
     for i, c in enumerate(lugares):
         g = rg.uniform(0, 6.28)
+        if i == 0:
+            g0 = g
         ph = rg.uniform(0, 4)
         d = float(sum(onda(b, t0 + ph, .10, t0 + ph + .12, .8) for t0 in (4, 8, 12))) if i else float(max(onda(b, 10, .15, 10.4, 7), .5 * onda(b, 8, .1, 8.15, .6)))
         M = np.eye(4); M[:3, :3] = np.array(((math.cos(g), -math.sin(g), 0), (math.sin(g), math.cos(g), 0), (0, 0, 1))) * (1 if i == 0 else rg.uniform(.8, 1.15)); M[:3, 3] = c
@@ -212,10 +214,27 @@ def corteza(b):
     if b > 9.9:
         k = onda(b, 9.9, .3, 11.2, .5)
         c = v3(.10 * math.sin((-z - .55) / 11 * 7), .10 * math.cos((-z - .55) / 11 * 5) - .1, z) if z < -.55 else v3(0, 0, 0)
+        c = v3(c[0] * math.cos(g0) - c[1] * math.sin(g0), c[0] * math.sin(g0) + c[1] * math.cos(g0), c[2])   # sigue justo por adentro del axón
         c = mez(c, v3(0, 0, .1), k)
         bola(E, "her", c, .16, ra)
         bola(E, "herh", c, .85 + 1.6 * k, E.m("rayoh", lambda: X.halo("rayoh", ELE, 1.5)))
         E.foco("cam2", c + v3(0, -.5, 0), 90 + 240 * k, (.35, .65, 1.), .3)
+    if b > 11:                                                    # haz de axones que bajan juntos, con sus propias señales
+        def haz():
+            r = np.random.default_rng(77)
+            ps, u = [], np.linspace(0, 1, 140)
+            for i in range(120):
+                a, d = r.uniform(0, 6.28), r.uniform(2.2, 9.)
+                p = v3(d * math.cos(a), d * math.sin(a), 0)
+                if p[1] < 1.2 and abs(p[0]) < 5:
+                    p[1] = abs(p[1]) + 1.5
+                ps.append(cable(np.stack([p[0] + .22 * np.sin(u * 14 + i), p[1] + .22 * np.cos(u * 11 + 2 * i), -2.6 - r.uniform(0, 1.5) - 32 * u], 1), r.uniform(.04, .085) * np.interp(u, [0, .03], [.1, 1]), 10)[::2])
+            return SA.junta(ps)
+        E.copia("haz", ("haz", haz), np.eye(4), (.13, .15, .55), m)
+        for i in range(46):
+            a, d = i * 2.4, 2.4 + 5.5 * ((i * .618) % 1)
+            y = d * math.sin(a)
+            bola(E, f"hz{i}", v3(d * math.cos(a), y if y > 1.2 else abs(y) + 1.5, -3.2 - (3.4 * b + i * 1.7) % 15), .05, ra)
     zc = float(tramo(b, (6, 3.4), (10, .9), (11.4, .1), (18, -9.6)))
     d = float(tramo(b, (6, 6.6), (10, 4.2), (18, 2.5)))
     an = -.5 + .10 * (b - 6)

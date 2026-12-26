@@ -253,7 +253,7 @@ def arbol(b):
     heroe(E, cam.punto(np.array([min(s + 1.9, cam.L - .05)]), np.array([.7 * b]), np.array([.07]))[0], b, .14)
     g = .30 * math.sin((b - 9) * .55)
     E.camara(p[0], p[1], x[0] * math.cos(g) + y[0] * math.sin(g), 88, 2.0, 34.)
-    V.linterna(p[0], p[1], x[0], 88 * float(np.interp(s, [0, 12, 22, 30], [1, .75, .38, .30])), lado=.32, tam=.1)
+    V.linterna(p[0], p[1], x[0], 88 * float(np.interp(s, [0, 9, 15, 20, 25, 29], [1, .85, .60, .34, .20, .13])), lado=float(np.interp(s, [9, 15, 20, 25, 29], [.32, .28, .22, .16, .11])), tam=float(np.interp(s, [15, 29], [.1, .04])))
     E.foco("fondo", cam.en(np.array([min(s + 6, cam.L)]))[0][0], 75, (1, .66, .54), .6)
 
 

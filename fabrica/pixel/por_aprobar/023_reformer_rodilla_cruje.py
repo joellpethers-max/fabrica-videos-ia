@@ -41,18 +41,21 @@ CORTES3D = ((5, (120, 44, 26), .30), (12, (255, 246, 220), .22), (16, (190, 215,
 NOTAS = [(5.3, 8.4, "ANATOMÍA", "DENTRO DE LA RODILLA", "Fémur arriba, tibia abajo\ny ligamentos al medio"), (8.5, 11.9, "ANATOMÍA", "LÍQUIDO SINOVIAL", "Lubrica la articulación\ny tiene gas disuelto"), (12.2, 15.8, "FISIOLOGÍA", "BURBUJA", "Si las caras se separan de\ngolpe, puede formarse gas"),
          (16.3, 23.8, "FISIOLOGÍA", "CARTÍLAGO", "Al apoyar, su agua sostiene\nla mayor parte de la carga"), (24.3, 27.9, "ANATOMÍA", "HUESO ESPONJOSO", "Vigas finas, médula\ny células vivas"), (28, 31.8, "FISIOLOGÍA", "OSTEOCITOS", "Sienten la fuerza y avisan\ndónde reforzar el hueso"),
          (32.3, 41.9, "BIOMECÁNICA", "RODILLA", lambda q: "Empujás: el cuádriceps\nse acorta" if (q or {}).get("fase", 0) < .5 else "Volvés: el cuádriceps\nfrena los resortes"), (42.2, 47, "BIOMECÁNICA", "ERROR", "La rodilla se va adentro\ny carga más un lado"), (47.2, 52.9, "BIOMECÁNICA", "BIEN", "Cadera, rodilla y pie\nen una misma línea")]
-FLECHAS = [(5.8, 8.3, (520, 1010), (60, 1480), "LIGAMENTO CRUZADO"), (9, 11.8, (700, 700), (560, 540), "CARTÍLAGO"), (12.6, 15.6, (560, 1000), (600, 1190), "BURBUJA"), (18, 22, (300, 900), (60, 640), "CÉLULA")]
+FLECHAS = [(5.8, 8.3, (520, 1010), (60, 1480), "LIGAMENTO CRUZADO"), (9, 11.8, (700, 700), (560, 540), "CARTÍLAGO"), (12.6, 15.6, (560, 1000), (600, 1190), "BURBUJA")]
 RUTA = [(5.2, 91, 222), (12, 91, 222), (24, 91, 226), (32, 91, 230)]
 PUNTO = lambda b: (255, 140, 60) if b < 16 else (70, 170, 255) if b < 24 else (255, 200, 110)
 
 
 def medidas(a, b, q):
+    if b < 24:
+        X.flecha(a, X.px(q["cel"]), (740, 620), "CÉLULA", X.sua(b, 16.5, .4) * (1 - X.sua(b, 19.2, .4)))
+        return
     A, R, T, F = (X.px(q[n]) for n in ("cad", "rod", "tob", "pie"))
     if b < 42:
         q["fase"] = 0. if (b % 4) < 1.9 else 1.
         k = X.sua(b, 32.3, .4)
         X.flecha(a, X.px(q["cua"]), (60, 560), "CUÁDRICEPS", k, (255, 150, 130))
-        X.flecha(a, X.px(q["rot"]), (560, 560), "RÓTULA", k, X.CREMA)
+        X.flecha(a, X.px(q["rot"]), (700, 500), "RÓTULA", k, X.CREMA)
         X.flecha(a, X.px(q["ten"]), (640, 1240), "TENDÓN", k, X.CREMA)
         X.angulo(a, R, A, T, "%d°" % round(q["ang"]), X.VERDE, k, 120, (210, 210))
     else:
@@ -62,7 +65,8 @@ def medidas(a, b, q):
         X.linea(a, [A, R, F], c, k, 8)
         X.pega(a, X.chico("RODILLA", c, 48), int(R[0] + 60), int(R[1] - 90), k)
         if mal:
-            u = (F[0] + (A[0] - F[0]) * .55, F[1] + (A[1] - F[1]) * .55)
+            v = (A[0] - F[0], A[1] - F[1]); h = ((R[0] - F[0]) * v[0] + (R[1] - F[1]) * v[1]) / (v[0] ** 2 + v[1] ** 2)
+            u = (F[0] + v[0] * h, F[1] + v[1] * h)                 # dónde tendría que estar la rodilla
             X.linea(a, [(F[0] + (A[0] - F[0]) * i / 23, F[1] + (A[1] - F[1]) * i / 23) for i in range(24)], (255, 255, 255), k * .75, 4, False, True)
             X.tira(a, u, (R[0] - (28 if R[0] > u[0] else -28), R[1]), X.ROJO, k * X.sua(b, 42.8, .4), 10)
 
