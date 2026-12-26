@@ -1,0 +1,92 @@
+name: Calcular viajes 3D
+
+# Calcula los fotogramas de fabrica/viaje_NNN.py (Blender) repartidos en varias máquinas y guarda fabrica/clips3d/viaje_NNN.mp4.
+# Se lanza a mano. No sube nada a YouTube ni a TikTok.
+on:
+  workflow_dispatch:
+    inputs:
+      videos:
+        description: 'Videos a calcular, como lista. Ejemplo: ["021","022"]'
+        default: '["021","022","023"]'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cine-3d
+  cancel-in-progress: false
+
+jobs:
+  calcular:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 17
+      matrix:
+        parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        video: ${{ fromJSON(inputs.videos) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Instalar Blender
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq --no-install-recommends libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1
+          pip install -q bpy==5.3.1 scipy scikit-image
+      - name: Calcular
+        env:
+          PARTE: ${{ matrix.parte }}
+          VIDEO: ${{ matrix.video }}
+        run: |
+          set -o pipefail
+          n=$(python -c "import json,sys;print(len(json.load(open(f'fabrica/clips3d/viaje_{sys.argv[1]}.json'))))" "$VIDEO")
+          python -W ignore "fabrica/viaje_$VIDEO.py" cuadros --cuadros "$PARTE:$n:12" --ancho 1080 --alto 1920 --muestras 16 | grep -v "Saved\|Time:"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: viaje-${{ matrix.video }}-${{ matrix.parte }}
+          path: cuadros
+          retention-days: 3
+          compression-level: 0
+
+  montar:
+    needs: calcular
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        video: ${{ fromJSON(inputs.videos) }}
+    env:
+      VIDEO: ${{ matrix.video }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: viaje-${{ matrix.video }}-*
+          path: cuadros
+          merge-multiple: true
+      - name: Montar el clip
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          t=$(python3 -c "import json,sys;print(len(json.load(open(f'fabrica/clips3d/viaje_{sys.argv[1]}.json'))))" "$VIDEO")
+          n=$(ls cuadros/viaje_*.png | wc -l)
+          [ "$n" = "$t" ] || { echo "::error::$n fotogramas de $t"; exit 1; }
+          ffmpeg -y -loglevel error -framerate 30 -i cuadros/viaje_%04d.png -c:v libx264 -preset slow -crf 17 -maxrate 16M -bufsize 32M -pix_fmt yuv420p "fabrica/clips3d/viaje_$VIDEO.mp4"
+          ls -la fabrica/clips3d
+      - name: Guardar en el repositorio
+        run: |
+          git config user.name "fabrica-videos-ia"
+          git config user.email "actions@users.noreply.github.com"
+          git add "fabrica/clips3d/viaje_$VIDEO.mp4"
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Viaje 3D $VIDEO calculado"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i * 5)); done
+          exit 1
