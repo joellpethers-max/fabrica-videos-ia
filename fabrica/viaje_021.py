@@ -331,7 +331,8 @@ class Tronco:
     """Coordenadas del tronco: (a lo largo desde los hombros, de lado, hacia la panza) -> espacio."""
     def __init__(self, q):
         from scipy.interpolate import CubicSpline
-        p = np.array([q["hom"] + v3(-.045, 0, .028), q["hom"] + v3(.03, 0, 0), q.get("med", q["hom"] + v3(.22, 0, .010)), q.get("lum", q["cad"] + v3(-.12, 0, -.004)), q["cad"]])
+        R = np.asarray(q.get("gira", np.eye(3)))         # con el tronco parado o sentado la pose da cómo gira
+        p = np.array([q["hom"] + R @ v3(-.045, 0, .028), q["hom"] + R @ v3(.03, 0, 0), q.get("med", q["hom"] + v3(.22, 0, .010)), q.get("lum", q["cad"] + v3(-.12, 0, -.004)), q["cad"]])
         u = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]) - .075
         self.f, self.L = CubicSpline(u, p), u[-1]
 
@@ -383,7 +384,8 @@ def organos(b, q, falla=0., visceras=True, extra=()):
         h = (T.L + .015) / (n - 1) * .30
         B.append([(g(u - h * .75, 0, zz), g(u + h * .75, 0, zz), k, k), (g(u, 0, zz - .012), g(u + .008, 0, zz - .034), .0052, .0042), (g(u, -.018, zz - .010), g(u, .018, zz - .010), .0044, .0044)])
         dis.append([(g(u + h * 1.55, 0, zz), g(u + h * 1.85, 0, zz), k * .92, k * .92)])
-    H = lambda x, y, z: q["cad"] + v3(x, y, z)
+    Rp = np.asarray(q.get("gira", np.eye(3)))
+    H = lambda x, y, z: q["cad"] + Rp @ v3(x, y, z)
     pel = []
     for s in (-1, 1):
         pel += [(H(.005, s * .016, -.068), H(-.035, s * .050, -.058), .022, .018), (H(-.035, s * .050, -.058), H(-.060, s * .095, -.018), .017, .014), (H(-.060, s * .095, -.018), H(-.040, s * .105, .028), .014, .011), (H(-.040, s * .105, .028), H(.012, s * .078, .008), .013, .019),

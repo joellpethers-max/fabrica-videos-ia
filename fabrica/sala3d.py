@@ -286,6 +286,10 @@ def cuerpo(q):
     tor = []
     for y in (-.07, .07):
         tor += [(S + (.03, y, 0), Me + (0, y * .85, 0), .104, .098), (Me + (0, y * .85, 0), Lu + (0, y * .75, 0), .098, .084), (Lu + (0, y * .75, 0), H + (0, y, 0), .084, .102)]
+    if "gira" in q:                          # de pie, sentado o de rodillas se ve de frente: sin surco al medio
+        c = [S, Me, Lu, H]
+        ade = np.asarray(q["gira"], float) @ np.array((0, 0, 1.)) * .004
+        tor += [(c[0] + ade, c[1] + ade, .107, .102), (c[1] + ade, c[2] + ade, .102, .090), (c[2] + ade, c[3] + ade, .090, .104)]
     M = {}
     for n in "ab":
         p = q[n]
