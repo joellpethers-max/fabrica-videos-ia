@@ -3,7 +3,7 @@ import visor3d as X
 from motor import *
 
 LIENZO = (1080, 1920, 1)
-CUADROS = 60
+CUADROS = 30
 TITULO = "Seguí el aire hasta el fondo de tus pulmones 🫁"
 DESCRIPCION = ("Coordination en el reformer: soltás el aire mientras estirás brazos y piernas, y lo tomás al volver. "
                "El aire pasa entre las cuerdas vocales, baja por la tráquea, se divide unas 23 veces y llega a los alvéolos, donde el oxígeno pasa a la sangre. "

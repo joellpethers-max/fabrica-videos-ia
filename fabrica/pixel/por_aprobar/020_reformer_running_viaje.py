@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from motor import *
 
 LIENZO = (1080, 1920, 1)
-CUADROS = 60
+CUADROS = 30
 TITULO = "Seguí una gota de tu sangre por dentro del cuerpo 🩸"
 DESCRIPCION = ("Running en el reformer: un talón baja mientras el otro sube. Cada vez que la pantorrilla aprieta, empuja la sangre de la pierna hacia el corazón. "
                "De ahí va al pulmón, toma oxígeno y vuelve por la aorta hasta tus músculos.\n"
@@ -107,9 +107,9 @@ def _carpeta(CLIP):
     return d
 
 
-for _c, _n in ((CLIP, 2880), (CLIP2, 540)):
+for _c, _n in ((CLIP, 48 * CUADROS), (CLIP2, 9 * CUADROS)):
     if len(list(_carpeta(_c).glob("*.jpg"))) != _n:
-        raise SystemExit(f"{_c}: hacen falta {_n} cuadros (60 por segundo)")
+        raise SystemExit(f"{_c}: hacen falta {_n} cuadros")
 
 
 @lru_cache(5)
@@ -122,16 +122,16 @@ class _Hoja:
 
 
 def escena(t, cam, dentro):
-    f = min(max(int(t * 60 + 1e-3), 0), int(DUR * 60) - 1)
+    f = min(max(int(t * CUADROS + 1e-3), 0), int(DUR * CUADROS) - 1)
     b = t / P
-    n, c = (f, CLIP) if f < 2700 else (f - 2700, CLIP2) if f < 3240 else (f - 540, CLIP)      # la biomecánica entra entre el pulso 60 y el 72
+    n, c = (f, CLIP) if f < 45 * CUADROS else (f - 45 * CUADROS, CLIP2) if f < 54 * CUADROS else (f - 9 * CUADROS, CLIP)      # la biomecánica entra entre el pulso 60 y el 72
     a = np.asarray(Image.open(_carpeta(c) / f"{n + 1:05d}.jpg").convert("RGB"), np.float32)
     for c, col, an in ((7, (70, 8, 8), .22), (21, (60, 6, 6), .22), (29, (150, 80, 70), .30), (33, (120, 50, 44), .25), (39, (30, 2, 2), .3), (48, (90, 14, 10), .22), (56, (90, 14, 10), .2), (57.5, (235, 190, 150), .2), (60, (255, 250, 240), .16), (66, (255, 250, 240), .12), (72, (255, 250, 240), .12)):
         k = max(0, 1 - abs(b - c) / an)
         if k > 0:
             a = a * (1 - k) + np.array(col, np.float32) * k
     l = _Hoja()
-    l.a = np.clip(a + _ruido(f // 2 % 5), 0, 255).astype(np.uint8)
+    l.a = np.clip(a + _ruido(f * 30 // CUADROS % 5), 0, 255).astype(np.uint8)
     return l
 
 

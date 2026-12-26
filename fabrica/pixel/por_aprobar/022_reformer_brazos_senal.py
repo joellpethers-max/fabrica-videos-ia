@@ -3,7 +3,7 @@ import visor3d as X
 from motor import *
 
 LIENZO = (1080, 1920, 1)
-CUADROS = 60
+CUADROS = 30
 TITULO = "Esto pasa en tu cuerpo antes de mover un brazo ⚡"
 DESCRIPCION = ("Brazos en correas, acostado en el reformer. La orden sale de la corteza motora, baja por la médula, salta por el nervio y llega al brazo en unas 2 centésimas de segundo. "
                "Ahí el nervio suelta acetilcolina y los filamentos del músculo tiran: el dorsal ancho, el tríceps y el deltoides posterior bajan el brazo contra los resortes.\n"
