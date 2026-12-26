@@ -28,3 +28,14 @@ Nada falso ni exagerado: dos fuentes serias por dato, sin prometer curas ni asus
 | ¿Qué emoción activa? | |
 | ¿A quién se lo mandaría y por qué? | |
 | ¿Qué se lleva para hacer hoy? | |
+
+## Fichas hechas
+| | 024 temblor | 025 disco | 026 cristales |
+|---|---|---|---|
+| Ya lo sintió | La pierna que tiembla sola | La espalda cansada a la noche | Tambalearse con los ojos cerrados |
+| Pregunta | ¿Por qué temblás? | ¿Cómo que de noche mido menos? | ¿Cristales en el oído? |
+| Creencia | Temblar es ser débil | La altura es fija | El oído solo escucha |
+| Imagen nueva | Equipos de fibras por color que se desordenan | El agua que se va de día y vuelve de noche | Un campo de cristales que se queda atrás |
+| Emoción | Asombro y alivio | Asombro | Asombro y desafío |
+| Se lo manda a | Quien tiembla en clase | Quien pueda medirse dos veces | Quien quiera probar cuánto aguanta |
+| Se lleva | No trabar la rodilla | Sentarse alto | Mirar un punto fijo |

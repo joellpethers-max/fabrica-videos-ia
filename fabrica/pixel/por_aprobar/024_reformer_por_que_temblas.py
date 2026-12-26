@@ -38,7 +38,7 @@ _e += [(34, "pierna de cristal", "laser"), (35, "tiembla", "cadena"), (37, "tiem
 EVENTOS = [(round(b * 2) / 2 * P, q, s) for b, q, s in _e]
 CARTELES = [(.2 * P, 4.4 * P, ["¿POR QUÉ", "TEMBLÁS?"]), (11.2 * P, 16 * P, ["SE CANSAN:", "ENTRAN TODOS"]), (22.4 * P, 26.6 * P, ["NO SOS", "DÉBIL"]), (45 * P, 49.2 * P, ["NO TRABES", "LA RODILLA"]), (51 * P, 55.4 * P, ["TEMBLAR", "ES TRABAJAR"]), (62 * P, 68 * P, ["¿DÓNDE", "TEMBLÁS VOS?"])]
 COLOR = [(255, 176, 90), (255, 200, 90), (150, 245, 150), (255, 110, 96), (150, 245, 150), (255, 176, 90)]
-ALTURA = {3: 1440, 4: 1440, 5: 1440}
+ALTURA = {3: 1540, 4: 1480, 5: 1440}
 CAMARA = [(0, 540, 960, 1), (DUR, 540, 960, 1)]
 CLIP3D = "viaje_024"
 FUERZA = .05
@@ -47,7 +47,7 @@ CORTES3D = ((5, (120, 30, 20), .30), (11, (255, 226, 190), .16), (17, (40, 50, 1
 NOTAS = [(5.3, 8.9, "ANATOMÍA", "FIBRAS DEL MÚSCULO", "Trabajan por equipos:\nacá, un color cada uno"), (9, 10.9, "FISIOLOGÍA", "SE TURNAN", "Unas tiran mientras\notras descansan"), (11.2, 16.8, "FISIOLOGÍA", "FATIGA", "Hacen falta más equipos\ny los tirones no coinciden"),
          (17.3, 21.9, "ANATOMÍA", "NEURONA MOTORA", "Cada una, en la médula,\nmaneja un equipo de fibras"), (22.2, 26.8, "FISIOLOGÍA", "MÁS ÓRDENES", "El cuerpo suma equipos\npara no soltar la carga"), (27.3, 33.8, "FISIOLOGÍA", "EL MOTOR", "Millones de cabezas tiran.\nCansadas, tiran menos"),
          (34.3, 43.9, "BIOMECÁNICA", "A MITAD DE CAMINO", "El cuádriceps frena los\nresortes sin descansar"), (44.4, 49.4, "BIOMECÁNICA", "ERROR: TRABARLA", "Deja de temblar porque\ndescansás en la articulación"), (50.2, 55.8, "BIOMECÁNICA", "BIEN", "Rodilla suelta y control.\n¿Lo perdés? Un resorte menos")]
-FLECHAS = [(7, 8.8, (610, 900), (520, 1480), "UNA FIBRA"), (13, 15.8, (640, 1000), (560, 1520), "NERVIO"), (29, 33.5, (870, 560), (560, 520), "CABEZA")]
+FLECHAS = [(7, 8.8, (610, 900), (520, 1480), "UNA FIBRA"), (13, 15.8, (640, 1000), (560, 1130), "NERVIO"), (29, 33.5, (885, 665), (560, 590), "CABEZA")]
 RUTA = [(5.2, 91, 200), (16.9, 91, 200), (17.1, 75, 120), (26.9, 75, 120), (27.1, 91, 200), (34, 91, 200)]
 PUNTO = lambda b: (255, 140, 60) if b < 17 or b >= 27 else (90, 160, 255)
 
@@ -67,8 +67,8 @@ def medidas(a, b, q):
         X.flecha(a, X.px(q["cua"]), (60, 1180), "CUÁDRICEPS", k, (255, 150, 130))
     # medidor: la fuerza que hace el músculo en este momento
     x0, x1, y0 = 90, 990, 1560
-    if b < 44 or 51 < b < 56:
-        k2 = X.sua(b, 35, .5) if b < 44 else X.sua(b, 51, .5)
+    if b < 44:
+        k2 = X.sua(b, 35, .5)
         n = 90
         pts = [(x0 + (x1 - x0) * i / (n - 1), y0 - 46 * _fuerza(b * P - .9 * (1 - i / (n - 1)), True) * (.35 + .65 * i / (n - 1))) for i in range(n)]
         X.linea(a, pts, (255, 200, 90), k2, 6, False)
