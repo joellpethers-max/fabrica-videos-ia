@@ -429,6 +429,9 @@ def sonido(m):
 def cargar(ruta):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     sys.modules.setdefault("motor", sys.modules[__name__])
+    global FPS
+    c = re.search(r"^CUADROS = (\d+)", Path(ruta).read_text(encoding="utf-8"), re.M)
+    FPS = int(c.group(1)) if c else 30  # los viajes 3D van a 60 por segundo
     q = re.search(r"^LIENZO = \((\d+), (\d+), (\d+)\)", Path(ruta).read_text(encoding="utf-8"), re.M)
     if q:  # el tema pide más resolución: ancho, alto y aumento
         global W, H, ESC, PX, PY, TRAMA
@@ -506,7 +509,7 @@ def renderizar(ruta, carpeta, nombre):
         w.writeframes(sonido(m).tobytes())
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                            "-i", str(wav), "-vf", f"scale={W * ESC}:{H * ESC}:flags=neighbor,format=yuv420p", "-c:v", "libx264",
-                           "-preset", "medium", "-crf", "15", *(["-maxrate", "12M", "-bufsize", "24M"] if W > 270 else []), "-c:a", "aac", "-aac_coder", "fast", "-b:a", "256k", "-t", str(m.DUR), "-movflags", "+faststart",
+                           "-preset", "medium", "-crf", "15", *(["-maxrate", f"{12 if FPS == 30 else 16}M", "-bufsize", "32M"] if W > 270 else []), "-c:a", "aac", "-aac_coder", "fast", "-b:a", "256k", "-t", str(m.DUR), "-movflags", "+faststart",
                            str(mp4)], stdin=subprocess.PIPE)
     with get_context("fork").Pool(initializer=_inicio, initargs=(ruta,)) as p:  # Python 3.14 cambió el arranque por defecto y perdía la resolución del tema
         for b in p.imap(_bytes, range(int(m.DUR * FPS)), chunksize=8):

@@ -3,6 +3,7 @@ import visor3d as X
 from motor import *
 
 LIENZO = (1080, 1920, 1)
+CUADROS = 60
 TITULO = "¿Por qué cruje tu rodilla? Mirá adentro 🦵"
 DESCRIPCION = ("Footwork a una pierna en el reformer. A veces el crujido es gas: una burbuja que se forma de golpe en el líquido de la articulación (se filmó con resonancia en nudillos). También puede ser un tendón que se desliza u otras causas. "
                "Un ruido sin dolor es frecuente. Si cruje y además duele, se hincha o se traba, consultá a un profesional.\n"

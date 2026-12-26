@@ -174,10 +174,10 @@ def camara(b, q):
 
 
 def puntos():
-    """Proyección de las articulaciones en la pantalla (0 a 1), un renglón por fotograma."""
+    """Proyección de las articulaciones en la pantalla (0 a 1), un renglón por fotograma a 60 por segundo."""
     sal = []
-    for f in range(TOTAL):
-        b = f / FPS / P
+    for f in range(TOTAL * 2):                       # a 60 por segundo
+        b = f / 2 / FPS / P
         q = pose(b)
         o, fo, up, fov = camara(b, q)
         z = np.subtract(fo, o); z = z / np.linalg.norm(z)

@@ -8,6 +8,7 @@ Simplificado a propósito: hay muchos menos glóbulos que en la sangre real (tap
 """
 import argparse
 import math
+import os
 import sys
 import time
 from functools import lru_cache
@@ -921,10 +922,11 @@ def calcular(carpeta, cuadros, ancho, alto, muestras):
     r.use_persistent_data = False
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = "AgX - Medium High Contrast"
+    mitad = .5 if os.environ.get("MITAD") else 0.      # los cuadros intermedios, para llegar a 60 por segundo
     for f in cuadros:
         t0 = time.time()
         c.seed = f % 5
-        tomar(f / FPS / P)
+        tomar((f + mitad) / FPS / P)
         t1 = time.time()
         r.filepath = str(Path(carpeta).resolve() / f"viaje_{f:04d}.png")
         bpy.ops.render.render(write_still=True)

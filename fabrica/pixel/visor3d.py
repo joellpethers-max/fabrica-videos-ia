@@ -247,12 +247,15 @@ def armar(m):
     clip = os.environ.get("CLIP_" + m["CLIP3D"].upper(), str(CARPETA / (m["CLIP3D"] + ".mp4")))
     json_ = CARPETA / (m["CLIP3D"] + ".json")
     puntos = json.loads(json_.read_text()) if json_.exists() else []
-    _cuadros(clip)
-    total = round(DUR * 30)
+    fps = m.get("CUADROS", 30)
+    total = round(DUR * fps)
+    hay = len(list(_cuadros(clip).glob("*.jpg")))
+    if hay != total:
+        raise SystemExit(f"{clip}: tiene {hay} cuadros y hacen falta {total}")
     saltos = m.get("SALTOS", ())                             # pulsos en los que la imagen da un golpe de acercamiento
 
     def escena(t, cam, dentro):
-        f = min(max(int(t * 30 + 1e-3), 0), total - 1)
+        f = min(max(int(t * fps + 1e-3), 0), total - 1)
         b = t / P
         im = Image.open(_cuadros(clip) / f"{f + 1:05d}.jpg").convert("RGB")
         z = max([math.exp(-(b - s) * 3.4) for s in saltos if 0 <= b - s < 2] + [0]) * m.get("FUERZA", .05)
@@ -265,12 +268,12 @@ def armar(m):
             if k > 0:
                 a = a * (1 - k) + np.array(col, np.float32) * k
         l = _Hoja()
-        l.a = np.clip(a + _grano(f % 5), 0, 255).astype(np.uint8)
+        l.a = np.clip(a + _grano(f * 30 // fps % 5), 0, 255).astype(np.uint8)
         return l
 
     def cartel(a, t, carteles):
         b = t / P
-        q = puntos[min(int(t * 30 + 1e-3), len(puntos) - 1)] if puntos else {}
+        q = puntos[min(int(t * 60 + 1e-3), len(puntos) - 1)] if puntos else {}
         if q and "medidas" in m:
             m["medidas"](a, b, q)
         if m.get("RUTA"):

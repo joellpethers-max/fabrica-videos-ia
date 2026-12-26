@@ -189,7 +189,7 @@ def principal(m):
     total = round(m["PULSOS"] * V.P * V.FPS)
     Path(a.carpeta).mkdir(parents=True, exist_ok=True)
     if a.puntos:
-        q = [m["puntos"](f / V.FPS / V.P) for f in range(total)]
+        q = [m["puntos"](f / 2 / V.FPS / V.P) for f in range(total * 2)]      # a 60 por segundo
         (Path(a.carpeta) / (m["NOMBRE"] + ".json")).write_text(json.dumps(q))
         return
     c = a.cuadros or f"0:{total}:1"

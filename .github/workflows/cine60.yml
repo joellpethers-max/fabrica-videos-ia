@@ -1,0 +1,132 @@
+name: Viajes 3D a 60 cuadros por segundo
+
+# Calcula los cuadros intermedios de los viajes 3D y los intercala con los que ya calculó otra corrida (sus artefactos duran 3 días).
+# Deja el clip a 60 por segundo en fabrica/clips3d. Se lanza a mano. No sube nada a YouTube ni a TikTok.
+on:
+  workflow_dispatch:
+    inputs:
+      clips:
+        description: 'Lista JSON: guion y clip en fabrica/, cuadros a 30, partes, corrida y prefijo de los artefactos ya calculados'
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: cine-60-${{ github.run_id }}
+
+jobs:
+  lista:
+    runs-on: ubuntu-latest
+    outputs:
+      partes: ${{ steps.l.outputs.partes }}
+    steps:
+      - id: l
+        env:
+          CLIPS: ${{ inputs.clips }}
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'P'
+          import json, os
+          print("partes=" + json.dumps([dict(guion=c["guion"], clip=c["clip"], rango=f"{i}:{c['cuadros']}:{c['partes']}", i=i) for c in json.loads(os.environ["CLIPS"]) for i in range(c["partes"])]))
+          P
+
+  calcular:
+    needs: lista
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        p: ${{ fromJSON(needs.lista.outputs.partes) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Instalar Blender
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq --no-install-recommends libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1
+          pip install -q bpy==5.3.1 scipy scikit-image
+      - name: Calcular
+        env:
+          GUION: ${{ matrix.p.guion }}
+          RANGO: ${{ matrix.p.rango }}
+          MITAD: "1"
+        run: |
+          set -o pipefail
+          python -W ignore "fabrica/$GUION.py" cuadros --cuadros "$RANGO" --ancho 1080 --alto 1920 --muestras 16 | grep -v "Saved\|Time:"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: medios-${{ matrix.p.clip }}-${{ matrix.p.i }}
+          path: cuadros
+          retention-days: 3
+          compression-level: 0
+
+  montar:
+    needs: calcular
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    permissions:
+      contents: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        c: ${{ fromJSON(inputs.clips) }}
+    env:
+      CLIP: ${{ matrix.c.clip }}
+      N: ${{ matrix.c.cuadros }}
+      CORRIDA: ${{ matrix.c.corrida }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Esperar la otra mitad
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 300); do
+            [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CORRIDA" -q .status)" = completed ] && exit 0
+            sleep 60
+          done
+          echo "::error::la corrida $CORRIDA no terminó"; exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ matrix.c.prefijo }}*
+          path: pares
+          merge-multiple: true
+          run-id: ${{ matrix.c.corrida }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: medios-${{ matrix.c.clip }}-*
+          path: medios
+          merge-multiple: true
+      - name: Montar el clip
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          a=$(ls pares/viaje_*.png | wc -l); b=$(ls medios/viaje_*.png | wc -l)
+          [ "$a" = "$N" ] && [ "$b" = "$N" ] || { echo "::error::$a + $b fotogramas de $N + $N"; exit 1; }
+          mkdir todos
+          for i in $(seq 0 $((N - 1))); do
+            f=$(printf %04d "$i")
+            mv "pares/viaje_$f.png" "todos/$(printf %05d $((2 * i))).png"
+            mv "medios/viaje_$f.png" "todos/$(printf %05d $((2 * i + 1))).png"
+          done
+          ffmpeg -y -loglevel error -framerate 60 -i todos/%05d.png -c:v libx264 -preset slow -crf 17 -maxrate 14M -bufsize 28M -pix_fmt yuv420p "fabrica/clips3d/$CLIP.mp4"
+          ls -la "fabrica/clips3d/$CLIP.mp4"
+          [ "$(stat -c %s "fabrica/clips3d/$CLIP.mp4")" -lt 99000000 ] || { echo "::error::el clip pasa los 100 MB de GitHub"; exit 1; }
+      - name: Guardar en el repositorio
+        run: |
+          git config user.name "fabrica-videos-ia"
+          git config user.email "actions@users.noreply.github.com"
+          git add "fabrica/clips3d/$CLIP.mp4"
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Viaje 3D a 60 por segundo: $CLIP"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i * 5)); done
+          exit 1

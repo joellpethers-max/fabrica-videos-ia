@@ -13,6 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from motor import *
 
 LIENZO = (1080, 1920, 1)
+CUADROS = 60
 TITULO = "Seguí una gota de tu sangre por dentro del cuerpo 🩸"
 DESCRIPCION = ("Running en el reformer: un talón baja mientras el otro sube. Cada vez que la pantorrilla aprieta, empuja la sangre de la pierna hacia el corazón. "
                "De ahí va al pulmón, toma oxígeno y vuelve por la aorta hasta tus músculos.\n"
@@ -106,7 +107,9 @@ def _carpeta(CLIP):
     return d
 
 
-_carpeta(CLIP), _carpeta(CLIP2)
+for _c, _n in ((CLIP, 2880), (CLIP2, 540)):
+    if len(list(_carpeta(_c).glob("*.jpg"))) != _n:
+        raise SystemExit(f"{_c}: hacen falta {_n} cuadros (60 por segundo)")
 
 
 @lru_cache(5)
@@ -119,16 +122,16 @@ class _Hoja:
 
 
 def escena(t, cam, dentro):
-    f = min(max(int(t * 30 + 1e-3), 0), int(DUR * 30) - 1)
+    f = min(max(int(t * 60 + 1e-3), 0), int(DUR * 60) - 1)
     b = t / P
-    n, c = (f, CLIP) if f < 1350 else (f - 1350, CLIP2) if f < 1620 else (f - 270, CLIP)      # la biomecánica entra entre el pulso 60 y el 72
+    n, c = (f, CLIP) if f < 2700 else (f - 2700, CLIP2) if f < 3240 else (f - 540, CLIP)      # la biomecánica entra entre el pulso 60 y el 72
     a = np.asarray(Image.open(_carpeta(c) / f"{n + 1:05d}.jpg").convert("RGB"), np.float32)
     for c, col, an in ((7, (70, 8, 8), .22), (21, (60, 6, 6), .22), (29, (150, 80, 70), .30), (33, (120, 50, 44), .25), (39, (30, 2, 2), .3), (48, (90, 14, 10), .22), (56, (90, 14, 10), .2), (57.5, (235, 190, 150), .2), (60, (255, 250, 240), .16), (66, (255, 250, 240), .12), (72, (255, 250, 240), .12)):
         k = max(0, 1 - abs(b - c) / an)
         if k > 0:
             a = a * (1 - k) + np.array(col, np.float32) * k
     l = _Hoja()
-    l.a = np.clip(a + _ruido(f % 5), 0, 255).astype(np.uint8)
+    l.a = np.clip(a + _ruido(f // 2 % 5), 0, 255).astype(np.uint8)
     return l
 
 
@@ -218,7 +221,7 @@ def cartel(a, t, carteles):
         im[..., :3] = np.where((r < 10 * lat - 3)[..., None], col, (255, 236, 226))
         im[..., 3] = 255 * np.clip(10 * lat - r + .5, 0, 1) + 130 * np.exp(-(r / (15 * lat)) ** 2) * (r >= 10 * lat)
         _pega(a, im, int(cx) - g, int(cy) - g, k)
-    q = PUNTOS[min(max(int((b - 60) * P * 30 + 1e-3), 0), 269)] if 60 <= b < 72 else None
+    q = PUNTOS[min(max(int((b - 60) * P * 60 + 1e-3), 0), 539)] if 60 <= b < 72 else None
     if q:
         _biomecanica(a, b, q)
     for b0, b1, capa, lugar, que in NOTAS:

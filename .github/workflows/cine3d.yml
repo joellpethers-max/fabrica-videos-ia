@@ -1,7 +1,7 @@
 name: Calcular viajes 3D
 
 # Calcula los fotogramas de fabrica/viaje_NNN.py (Blender) repartidos en varias máquinas y guarda fabrica/clips3d/viaje_NNN.mp4.
-# Se lanza a mano. No sube nada a YouTube ni a TikTok.
+# Son 30 cuadros por segundo; cine60.yml calcula después los intermedios y arma el clip a 60. Se lanza a mano. No sube nada a YouTube ni a TikTok.
 on:
   workflow_dispatch:
     inputs:
@@ -44,7 +44,7 @@ jobs:
           VIDEO: ${{ matrix.video }}
         run: |
           set -o pipefail
-          n=$(python -c "import json,sys;print(len(json.load(open(f'fabrica/clips3d/viaje_{sys.argv[1]}.json'))))" "$VIDEO")
+          n=$(python -c "import json,sys;print(len(json.load(open(f'fabrica/clips3d/viaje_{sys.argv[1]}.json')))//2)" "$VIDEO")
           python -W ignore "fabrica/viaje_$VIDEO.py" cuadros --cuadros "$PARTE:$n:12" --ancho 1080 --alto 1920 --muestras 16 | grep -v "Saved\|Time:"
       - uses: actions/upload-artifact@v4
         with:
@@ -76,7 +76,7 @@ jobs:
         run: |
           sudo apt-get update -qq || true
           sudo apt-get install -y -qq --no-install-recommends ffmpeg
-          t=$(python3 -c "import json,sys;print(len(json.load(open(f'fabrica/clips3d/viaje_{sys.argv[1]}.json'))))" "$VIDEO")
+          t=$(python3 -c "import json,sys;print(len(json.load(open(f'fabrica/clips3d/viaje_{sys.argv[1]}.json')))//2)" "$VIDEO")
           n=$(ls cuadros/viaje_*.png | wc -l)
           [ "$n" = "$t" ] || { echo "::error::$n fotogramas de $t"; exit 1; }
           ffmpeg -y -loglevel error -framerate 30 -i cuadros/viaje_%04d.png -c:v libx264 -preset slow -crf 17 -maxrate 16M -bufsize 32M -pix_fmt yuv420p "fabrica/clips3d/viaje_$VIDEO.mp4"
