@@ -40,7 +40,7 @@ def pose(b):
     r = SA.rodilla(h, t) + v3(0, .105 * g * (1 - .30 * k), 0)             # el error: la rodilla se mete hacia adentro
     e = uni(t - r); nn = uni((e[2], 0, -e[0]))
     q["a"] = dict(h=h, r=r, t=t, bola=bo, ded=bo + (.028, 0, .058), tal=t + .040 * nn + .030 * d, e=e, nn=nn, k=.35 - .2 * k)
-    q["b"] = X.pierna_aire(q["cad"] + v3(.02, .09, 0), 88, 4, .03, 45)
+    q["b"] = X.pierna_aire(q["cad"] + v3(.02, .09, 0), 88, 4, .03 + .20 * g, 45)        # la otra pierna deja lugar: si se tocan, la piel se une y queda rota
     v1, v2 = h - r, t - r
     q["ang"] = math.degrees(math.acos(uni(v1) @ uni(v2)))
     return q

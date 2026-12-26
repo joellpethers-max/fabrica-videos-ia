@@ -31,7 +31,7 @@ _e += [(32, "pierna de cristal", "laser"), (33, "empuja", "estirar"), (34, "fren
        (47, "se alinea", "magia"), (48, "empuja", "estirar"), (49, "derecha", "tope"), (50, "vuelve", "aire"), (51, "derecha", "tic"), (52, "empuja", "estirar"), (53, "sonríe", "campana")]
 _e += [(b, "empuja" if b % 4 < 2 else "vuelve", ("estirar", "resorte", "aire", "tope")[b % 4]) for b in range(54, 64)]
 EVENTOS = [(b * P, q, s) for b, q, s in _e]
-CARTELES = [(.3 * P, 4.3 * P, ["¿POR QUÉ", "CRUJE?"]), (12.3 * P, 15.8 * P, ["A VECES", "ES GAS"]), (17 * P, 22 * P, ["EL AGUA", "TE SOSTIENE"]), (25.2 * P, 30.4 * P, ["TU HUESO", "SE ADAPTA"]), (42.6 * P, 46.6 * P, ["NO LA METAS", "ADENTRO"]), (47.6 * P, 52.4 * P, ["RODILLA", "CON EL PIE"])]
+CARTELES = [(.3 * P, 4.3 * P, ["¿POR QUÉ", "CRUJE?"]), (12.3 * P, 15.8 * P, ["A VECES", "ES GAS"]), (17 * P, 22 * P, ["EL AGUA", "TE SOSTIENE"]), (25.2 * P, 30.4 * P, ["TU HUESO", "SE ADAPTA"]), (42.6 * P, 46.6 * P, ["RODILLA", "TORCIDA NO"]), (47.6 * P, 52.4 * P, ["RODILLA", "CON EL PIE"])]
 COLOR = [(255, 176, 90), (120, 214, 255), (120, 214, 255), (255, 220, 140), (255, 110, 96), (150, 245, 150)]
 ALTURA = {4: 1440, 5: 1440}
 CAMARA = [(0, 540, 960, 1), (DUR, 540, 960, 1)]
