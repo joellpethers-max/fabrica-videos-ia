@@ -43,7 +43,7 @@ SALTOS = (4, 6, 8, 10, 12, 14, 16, 18, 26, 31, 40)
 CORTES3D = ((4, (40, 60, 130), .30), (12, (190, 225, 255), .28), (26, (90, 40, 60), .28), (31, (255, 248, 238), .22), (50, (255, 250, 240), .16))
 NOTAS = [(4.3, 8, "ANATOMÍA", "DISCO", "Entre dos vértebras:\nanillo firme, centro de gel"), (8.1, 11.8, "BIOMECÁNICA", "AMORTIGUADOR", "Con la carga se aplasta\ny el anillo la contiene"), (12.3, 16.9, "FISIOLOGÍA", "DE DÍA", "El peso exprime de a poco\nparte del agua del gel"), (17, 20.9, "FISIOLOGÍA", "AL FINAL DEL DÍA", "Discos más bajos: cerca\nde 1% menos de altura"), (21.5, 25.8, "FISIOLOGÍA", "ACOSTADO", "Sin peso, estos cepillos\nvuelven a atraer el agua"),
          (26.3, 30.8, "FISIOLOGÍA", "CASI SIN VASOS", "Oxígeno y azúcar llegan\nde a poco desde el hueso"), (31.3, 39.5, "BIOMECÁNICA", "SENTADO ALTO", "La espalda sostiene,\nlos brazos reman"), (39.9, 43.6, "BIOMECÁNICA", "ERROR", "Muy doblado sube la presión\ndel disco y tira el cuello"), (44, 49.8, "BIOMECÁNICA", "BIEN", "Cabeza sobre la cadera\ny costillas en su lugar")]
-FLECHAS = [(4.8, 7.8, (560, 960), (560, 1330), "GEL"), (8.4, 10.4, (800, 900), (640, 1480), "ANILLO"), (27, 30.6, (230, 1420), (330, 1650), "CAPILAR")]
+FLECHAS = [(4.8, 7.8, (560, 960), (560, 1330), "GEL"), (8.4, 10.4, (800, 900), (640, 1480), "ANILLO"), (27.4, 30, (840, 1590), (330, 1690), "CAPILAR")]
 RUTA = [(4.2, 75, 138), (12, 75, 138), (31, 75, 138)]
 PUNTO = lambda b: (255, 200, 110) if b < 12 else (70, 170, 255) if b < 26 else (255, 90, 80)
 
