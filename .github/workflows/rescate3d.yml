@@ -69,7 +69,8 @@ jobs:
               subprocess.run(["gh", "run", "download", str(d["corrida"]), "-p", d["patron"], "-D", f"bajado/{i}"], check=True)
           P
           mkdir cuadros
-          find bajado -name 'viaje_*.png' -exec mv -n {} cuadros/ \;
+          # si un cuadro está en dos corridas, vale el de la primera de la lista
+          for d in $(ls -d bajado/* | sort -V); do find "$d" -name 'viaje_*.png' -exec mv -n {} cuadros/ \;; done
       - name: Montar y guardar
         run: |
           sudo apt-get update -qq || true
