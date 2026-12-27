@@ -58,7 +58,8 @@ def medidas(a, b, q):
     X.linea(a, [(m[0] - 1, m[1]), (m[0] + 1, m[1])], c, k, 12)
     if b < 42:
         X.flecha(a, X.px(q["glu"]), (40, 1080), "GLÚTEO", k, (255, 150, 130))
-        X.flecha(a, X.px(q["abd"]), (720, 1190), "ABDOMEN", k, (255, 150, 130))
+        v = X.px(q["abd"])
+        X.flecha(a, (v[0] - 8, v[1] + 72), (800, 1190), "ABDOMEN", k, (255, 150, 130))
     elif mal:
         z, r = X.px(q["cad"]), X.px(q["rod"])
         X.tira(a, (r[0], z[1]), (z[0], z[1]), X.ROJO, X.sua(b, 42.6, .4) * (1 - X.sua(b, 46.2, .4)), 11)
