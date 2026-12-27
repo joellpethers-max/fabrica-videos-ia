@@ -18,6 +18,7 @@ import viaje_026 as A6
 from cine3d import BM, F, SA, V, bola, cable, esfera, mez, onda, ruido, sua, tramo, tri, uni, v3  # noqa: F401
 
 NOMBRE, BPM, PULSOS = "viaje_029", 96, 64
+CAPAS = 20                                                                 # varios vidrios uno detrás del otro
 SA.COLOR.update(tela=(.30, .035, .055), media=(.92, .80, .60), ribete=(1., .82, .55), muro=(.24, .40, .42), cuero=(.10, .06, .05), cielo=(1., .88, .74))
 AMA = (1., .66, .12)
 LEJOS = 1.12                                                               # el reformer queda detrás, contra la ventana

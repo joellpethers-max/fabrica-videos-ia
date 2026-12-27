@@ -906,6 +906,9 @@ def tomar(b):
     E.cierra()
 
 
+CAPAS = 6                    # cuántas hojas transparentes seguidas se atraviesan; si faltan, lo de atrás sale negro
+
+
 def calcular(carpeta, cuadros, ancho, alto, muestras):
     global E
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -915,7 +918,7 @@ def calcular(carpeta, cuadros, ancho, alto, muestras):
     r.engine = "CYCLES"
     c.device, c.samples, c.use_denoising, c.denoiser = "CPU", muestras, True, "OPENIMAGEDENOISE"
     c.use_adaptive_sampling, c.adaptive_threshold = True, .03
-    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces, c.sample_clamp_indirect = 3, 2, 1, 2, 6, 4
+    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces, c.sample_clamp_indirect = 3, 2, 1, 2, CAPAS, 4
     c.caustics_reflective = c.caustics_refractive = False
     r.resolution_x, r.resolution_y, r.resolution_percentage = ancho, alto, 100
     r.image_settings.file_format = "PNG"

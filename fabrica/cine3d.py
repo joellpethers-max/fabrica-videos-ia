@@ -195,4 +195,5 @@ def principal(m):
     c = a.cuadros or f"0:{total}:1"
     c = range(*map(int, c.split(":"))) if ":" in c else [int(x) for x in c.split(",")]
     V.tomar = m["tomar"]
+    V.CAPAS = m.get("CAPAS", V.CAPAS)
     V.calcular(a.carpeta, c, a.ancho, a.alto, a.muestras)

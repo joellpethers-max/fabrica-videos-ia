@@ -16,6 +16,7 @@ import viaje_025 as A5
 from cine3d import BM, F, SA, V, bola, cable, esfera, mez, onda, ruido, sua, tramo, tri, uni, v3  # noqa: F401
 
 NOMBRE, BPM, PULSOS = "viaje_027", 102, 68
+CAPAS = 20                                                                 # varios vidrios uno detrás del otro
 SA.COLOR.update(tela=(.20, .23, .27), media=(.86, .30, .14), ribete=(1., .46, .20), muro=(.40, .46, .56), cuero=(.30, .10, .07), cielo=(1., .90, .80))
 FUEGO = (1., .30, .04)
 
