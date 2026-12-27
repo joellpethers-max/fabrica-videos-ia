@@ -147,12 +147,25 @@ def fase(b):
     return float(np.interp(b, *_pulso()))
 
 
+def pierna_entera(q, hacer=SA.cuerpo):
+    """Con las piernas juntas los muslos se funden: la piel de la pierna opaca se calcula con la otra apartada, así no le falta la cara de adentro."""
+    r = hacer(q)
+    lejos = {k: v + v3(0, -.12, 0) if k in ("h", "r", "t", "tal", "bola", "ded") else v for k, v in q["a"].items()}
+    otro = hacer(dict(q, a=lejos))
+    r["piel"], r["media"] = otro["piel"], otro["media"]
+    return r
+
+
 def cuerpo(b, cam, bio=False):
     E = V.E
     q = pose(b); q["aire"] = .4
     p = presion(b); bajo = float(np.clip((1 - p) / .62, 0, 1)); ap = aprieta(b)
     tur = ("banda", "casco", "rodete")
-    SA.sala(Sala(E, ("cue_tela", "cue_piel_a", "cue_media_a", "brazo_i", "cabeza", "oreja0", "oreja1"), ("unas", "aros", "aros_a"), tur), 0, q, mez(.05, .8, max(0, (p - .5) * 2)), 0., .4 * bajo)
+    junto, SA.cuerpo = SA.cuerpo, pierna_entera
+    try:
+        SA.sala(Sala(E, ("cue_tela", "cue_piel_a", "cue_media_a", "brazo_i", "cabeza", "oreja0", "oreja1"), ("unas", "aros", "aros_a"), tur), 0, q, mez(.05, .8, max(0, (p - .5) * 2)), 0., .4 * bajo)
+    finally:
+        SA.cuerpo = junto
     X.luces(E)
     E.foco("detalle", (.8, -2.6, 1.5), 34, (1., .95, .90), .8, (.05, 0, 1.0), "AREA")
 
