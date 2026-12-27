@@ -39,3 +39,13 @@ Nada falso ni exagerado: dos fuentes serias por dato, sin prometer curas ni asus
 | Emoción | Asombro y alivio | Asombro | Asombro y desafío |
 | Se lo manda a | Quien tiembla en clase | Quien pueda medirse dos veces | Quien quiera probar cuánto aguanta |
 | Se lleva | No trabar la rodilla | Sentarse alto | Mirar un punto fijo |
+
+| | 027 dolor a los dos días | 028 freno del músculo | 029 mareo al pararse |
+|---|---|---|---|
+| Ya lo sintió | No poder levantar los brazos dos días después | Llegar más lejos al sostener un estiramiento | Ver negro al pararse de golpe |
+| Pregunta | ¿Por qué duele después y no en el momento? | ¿Qué me frena? | ¿Qué pasa adentro en esos segundos? |
+| Creencia | Es ácido láctico | Estirar alarga el músculo en el momento; rebotar ayuda | Es solo falta de comida |
+| Imagen nueva | Fibras que se rompen y células que las limpian | Un sensor en espiral que avisa con luz | La sangre que cae y el sensor del cuello que se apaga |
+| Emoción | Sorpresa y alivio | Asombro | Alarma que se resuelve |
+| Se lo manda a | Quien hoy está dolorido | Quien no se toca los pies | Quien siempre se marea al levantarse |
+| Se lleva | Frenar la vuelta, sumar de a poco | Entrar lento, sostener, no rebotar | Subir despacio, apretar piernas, la cabeza al final |

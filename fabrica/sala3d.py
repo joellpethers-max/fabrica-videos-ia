@@ -276,7 +276,7 @@ def cuerpo(q):
     lo, hi, d = np.array((-.22, -.36, .56)), np.array((1.46, .36, 1.36)), .0085
     S, H = q["hom"], q["cad"]
     if "bz" in q or q.get("caja"):           # la caja sigue a la pose
-        t = np.array([q[n][x] for n in "ab" for x in ("r", "t", "tal", "ded")] + [S + (-.12, 0, 0), H] + [brazo(q, s)[0][14][0] for s in (-1, 1)])
+        t = np.array([q[n][x] for n in "ab" for x in ("r", "t", "tal", "ded")] + [S + (-.12, 0, 0), H] + [brazo(q, s)[0][14][0] for s in (-1, 1)] + [q[x] + (0, 0, d_) for x in ("med", "lum", "hom") if x in q and "gira" in q for d_ in (-.05, .06)] + [S + (.07, 0, 0)] * ("gira" in q))      # doblado hacia adelante, la espalda es lo más alto
         lo, hi = t.min(0) - .12, t.max(0) + .12
         lo[1], hi[1] = min(lo[1], -.34), max(hi[1], .34)
         lo[2] = min(lo[2], .60)
