@@ -27,7 +27,7 @@ PULSO, CAJA = "latido", "tope"
 SUBIDA = (2 * P, 6 * P)
 SACUDIDA = 0
 AMBIENTE = (170, 1100, [0, 2.6, 3.2, 8, 8.4, 13, 13.8, 19, 20, 40], [.03, .04, .10, .12, .24, .24, .26, .24, .03, .03])
-_e = [(0, "cuelga", "suspiro"), (1, "sube de golpe", "barrido"), (2, "se marea", "resorte"), (3, "se tambalea", "glup"), (4.5, "hacia adentro", "barrido"), (5, "cuerpo de cristal", "laser"), (6.5, "sube de golpe", "barrido"), (7, "cae la sangre", "drop"), (8, "baja", "chorro"), (9.5, "se junta abajo", "glup"), (11, "se junta abajo", "burbuja"), (12, "poca arriba", "suspiro"),
+_e = [(0, "cuelga", "suspiro"), (1, "sube de golpe", "barrido"), (2, "se marea", "resorte"), (3, "se tambalea", "glup"), (4.5, "hacia adentro", "barrido"), (5, "cuerpo de cristal", "laser"), (6, "sube de golpe", "barrido"), (7, "cae la sangre", "drop"), (8, "baja", "chorro"), (9.5, "se junta abajo", "glup"), (11, "se junta abajo", "burbuja"), (12, "poca arriba", "suspiro"),
       (13, "en la arteria", "splash"), (14, "sensor", "zap"), (15, "sensor", "zap"), (16.5, "baja la presión", "soplido"), (18, "se apaga", "clic"), (20, "alarma", "campana"), (22, "al vaso", "splash"), (23, "llega la orden", "zap"), (24.5, "aprieta", "estirar"), (26, "aprieta", "motor"), (27, "empuja", "chorro"), (28.5, "más rápido", "chorro"), (30, "vuelve", "magia"),
       (31, "cuerpo de cristal", "laser"), (32, "sube de golpe", "barrido"), (33, "error", "zap"), (35, "se marea", "resorte"), (38, "baja", "soplido"), (40.5, "aprieta piernas", "motor"), (42, "vértebra", "tic"), (43, "vértebra", "tic"), (44, "vértebra", "tic"), (45, "vértebra", "tic"), (46, "vértebra", "tic"), (47, "vértebra", "tic"), (49, "la cabeza al final", "campana"), (51, "bien", "magia"),
       (54, "sube lento", "estirar"), (56, "vértebra", "tic"), (58, "vértebra", "tic"), (60, "sonríe", "campana"), (61, "vuelve a bajar", "soplido"), (63, "cuelga", "aire")]
@@ -60,9 +60,9 @@ def medidas(a, b, q):
     X.pega(a, X.chico("ARRIBA", (255, 255, 255), 38), 866, 1456, k)
     if 9 < b < 12.6:
         z = X.px(q["pan"])
-        X.flecha(a, z, (60, 1330), "SE JUNTA", k * X.sua(b, 9, .4), (214, 150, 255))
+        X.flecha(a, z, (60, int(z[1]) - 150), "SE JUNTA", k * X.sua(b, 9, .4), (214, 150, 255))
     if 41 < b < 50:
-        X.flecha(a, X.px(q["cua"]), (60, 1180), "APRETÁ", k * X.sua(b, 41, .4) * (1 - X.sua(b, 49.6, .4)), X.VERDE)
+        X.flecha(a, X.px(q["cua"]), (60, 1130), "APRETÁ", k * X.sua(b, 41, .4) * (1 - X.sua(b, 49.6, .4)), X.VERDE)
 
 
 def MUSICA(k):

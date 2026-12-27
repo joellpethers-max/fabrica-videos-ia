@@ -213,19 +213,19 @@ def cuerpo(b, cam, bio=False):
 
 
 def cam_sangre(b):
-    z = float(sua(b, 5, 8))
-    f = v3(.10, 0, 1.00)
+    z = float(sua(b, 5, 8)); k = onda(b, 7.7, 1.1, 10.4, 1.4)               # se acerca a las piernas y vuelve a la cabeza
+    f = mez(v3(.22, 0, 1.14), v3(.03, 0, .66), k)
     an = -.32 + .50 * z
-    d = 3.25
-    return f + v3(d * math.sin(an), -d * math.cos(an), .16), f, (0, 0, 1), 40
+    d = 3.70 - 1.60 * k
+    return f + v3(d * math.sin(an), -d * math.cos(an), .10), f, (0, 0, 1), 40
 
 
 def cam_bio(b):
     z = (b - 31) / 23
-    f = v3(.12, 0, 1.00)
+    f = v3(.22, 0, 1.14)
     an = .34 - .50 * z
-    d = 3.25
-    return f + v3(d * math.sin(an), -d * math.cos(an), .14), f, (0, 0, 1), 40
+    d = 3.70
+    return f + v3(d * math.sin(an), -d * math.cos(an), .10), f, (0, 0, 1), 40
 
 
 # ---------- El sensor de presión en la pared de la arteria ----------
