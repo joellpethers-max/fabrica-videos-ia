@@ -49,3 +49,13 @@ Nada falso ni exagerado: dos fuentes serias por dato, sin prometer curas ni asus
 | Emoción | Sorpresa y alivio | Asombro | Alarma que se resuelve |
 | Se lo manda a | Quien hoy está dolorido | Quien no se toca los pies | Quien siempre se marea al levantarse |
 | Se lleva | Frenar la vuelta, sumar de a poco | Entrar lento, sostener, no rebotar | Subir despacio, apretar piernas, la cabeza al final |
+
+| | 030 calambre | 031 músculo que quema | 032 pierna dormida |
+|---|---|---|---|
+| Ya lo sintió | La pantorrilla que se traba sola | El fuego en la última serie | El pie dormido y las hormigas |
+| Pregunta | ¿Por qué se traba si no se lo ordené? | ¿Qué se está quemando? | ¿Qué se duerme de verdad? |
+| Creencia | Siempre es falta de potasio | Es solo ácido láctico, o me lastimo | Es solo falta de sangre en el pie |
+| Imagen nueva | Acelerador y freno sobre una neurona | La fibra por dentro llenándose de chispas | Cables que se apagan y después disparan sin orden |
+| Emoción | Alarma que se resuelve | Asombro y alivio | Sorpresa y risa |
+| Se lo manda a | Quien se despierta con calambres | Quien se queja en la última serie | Quien se sienta sobre una pierna |
+| Se lleva | Dedos hacia uno y sostener | Una pausa corta lo lava | Sacar el borde y mover el tobillo |
