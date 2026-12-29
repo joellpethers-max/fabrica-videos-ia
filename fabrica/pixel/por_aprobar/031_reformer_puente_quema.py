@@ -35,6 +35,15 @@ _e = [(0, "pulsito", "tope"), (1, "pulsito", "tope"), (2, "pulsito", "tope"), (3
       (62, "baja", "soplido"), (64, "descansa", "suspiro"), (67, "sube", "estirar"), (69, "arriba", "tope"), (71, "vuelve", "aire")]
 EVENTOS = [(round(b * 2) / 2 * P, q, s) for b, q, s in _e]
 CARTELES = [(.2 * P, 4.3 * P, ["¿QUÉ SE", "ESTÁ QUEMANDO?"]), (8.4 * P, 13.4 * P, ["PASA", "MENOS SANGRE"]), (18 * P, 24.6 * P, ["SE JUNTAN", "RESIDUOS"]), (34.6 * P, 40.2 * P, ["SOLTÁS Y", "SE LAVA"]), (53.2 * P, 59.6 * P, ["20 SEGUNDOS", "DE PAUSA"]), (62 * P, 70.6 * P, ["¿TE QUEMA", "ACÁ TAMBIÉN?"])]
+VOZ = [(0.15, 2.75, "¿Qué te quema cuando te quema el músculo?"),
+       (3.0, 7.6, "El glúteo apretado aplasta sus propios vasos, y pasa menos sangre."),
+       (7.9, 14.0, "Adentro de la fibra, el oxígeno no alcanza. Se suma la vía rápida, y se juntan residuos."),
+       (14.3, 18.1, "Esa mezcla enciende los nervios. No es solo ácido láctico."),
+       (18.5, 22.4, "Cuando soltás, la sangre vuelve y se los lleva."),
+       (23.0, 26.6, "Ojo: con la espalda arqueada, trabaja ella."),
+       (26.9, 29.5, "Costillas abajo, y a empujar con los talones."),
+       (29.8, 33.8, "Con veinte segundos de pausa, arde menos y seguís mejor."),
+       (34.3, 39.5, "¿Y vos, dónde sentís el fuego? Contame en los comentarios.")]
 COLOR = [(255, 140, 70), (255, 110, 96), (255, 190, 90), (150, 245, 150), (150, 245, 150), (255, 170, 80)]
 ALTURA = {1: 1540, 2: 1540, 3: 1540, 4: 1500, 5: 1440}
 CAMARA = [(0, 540, 960, 1), (DUR, 540, 960, 1)]

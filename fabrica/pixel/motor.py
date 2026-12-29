@@ -422,7 +422,35 @@ def sonido(m):
     y[a:b] *= np.concatenate([np.linspace(1, 0, 900), np.zeros(b - a - 900)])
     y = np.tanh(y * 1.15)
     y = y / np.abs(y).max() * .64
+    if hasattr(m, "VOZ"):
+        y = _con_voz(m, y)
     return (np.stack([y, y], 1) * 32767).astype("<i2")
+
+
+def _con_voz(m, y):
+    """Voz explicativa (voces/NNN/, la hace voz.py): la música y los efectos bajan mientras habla."""
+    from scipy.ndimage import uniform_filter1d
+    from scipy.signal import butter, sosfilt
+    carpeta = Path(__file__).resolve().parent / "voces" / Path(m.__file__).name[:3]
+    v = np.zeros(len(y))
+    for i, (t0, t1, _) in enumerate(m.VOZ):
+        ruta = carpeta / f"{i:02d}.mp3"
+        leer = lambda f: np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(ruta), *f, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout, np.float32)
+        x = leer([])
+        apuro = len(x) / SR / (t1 - t0)
+        if apuro > 1.17:
+            raise RuntimeError(f"la frase {i} de {m.IDEA} no entra: {apuro:.2f}")
+        if apuro > 1:
+            x = leer(["-af", f"atempo={apuro + .003:.4f}"])
+        a = int(t0 * SR)
+        x = x[:len(y) - a]
+        v[a:a + len(x)] += x / np.sqrt(np.mean(x[np.abs(x) > .02] ** 2)) * .20  # todas las frases al mismo volumen
+    v = sosfilt(butter(2, 90, "high", fs=SR, output="sos"), v)
+    v = np.tanh(v * 1.3) / 1.3
+    n = int(.12 * SR)
+    habla = uniform_filter1d((uniform_filter1d(np.abs(v), n) > .008).astype(float), 2 * n)
+    y = y * (1 - .72 * np.clip(habla, 0, 1)) + v
+    return y / max(1, np.abs(y).max() / .92)
 
 
 # ---------- Tema: cargar, controlar y renderizar ----------
@@ -462,6 +490,10 @@ def controlar(m):
         f.append("falta un evento justo en DROP[0]")
     if len(m.EVENTOS) < m.DUR * .9:
         f.append("muy pocos eventos: tiene que pasar algo casi en cada golpe")
+    voz = getattr(m, "VOZ", [])
+    for (a, b, t), sig in zip(voz, [*voz[1:], (m.DUR,)]):
+        if b > sig[0] + 1e-6 or a < 0:
+            f.append(f"la voz se pisa con la frase siguiente: {t}")
     if len(m.CARTELES) > 6:
         f.append("más de 6 carteles")
     for a, b, lin in m.CARTELES:

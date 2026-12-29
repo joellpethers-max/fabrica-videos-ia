@@ -34,6 +34,14 @@ _e = [(0, "estira la punta", "estirar"), (1.5, "se traba", "golpe"), (2, "tirone
       (53, "acerca los dedos", "estirar"), (55, "sostiene", "tope"), (57.5, "suelta", "soplido"), (59, "vuelve", "aire")]
 EVENTOS = [(round(b * 2) / 2 * P, q, s) for b, q, s in _e]
 CARTELES = [(.2 * P, 4.3 * P, ["¿POR QUÉ", "SE TRABA?"]), (14.4 * P, 19.8 * P, ["ACELERA", "SIN FRENO"]), (23.4 * P, 28.4 * P, ["EL TENDÓN", "LO FRENA"]), (37.6 * P, 42.6 * P, ["PUNTA:", "PEOR"]), (44 * P, 51.2 * P, ["DEDOS", "HACIA VOS"]), (52.4 * P, 59 * P, ["GUARDALO PARA", "EL PRÓXIMO"])]
+VOZ = [(0.15, 3.2, "¿Por qué se te acalambra la pierna de golpe?"),
+       (3.5, 8.5, "Adentro de la pantorrilla, miles de fibras reciben la orden de apretar, una y otra vez."),
+       (8.7, 14.05, "Con la pantorrilla cansada, la neurona recibe más acelerador y menos freno. No puede parar."),
+       (14.2, 19.2, "El freno está en el tendón: al estirarlo, sus hebras aprietan un nervio, y avisa."),
+       (19.5, 22.5, "Ese aviso calma a la neurona."),
+       (23.0, 28.5, "Si estirás la punta del pie, el músculo se acorta más, y el calambre puede empeorar."),
+       (28.9, 34.4, "Hacé lo contrario: acercá los dedos hacia vos y sostené, suave, hasta que afloje."),
+       (34.9, 39.6, "Guardá este video para el próximo. Y mandáselo a quien siempre se acalambra.")]
 COLOR = [(255, 120, 96), (255, 190, 90), (120, 205, 255), (255, 110, 96), (150, 245, 150), (255, 205, 110)]
 ALTURA = {1: 1540, 2: 1500, 3: 1500, 4: 1500, 5: 1440}
 CAMARA = [(0, 540, 960, 1), (DUR, 540, 960, 1)]

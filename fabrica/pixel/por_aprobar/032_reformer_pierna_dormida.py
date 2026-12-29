@@ -34,6 +34,14 @@ _e = [(0, "hormigas", "tic"), (1, "hormigas", "zap"), (2, "hormigas", "zap"), (4
       (47.5, "mueve el pie", "estirar"), (49.5, "mueve el pie", "estirar"), (51.5, "bien", "campana"), (53.5, "se va atrás", "soplido"), (55, "vuelve", "aire")]
 EVENTOS = [(round(b * 2) / 2 * P, q, s) for b, q, s in _e]
 CARTELES = [(.2 * P, 4.3 * P, ["¿PIERNA", "DORMIDA?"]), (8.4 * P, 12.6 * P, ["EL NERVIO", "SE APLASTA"]), (16.4 * P, 20.6 * P, ["SE QUEDA", "SIN ENERGÍA"]), (23.2 * P, 27.6 * P, ["VUELVE", "Y EXPLOTA"]), (41.4 * P, 46.4 * P, ["MOVÉ", "EL TOBILLO"]), (47.4 * P, 54.8 * P, ["¿SOBRE QUÉ", "ESTÁS SENTADO?"])]
+VOZ = [(0.15, 3.4, "¿Qué pasa cuando se te duerme la pierna?"),
+       (3.7, 9.1, "El borde de la caja te aprieta el nervio, y también los vasitos que lo alimentan."),
+       (9.4, 14.9, "Sin sangre, sus cables se quedan sin energía y se apagan. Por eso no sentís el pie."),
+       (15.2, 21.2, "Cuando la sangre vuelve, se despiertan disparando solos, sin orden. ¡Esas son las hormigas!"),
+       (21.7, 25.9, "El error es apoyar el peso en el muslo, contra el borde."),
+       (26.2, 29.3, "Sentate más adelante, sobre los huesos de la cadera."),
+       (29.6, 33.2, "Y hacé círculos con el tobillo: ayuda a que se pase."),
+       (34.0, 39.4, "¿Y a vos? ¿Algo te aprieta el muslo ahora mismo?")]
 COLOR = [(200, 185, 255), (255, 120, 96), (150, 180, 255), (255, 210, 110), (150, 245, 150), (200, 185, 255)]
 ALTURA = {1: 1540, 2: 1540, 3: 1540, 4: 1620, 5: 1500}
 CAMARA = [(0, 540, 960, 1), (DUR, 540, 960, 1)]
