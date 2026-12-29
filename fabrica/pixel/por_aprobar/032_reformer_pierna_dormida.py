@@ -33,7 +33,7 @@ _e = [(0, "hormigas", "tic"), (1, "hormigas", "zap"), (2, "hormigas", "zap"), (4
       (30, "cuerpo de cristal", "laser"), (32, "el borde", "golpe"), (34, "sin señal", "tope"), (37, "se corre adelante", "barrido"), (39, "vuelve la señal", "magia"), (40, "hormigas", "zap"), (41, "mueve el pie", "estirar"), (43, "mueve el pie", "estirar"), (45, "mueve el pie", "estirar"),
       (47.5, "mueve el pie", "estirar"), (49.5, "mueve el pie", "estirar"), (51.5, "bien", "campana"), (53.5, "se va atrás", "soplido"), (55, "vuelve", "aire")]
 EVENTOS = [(round(b * 2) / 2 * P, q, s) for b, q, s in _e]
-CARTELES = [(.2 * P, 4.3 * P, ["¿SE TE DURMIÓ", "LA PIERNA?"]), (8.4 * P, 12.6 * P, ["EL NERVIO", "SE APLASTA"]), (16.4 * P, 20.6 * P, ["SE QUEDA", "SIN ENERGÍA"]), (23.2 * P, 27.6 * P, ["VUELVE", "Y EXPLOTA"]), (41.4 * P, 46.4 * P, ["MOVÉ", "EL TOBILLO"]), (47.4 * P, 54.8 * P, ["¿SOBRE QUÉ", "ESTÁS SENTADO?"])]
+CARTELES = [(.2 * P, 4.3 * P, ["¿PIERNA", "DORMIDA?"]), (8.4 * P, 12.6 * P, ["EL NERVIO", "SE APLASTA"]), (16.4 * P, 20.6 * P, ["SE QUEDA", "SIN ENERGÍA"]), (23.2 * P, 27.6 * P, ["VUELVE", "Y EXPLOTA"]), (41.4 * P, 46.4 * P, ["MOVÉ", "EL TOBILLO"]), (47.4 * P, 54.8 * P, ["¿SOBRE QUÉ", "ESTÁS SENTADO?"])]
 COLOR = [(200, 185, 255), (255, 120, 96), (150, 180, 255), (255, 210, 110), (150, 245, 150), (200, 185, 255)]
 ALTURA = {1: 1540, 2: 1540, 3: 1540, 4: 1620, 5: 1500}
 CAMARA = [(0, 540, 960, 1), (DUR, 540, 960, 1)]

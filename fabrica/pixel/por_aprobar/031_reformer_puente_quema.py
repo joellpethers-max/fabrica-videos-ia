@@ -34,7 +34,7 @@ _e = [(0, "pulsito", "tope"), (1, "pulsito", "tope"), (2, "pulsito", "tope"), (3
       (41, "cuerpo de cristal", "laser"), (43.5, "arquea", "golpe"), (45.5, "la espalda trabaja", "resorte"), (48.5, "costillas adentro", "soplido"), (49.5, "bien", "magia"), (51, "arde", "zap"), (53, "baja", "estirar"), (55, "pausa", "suspiro"), (57.5, "sube", "estirar"), (59.5, "arriba", "campana"),
       (62, "baja", "soplido"), (64, "descansa", "suspiro"), (67, "sube", "estirar"), (69, "arriba", "tope"), (71, "vuelve", "aire")]
 EVENTOS = [(round(b * 2) / 2 * P, q, s) for b, q, s in _e]
-CARTELES = [(.2 * P, 4.3 * P, ["¿QUÉ SE", "ESTÁ QUEMANDO?"]), (8.4 * P, 13.4 * P, ["LA SANGRE", "NO PASA"]), (18 * P, 24.6 * P, ["SE JUNTAN", "RESIDUOS"]), (34.6 * P, 40.2 * P, ["SOLTÁS Y", "SE LAVA"]), (53.2 * P, 59.6 * P, ["20 SEGUNDOS", "DE PAUSA"]), (62 * P, 70.6 * P, ["¿TE QUEMA", "ACÁ TAMBIÉN?"])]
+CARTELES = [(.2 * P, 4.3 * P, ["¿QUÉ SE", "ESTÁ QUEMANDO?"]), (8.4 * P, 13.4 * P, ["PASA", "MENOS SANGRE"]), (18 * P, 24.6 * P, ["SE JUNTAN", "RESIDUOS"]), (34.6 * P, 40.2 * P, ["SOLTÁS Y", "SE LAVA"]), (53.2 * P, 59.6 * P, ["20 SEGUNDOS", "DE PAUSA"]), (62 * P, 70.6 * P, ["¿TE QUEMA", "ACÁ TAMBIÉN?"])]
 COLOR = [(255, 140, 70), (255, 110, 96), (255, 190, 90), (150, 245, 150), (150, 245, 150), (255, 170, 80)]
 ALTURA = {1: 1540, 2: 1540, 3: 1540, 4: 1500, 5: 1440}
 CAMARA = [(0, 540, 960, 1), (DUR, 540, 960, 1)]

@@ -33,7 +33,7 @@ _e = [(0, "estira la punta", "estirar"), (1.5, "se traba", "golpe"), (2, "tirone
       (34, "pierna de cristal", "laser"), (36, "estira la punta", "estirar"), (37.5, "calambre", "golpe"), (39, "tironea", "resorte"), (41, "tironea", "resorte"), (43.5, "acerca los dedos", "estirar"), (45, "sube el aviso", "magia"), (46.5, "se suelta", "soplido"), (48, "sostiene", "campana"), (50, "sostiene", "campana"),
       (53, "acerca los dedos", "estirar"), (55, "sostiene", "tope"), (57.5, "suelta", "soplido"), (59, "vuelve", "aire")]
 EVENTOS = [(round(b * 2) / 2 * P, q, s) for b, q, s in _e]
-CARTELES = [(.2 * P, 4.3 * P, ["¿POR QUÉ", "SE TRABA?"]), (14.4 * P, 19.8 * P, ["ACELERA", "SIN FRENO"]), (23.4 * P, 28.4 * P, ["EL TENDÓN", "ES EL FRENO"]), (37.6 * P, 42.6 * P, ["PUNTA:", "PEOR"]), (44 * P, 51.2 * P, ["DEDOS", "HACIA VOS"]), (52.4 * P, 59 * P, ["GUARDALO PARA", "EL PRÓXIMO"])]
+CARTELES = [(.2 * P, 4.3 * P, ["¿POR QUÉ", "SE TRABA?"]), (14.4 * P, 19.8 * P, ["ACELERA", "SIN FRENO"]), (23.4 * P, 28.4 * P, ["EL TENDÓN", "LO FRENA"]), (37.6 * P, 42.6 * P, ["PUNTA:", "PEOR"]), (44 * P, 51.2 * P, ["DEDOS", "HACIA VOS"]), (52.4 * P, 59 * P, ["GUARDALO PARA", "EL PRÓXIMO"])]
 COLOR = [(255, 120, 96), (255, 190, 90), (120, 205, 255), (255, 110, 96), (150, 245, 150), (255, 205, 110)]
 ALTURA = {1: 1540, 2: 1500, 3: 1500, 4: 1500, 5: 1440}
 CAMARA = [(0, 540, 960, 1), (DUR, 540, 960, 1)]

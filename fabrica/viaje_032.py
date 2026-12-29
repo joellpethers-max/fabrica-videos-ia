@@ -308,8 +308,8 @@ def cables(b):
 # ---------- Cuerpo de cristal con el nervio ciático ----------
 def cam_bio(b):
     z = (b - 30) / 17
-    f = v3(.47 + .13 * float(sua(b, 36.6, 3.)), -.03, 1.33)
-    return f + v3(.52 - .60 * z, -2.95, .02), f, (0, 0, 1), 46
+    f = v3(.47 + .13 * float(sua(b, 36.6, 3.)), -.03, 1.42)
+    return f + v3(.52 - .60 * z, -3.45, .02), f, (0, 0, 1), 46
 
 
 def ciatico(q):
