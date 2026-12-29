@@ -33,6 +33,16 @@ _e = [(0, "brazo estirado", "estirar"), (1, "duele", "zap"), (2.5, "vuelve", "so
       (39, "brazo de cristal", "laser"), (40, "empuja", "motor"), (42, "frena la vuelta", "estirar"), (46, "empuja", "motor"), (47.5, "suelta de golpe", "corte"), (48.5, "tirón", "golpe"), (50, "empuja", "motor"), (52, "frena despacio", "magia"), (54, "frena", "tic"), (56, "bien", "campana"), (58, "empuja", "aire"), (60, "frena", "estirar"), (62, "sonríe", "tope"), (64.5, "empuja", "aire"), (66, "vuelve", "soplido")]
 EVENTOS = [(round(b * 2) / 2 * P, q, s) for b, q, s in _e]
 CARTELES = [(.2 * P, 4.3 * P, ["DUELE DOS", "DÍAS DESPUÉS"]), (11.4 * P, 15.6 * P, ["SE ROMPE", "POR DENTRO"]), (29.4 * P, 33.2 * P, ["AHORA SÍ", "DUELE"]), (47.6 * P, 50.2 * P, ["NO SUELTES", "LA VUELTA"]), (52.2 * P, 56.8 * P, ["FRENÁ EN", "CUATRO"]), (59 * P, 66 * P, ["Y VUELVE", "MÁS FUERTE"])]
+VOZ = [(0.15, 2.8, "¿Por qué te duele dos días después?"),
+       (3.0, 6.3, "Esta es la pieza del músculo que hace fuerza."),
+       (6.5, 9.95, "Cuando frenás una carga, las más débiles se rompen."),
+       (10.2, 16.8, "Al otro día llegan células de defensa y se comen los restos. La zona se inflama."),
+       (17.1, 19.9, "Recién ahí duele. Y no es ácido láctico."),
+       (20.1, 22.8, "Después se repara, y queda mejor preparado."),
+       (23.1, 27.5, "Acá trabaja el tríceps: estira el codo contra el resorte."),
+       (27.8, 29.6, "No sueltes de golpe."),
+       (29.9, 34.0, "Volvé lento, contando hasta cuatro, con el codo quieto."),
+       (34.5, 39.5, "Mandáselo a quien hoy no puede ni levantar los brazos.")]
 COLOR = [(255, 120, 96), (255, 170, 90), (255, 110, 96), (255, 110, 96), (150, 245, 150), (150, 245, 150)]
 ALTURA = {1: 1470, 2: 1500, 3: 1540, 4: 1540, 5: 1440}
 CAMARA = [(0, 540, 960, 1), (DUR, 540, 960, 1)]

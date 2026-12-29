@@ -45,7 +45,7 @@ def recorta(x):
     n = 441
     e = np.sqrt(np.convolve(x ** 2, np.ones(n) / n, "same"))
     i = np.flatnonzero(e > .012 * max(e.max(), 1e-6) + .0008)
-    return x[max(i[0] - 900, 0):i[-1] + 2200]
+    return x[max(i[0] - 900, 0):i[-1] + 5000]
 
 
 def cortar(x, frases):

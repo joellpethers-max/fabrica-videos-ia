@@ -33,6 +33,14 @@ _e = [(0, "cuelga", "suspiro"), (1, "sube de golpe", "barrido"), (2, "se marea",
       (54, "sube lento", "estirar"), (56, "vértebra", "tic"), (58, "vértebra", "tic"), (60, "sonríe", "campana"), (61, "vuelve a bajar", "soplido"), (63, "cuelga", "aire")]
 EVENTOS = [(round(b * 2) / 2 * P, q, s) for b, q, s in _e]
 CARTELES = [(.2 * P, 4.3 * P, ["¿TE MAREÁS", "AL PARARTE?"]), (7.4 * P, 12.4 * P, ["LA SANGRE", "SE CAE"]), (17 * P, 21.4 * P, ["EL SENSOR", "SE APAGA"]), (24.6 * P, 30 * P, ["LOS VASOS", "APRIETAN"]), (41 * P, 48 * P, ["SUBÍ EN", "OCHO"]), (55 * P, 61.6 * P, ["LA CABEZA", "AL FINAL"])]
+VOZ = [(0.15, 2.95, "¿Por qué te viene un mareo al levantarte rápido?"),
+       (3.3, 7.9, "Al pararte de golpe, la gravedad deja parte de la sangre en las piernas."),
+       (8.2, 13.6, "En el cuello, un sensor de presión empieza a avisar menos. Esa es la alarma."),
+       (13.9, 19.2, "Los vasos se cierran, el corazón se apura, y la sangre vuelve a la cabeza."),
+       (19.6, 24.8, "Si subís de golpe, por unos segundos llega menos sangre arriba."),
+       (25.2, 29.2, "Mejor subí despacio, con las piernas apretadas."),
+       (29.5, 33.6, "Vértebra por vértebra, y la cabeza al final."),
+       (34.2, 39.6, "¿Conocés a alguien que siempre se marea al pararse? Mandale este video.")]
 COLOR = [(255, 120, 110), (214, 150, 255), (255, 200, 90), (255, 160, 90), (150, 245, 150), (150, 245, 150)]
 ALTURA = {0: 1500, 1: 1590, 2: 1500, 3: 1500, 4: 1590, 5: 1570}
 CAMARA = [(0, 540, 960, 1), (DUR, 540, 960, 1)]

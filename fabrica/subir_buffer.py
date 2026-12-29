@@ -86,6 +86,34 @@ def programar(video: Path, cuando: str, borrador=False):
     return post["id"]
 
 
+def borrar(pid):
+    r = _gql("mutation($i: DeletePostInput!) { deletePost(input: $i) { __typename ... on MutationError { message } } }", i={"id": pid})["deletePost"]
+    if r["__typename"] != "DeletePostSuccess":
+        raise RuntimeError(f"Buffer no borró {pid}: {r}")
+
+
+def reemplazar(video: Path):
+    """Cambia un TikTok ya programado (y todavía sin publicar) por la versión nueva del mismo tema, a la misma hora."""
+    ruta = Path(__file__).resolve().parent.parent / "videos" / "calendario.json"
+    cal = json.loads(ruta.read_text(encoding="utf-8"))
+    hora, v = next((h, v) for h, v in cal.items() if v["tema"] == video.stem.removesuffix("-es"))
+    viejo = v["buffer"]
+    if hora < time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 420)):
+        raise RuntimeError(f"{v['tema']} sale a las {hora}: no queda tiempo para cambiarlo")
+    estado = _gql("query($i: PostInput!) { post(input: $i) { status } }", i={"id": viejo})["post"]["status"]
+    if estado != "scheduled":
+        raise RuntimeError(f"{v['tema']} está en estado {estado}: no lo toco")
+    nuevo = programar(video, hora)
+    try:
+        borrar(viejo)
+    except RuntimeError:
+        borrar(nuevo)  # nunca dos veces el mismo video
+        raise
+    v["buffer"] = nuevo
+    ruta.write_text(json.dumps(cal, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"REEMPLAZADO en TikTok {hora} {v['tema']}: {viejo} -> {nuevo}")
+
+
 def comprobar(video):
     pid = programar(video, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 7 * 86400)), borrador=True)
     r = _gql("mutation($i: DeletePostInput!) { deletePost(input: $i) { __typename ... on MutationError { message } } }", i={"id": pid})["deletePost"]
@@ -108,8 +136,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--comprobar", metavar="VIDEO")
     ap.add_argument("--estados", action="store_true", help="cómo salieron los últimos videos en TikTok")
+    ap.add_argument("--reemplazar", metavar="VIDEO", help="cambia el TikTok ya programado de ese tema por VIDEO")
     a = ap.parse_args()
     try:
+        if a.reemplazar:
+            reemplazar(Path(a.reemplazar))
         if a.estados:
             estados()
         if a.comprobar:

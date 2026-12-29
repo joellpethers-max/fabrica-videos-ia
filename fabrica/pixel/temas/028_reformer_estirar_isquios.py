@@ -34,6 +34,14 @@ _e = [(0, "sube la pierna", "estirar"), (1.5, "se traba", "tope"), (2.5, "tirone
       (47.5, "sube", "estirar"), (50.5, "sonríe", "tope"), (53, "baja", "soplido"), (55, "vuelve", "aire")]
 EVENTOS = [(round(b * 2) / 2 * P, q, s) for b, q, s in _e]
 CARTELES = [(.2 * P, 4.3 * P, ["TU MÚSCULO", "TE FRENA"]), (6.6 * P, 11.6 * P, ["ESTE SENSOR", "TE DELATA"]), (15.4 * P, 19.4 * P, ["LA MÉDULA:", "¡FRENÁ!"]), (30.2 * P, 33.8 * P, ["REBOTAR", "LO ACTIVA"]), (38 * P, 45.4 * P, ["LENTO Y", "SOSTENIDO"]), (47.4 * P, 54.6 * P, ["¿LLEGASTE", "MÁS LEJOS?"])]
+VOZ = [(0.15, 3.4, "¿Por qué tu músculo te frena al estirar?"),
+       (3.7, 9.1, "Adentro hay un sensor en espiral. Si el tirón es brusco, se abre y dispara."),
+       (9.4, 14.1, "El aviso va a la médula, y vuelve una orden: ¡resistir!"),
+       (14.4, 19.8, "Pero si sostenés, el sensor se calma, y tu cuerpo tolera más el estiramiento."),
+       (20.1, 24.4, "Por eso rebotar no ayuda: cada rebote lo despierta otra vez."),
+       (24.8, 29.0, "Hacelo lento, con la rodilla larga y la cadera apoyada."),
+       (29.3, 33.5, "El músculo no creció: tu sistema nervioso te dejó llegar más lejos."),
+       (34.1, 39.4, "Hacé la prueba. ¿Llegaste más lejos? Contame en los comentarios.")]
 COLOR = [(255, 190, 90), (255, 200, 90), (255, 120, 96), (255, 110, 96), (150, 245, 150), (120, 235, 205)]
 ALTURA = {1: 1500, 2: 1500, 3: 1580, 4: 1580, 5: 1440}
 CAMARA = [(0, 540, 960, 1), (DUR, 540, 960, 1)]
