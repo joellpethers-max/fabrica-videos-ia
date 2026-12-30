@@ -118,7 +118,7 @@ def _av(cual):
     return x, np.concatenate([[0], np.cumsum([.25 + (5.2 if cual == "m" else 6.5) * f(t) for t in x[:-1]])]) * .01
 
 
-def sangre(E, k, b, r, s0, zona, ab, y0, y1, n, sem, tam, sg=1):
+def sangre(E, k, b, r, s0, zona, ab, y0, y1, n, sem, tam, sg=1, ojo=None):
     """Glóbulos por el camino recto en y. Cerca de la válvula cerrada no hay ninguno; abierta, pasan por el medio."""
     q = V.semillas(n, sem)
     m = E.m("gl" + k, lambda: V.mat_globulo("gl" + k, NC, DC))
@@ -131,6 +131,8 @@ def sangre(E, k, b, r, s0, zona, ab, y0, y1, n, sem, tam, sg=1):
     for i in range(n):
         e = 1 - float(cer[i] > .6) * (1 - float(sua(ab, .25, .4)))
         e *= float(sua(y[i], y0, .8) * (1 - sua(y[i], y1 - .8, .8)))
+        if ojo is not None:                                               # ninguno se pega a la cámara y tapa la imagen
+            e *= float(sua(np.linalg.norm(ojo - v3(rad[i] * math.cos(q["a"][i]), y[i], rad[i] * math.sin(q["a"][i]))), 1.3, 1.1))
         if e < .02:
             continue
         M = np.eye(4); M[:3, :3] = F.giros(q["e"][i:i + 1], np.array([q["f"][i] + b * .9 * q["v"][i]]))[0] * tam * e
@@ -205,7 +207,7 @@ def mitral(b):
         q, _, t3 = cable(c, np.interp(w, [0, .12, .5, 1], [.06, .30, .52, .75]), 30)
         ps.append(((q + .03 * ruido(q * .2)[..., None]).reshape(-1, 3), t3))
     E.malla("papilar", *SA.junta(ps), E.m("cor", None))
-    sangre(E, "m", b, r_mi, 7., (7.9, 1.4), ab, .4, 22, 230, 21, .20)
+    sangre(E, "m", b, r_mi, 7., (7.9, 1.4), ab, .4, 22, 230, 21, .20, ojo=v3(-1.15 + 1.7 * float(sua(b, 4, 9)), 1.6 + .9 * float(sua(b, 4, 9)), .75 - .9 * float(sua(b, 4, 9))))
     aros(E, b, 6, r_mi, 7., -1, TUM, "m")
     z = float(sua(b, 4, 9))
     f = v3(0, 7.8, 0)
@@ -239,7 +241,7 @@ def aortica(b):
         Q = Q - (.050 * (1 - ab) * np.linspace(0, 1, Q.shape[0])[:, None] ** 1.5 * np.sin(np.pi * np.linspace(0, 1, Q.shape[1]))[None] ** .8)[..., None] * v3(math.cos(me), 0, -math.sin(me))
         E.malla(f"hoja{i}", Q, ix2, mv, u)
         E.malla(f"bor{i}", *cable(Q[-1][::3], .030, 10)[::2], E.m("borde", lambda: V.tejido("borde", (1., .86, .72), (.86, .62, .50), NC, DC, relieve=.1, sss=.5, radio=.08)))
-    sangre(E, "a", b, r_ao, 8., (7.6, 1.1), ab, .6, 17.5, 210, 22, .17)
+    sangre(E, "a", b, r_ao, 8., (7.6, 1.1), ab, .6, 17.5, 210, 22, .17, ojo=v3(1.05 - 1.5 * float(sua(b, 13, 9)), 13.4 - .9 * float(sua(b, 13, 9)), .80 - .5 * float(sua(b, 13, 9))))
     aros(E, b, 15, r_ao, 8.2, 1, TAC, "a")
     z = float(sua(b, 13, 9))
     f = v3(0, 7.4, 0)

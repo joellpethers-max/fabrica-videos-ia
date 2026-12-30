@@ -32,7 +32,7 @@ _e = [(0, "latido", "latido"), (1, "latido", "latido"), (2, "hacia el pecho", "b
       (19, "se cierra", "tope"), (19.5, "chorro", "chorro"), (21, "se cierra", "tope"), (22, "cuerpo de cristal", "laser"), (23, "tum", "campana"), (24, "tum", "tic"), (25, "se aleja", "barrido"), (26, "empuja", "estirar"),
       (28.5, "aguanta el aire", "tope"), (30, "sube la presión", "golpe"), (32, "aguanta", "estirar"), (33.5, "afloja", "suspiro"), (34.5, "bien", "campana"), (36.5, "suelta el aire", "soplido"), (38.5, "toma aire", "aire"), (40.5, "suelta el aire", "soplido"), (42, "Pipo", "magia"), (44.5, "empuja", "estirar"), (46.5, "vuelve", "aire")]
 EVENTOS = [(round(b * 2) / 2 * P, q, s) for b, q, s in _e]
-CARTELES = [(.15 * P, 3.7 * P, ["¿QUÉ ES ESE", "TUM-TUM?"]), (6.1 * P, 9.8 * P, ["TUM:", "SE CIERRA"]), (15.1 * P, 18.8 * P, ["Y TUM:", "OTRA VEZ"]), (29 * P, 33.4 * P, ["SIN AIRE:", "MÁS PRESIÓN"]), (36.2 * P, 41 * P, ["SOLTÁ EL AIRE", "AL EMPUJAR"]), (43 * P, 47.3 * P, ["¿LO", "SENTÍS?"])]
+CARTELES = [(.15 * P, 3.7 * P, ["¿QUÉ ES ESE", "TUM-TUM?"]), (6.1 * P, 9.8 * P, ["TUM:", "SE CIERRA"]), (15.1 * P, 18.8 * P, ["Y TUM:", "OTRA VEZ"]), (29 * P, 33.4 * P, ["SIN AIRE:", "MÁS PRESIÓN"]), (36.2 * P, 41 * P, ["SOLTÁ", "EL AIRE"]), (43 * P, 47.3 * P, ["¿LO", "SENTÍS?"])]
 VOZ = [(0.15, 3.2, "¿Qué es el tum tum de tu corazón?"),
        (3.5, 10.7, "No es el músculo golpeando. El primer ruido es esta válvula, que se cierra de golpe para que la sangre no vuelva."),
        (11.0, 18.1, "Después la sangre sale con fuerza. Y el segundo ruido son estas tres hojitas, que se cierran detrás de ella."),

@@ -144,6 +144,21 @@ def _craneo():
     return Q, ix, BM.huesos(B), g
 
 
+def vidrio(m, k):
+    """Vuelve transparente un tejido (k: 0 entero, 1 casi vidrio), dejando un poco de borde."""
+    t = m.node_tree
+    sal = next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL")
+    de = sal.inputs["Surface"].links[0].from_socket
+    lw, ma, tr, mi = (t.nodes.new(x) for x in ("ShaderNodeLayerWeight", "ShaderNodeMapRange", "ShaderNodeBsdfTransparent", "ShaderNodeMixShader"))
+    lw.inputs["Blend"].default_value = .30
+    for n, x in (("From Min", .2), ("From Max", .95), ("To Min", 1 - .94 * k), ("To Max", 1 - .45 * k)):
+        ma.inputs[n].default_value = x
+    t.links.new(lw.outputs["Facing"], ma.inputs["Value"])
+    t.links.new(ma.outputs[0], mi.inputs[0]); t.links.new(tr.outputs[0], mi.inputs[1]); t.links.new(de, mi.inputs[2])
+    t.links.new(mi.outputs[0], sal.inputs["Surface"])
+    return m
+
+
 def cuello(b):
     E = V.E
     k = carga(b)
@@ -176,7 +191,7 @@ def cuello(b):
         p, a = _eje()
         for j, (i0, i1, y0, y1) in enumerate(((0, 4, .007, .0085), (3, 8, .0085, .006))):                                                    # flexores profundos, pegados a las vértebras
             f = lambda i: v3(math.sin(a[i]), 0, -math.cos(a[i]))
-            musc(f"pro{s}{j}", p[i0] + f(i0) * .0115 + v3(0, s * y0, 0), p[i1] + f(min(i1, 8)) * .0105 + v3(0, s * y1, 0), .0036, f((i0 + i1) // 2) * .0025, VERDE * float(sua(b, 17.2, 1.6)) * (.34 + .16 * pul), .5, .16)
+            musc(f"pro{s}{j}", p[i0] + f(i0) * .0115 + v3(0, s * y0, 0), p[i1] + f(min(i1, 8)) * .0105 + v3(0, s * y1, 0), .0036, f((i0 + i1) // 2) * .0025, VERDE * float(sua(b, 17.2, 1.6)) * (.50 + .20 * pul), .5, .16)
         for j in range(2):                                                                                                                  # escalenos
             musc(f"esc{s}{j}", p[5 - j] + v3(-.002, s * .021, 0), v3(.004 - .016 * j, s * (.050 + .008 * j), -.030), .0050, v3(0, s * .003, 0), ROJO * .12 * k, .5)
         musc(f"tra{s}", g(-.066, s * .018, .012), v3(-.030, s * .082, -.022), .0095, v3(-.006, s * .012, 0), ROJO * .10 * k, .5)
@@ -192,15 +207,16 @@ def cuello(b):
         E.malla(f"yug{s}", G(q_), i_, E.m("veq", lambda: V.liso("veq", (.14, .06, .30), .25, coat=.8, sss=.3)))
     P, i2 = BM.huesos([[(v3(.036, -.012, -.040), v3(.036, .012, -.040), .0090, .0090), (v3(.036, 0, -.040), v3(.044, 0, -.080), .0115, .0100)]])
     E.malla("este", G(P), i2, hu)
+    vi = int(round(20 * float(sua(b, 16.4, 1.6))))                          # se aclara para mostrar los músculos profundos que están detrás
     w = np.linspace(0, 1, 240)                                                                                                              # tráquea con sus anillos
     c = np.stack([np.interp(w, [0, .5, 1], [.018, .028, .040]), 0 * w, np.interp(w, [0, 1], [-.055, .098])], 1)
     q_, _, i_ = cable(c, (.0080 + .0005 * np.sin(w * 2 * np.pi * 24) * (w < .60)) * (1 - .25 * sua(w, .74, .10)), 40)
-    E.malla("traq", G(q_), i_, E.m("traqm", lambda: V.tejido("traqm", (.86, .70, .66), (.66, .44, .42), NQ, 0, relieve=.1, sss=.5, radio=.4, rug=.3, mojado=.8)))
+    E.malla("traq", G(q_), i_, E.m(f"traqm{vi}", lambda: vidrio(V.tejido(f"traqm{vi}", (.86, .70, .66), (.66, .44, .42), NQ, 0, relieve=.1, sss=.5, radio=.4, rug=.3, mojado=.8), vi / 20) if vi else V.tejido("traqm0", (.86, .70, .66), (.66, .44, .42), NQ, 0, relieve=.1, sss=.5, radio=.4, rug=.3, mojado=.8)))
     j = lambda x, y, z: v3(x, y, z)                                         # laringe: el escudo de adelante, el anillo de abajo y el hueso hioides
     P, i2 = BM.huesos([[(j(.034, s * .0125, .046), j(.044, s * .0010, .049), .0042, .0046) for s in (-1, 1)] + [(j(.032, s * .0130, .038), j(.040, s * .0010, .038), .0040, .0042) for s in (-1, 1)] + [(j(.030, s * .0130, .036), j(.031, s * .0130, .060), .0030, .0026) for s in (-1, 1)],
                        [(j(.030, s * .0110, .028), j(.0375, 0, .029), .0034, .0036) for s in (-1, 1)],
                        [(j(.026, s * .0200, .073), j(.044, s * .0090, .070), .0026, .0032) for s in (-1, 1)] + [(j(.044, -.0090, .070), j(.044, .0090, .070), .0036, .0036)]])
-    E.malla("lari", G(P), i2, E.m("lari", lambda: V.tejido("lari", (.72, .84, .90), (.50, .62, .70), NQ, 0, relieve=.08, sss=.6, radio=.4, rug=.28, mojado=.8)))
+    E.malla("lari", G(P), i2, E.m(f"lari{vi}", lambda: vidrio(V.tejido(f"lari{vi}", (.72, .84, .90), (.50, .62, .70), NQ, 0, relieve=.08, sss=.6, radio=.4, rug=.28, mojado=.8), vi / 20) if vi else V.tejido("lari0", (.72, .84, .90), (.50, .62, .70), NQ, 0, relieve=.08, sss=.6, radio=.4, rug=.28, mojado=.8)))
     # chispas de cansancio en los cordones
     s_ = V.semillas(150, 5)
     mc = E.m("chq", lambda: X.luz("chq", (1., .30, .06), 4.))

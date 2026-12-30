@@ -15,7 +15,7 @@ DESCRIPCION = ("Acostado, los músculos de adelante del cuello sostienen el peso
                "Subí primero el pecho, mentón apenas adentro y mirada hacia el ombligo. Si igual molesta, apoyá la cabeza: el ejercicio sirve igual. Si el dolor baja por el brazo, hormiguea o no se va, consultá.\n"
                "Recreación 3D hecha con código, no es una filmación. Está simplificada: colores y tamaños no son reales.")
 HASHTAGS = "#PorDentro #Pilates #Reformer #DolorDeCuello #Shorts"
-FUENTES = ["https://www.jstage.jst.go.jp/article/jpts/28/1/28_jpts-2015-753/_article/-char/en", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6263552"]
+FUENTES = ["https://www.jstage.jst.go.jp/article/jpts/28/1/28_jpts-2015-753/_article/-char/en", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6263552", "https://pubmed.ncbi.nlm.nih.gov/25768685/"]
 IDEA = "El cien: por qué duele el cuello en los abdominales, en 3D realista"
 BPM = 102
 P = 60 / BPM
