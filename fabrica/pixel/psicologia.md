@@ -59,3 +59,13 @@ Nada falso ni exagerado: dos fuentes serias por dato, sin prometer curas ni asus
 | Emoción | Alarma que se resuelve | Asombro y alivio | Sorpresa y risa |
 | Se lo manda a | Quien se despierta con calambres | Quien se queja en la última serie | Quien se sienta sobre una pierna |
 | Se lleva | Dedos hacia uno y sostener | Una pausa corta lo lava | Sacar el borde y mover el tobillo |
+
+| | 033 tum-tum | 034 cara roja | 035 cuello en abdominales |
+|---|---|---|---|
+| Ya lo sintió | El corazón retumbando en el pecho | La cara ardiendo en el espejo | El cuello quemando antes que la panza |
+| Pregunta | ¿Qué es ese ruido? | ¿Por qué me pongo rojo? | ¿Por qué me duele el cuello si trabajo el abdomen? |
+| Creencia | Es el músculo golpeando | Estoy fuera de forma | Me falta fuerza en el cuello |
+| Imagen nueva | Las válvulas cerrándose vistas desde adentro | La piel en corte, los vasos que se abren y el sudor que sube | Dos cordones tironeando de la cabeza y los profundos en verde |
+| Emoción | Asombro | Risa y alivio | Reconocimiento y alivio |
+| Se lo manda a | Quien siente su corazón al entrenar | Quien termina como un tomate | Quien se queja del cuello en clase |
+| Se lleva | Soltar el aire al empujar | Caer doblando las rodillas | Subir el pecho, mentón apenas adentro |
