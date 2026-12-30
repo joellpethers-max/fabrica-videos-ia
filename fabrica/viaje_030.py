@@ -85,6 +85,7 @@ def cuarto(b):
         z = float(sua(b, 52, 8)); an = -.38 * (1 - z)
         w = o0 - f0
         o, f = f0 + v3(w[0] * math.cos(an) - w[1] * math.sin(an), w[0] * math.sin(an) + w[1] * math.cos(an), w[2] + .2 * math.sin(math.pi * z)), f0
+        f = f + v3(-.10, 0, .02) * float(sua(b, 53, 7))                    # termina mirando donde empieza: loop sin salto
     L = np.linalg.norm(f - o)
     E.camara(o, f, (0, 0, 1), 46, L, 60 if L > 1 else 130)
 
