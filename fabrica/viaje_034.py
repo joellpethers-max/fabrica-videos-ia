@@ -437,6 +437,7 @@ def puntos(b):
 
 
 def tomar(b):
+    b += .036 * float(np.clip((b - 79.733) / .2, 0, 1))                   # el bucle corta en plena caída: los tres últimos cuadros se adelantan un poco para enlazar
     if b < 8: cuarto(b)
     elif b < 18: musculo(b)
     elif b < 46: piel(b)
