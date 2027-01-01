@@ -330,7 +330,9 @@ def cuerpo(q):
             v = (P[z] - p["r"]) @ e / le - .93 * le
             pie = cerca(P[z], M[n][1]) < cerca(P[z], M[n][0]) - .012
             L2[z] = np.where(pie, np.maximum(v, .01), v)
-            L[z] = np.where(L2[z] > -.1, np.maximum(L[z], .01), L[z])
+            sg = lambda a, c: np.linalg.norm(P[z] - a - np.clip(((P[z] - a) @ (c - a)) / ((c - a) @ (c - a)), 0, 1)[:, None] * (c - a), axis=1)
+            tib = sg(p["r"], p["t"]) < sg(p["h"], p["r"])      # con la rodilla muy doblada la cola queda a la altura del tobillo, pero es short
+            L[z] = np.where((L2[z] > -.1) & (tib | pie), np.maximum(L[z], .01), L[z])
             if n == "a":
                 pa[z] = 1.
     r = {}
