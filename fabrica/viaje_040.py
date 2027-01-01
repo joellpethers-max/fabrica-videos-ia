@@ -77,7 +77,7 @@ def cuarto(b):
             d = uni(v3(-.3 + .9 * s["v"][i], math.sin(s["a"][i]), .9))
             p = ce + d * t * 1.02 + d * .30 * u * (.5 + s["r"][i]) - v3(0, 0, .34 * u * u)
             bola(E, f"sg{i}", p, .0042 * (.5 + s["r"][i]) * float(1 - sua(u, .9, .6)), m)
-    o0, f0 = v3(1.75, -3.45, 2.05), v3(.40, 0, .90)
+    o0, f0 = v3(1.66, -3.62, 2.08), v3(.33, 0, .90)
     if not fin:
         z = float(sua(b, 2.4, 3.4)) ** 1.4
         c, n = frente(q)
