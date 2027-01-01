@@ -283,6 +283,12 @@ def xola(b):
     return -3.6 + 1.9 * ((b - 14) % 4)
 
 
+def xluz(b):
+    """Lo mismo para la cámara y la luz, que vuelven al principio de a poco en vez de saltar."""
+    f = (b - 14) % 4
+    return -3.6 + 1.9 * f - 7.6 * float(sua(f, 2.5, 1.5))
+
+
 def r_cor(x, a, b):
     R = 1.02 + .05 * np.sin(x * 1.1 + 1) + .025 * ruido(np.stack(np.broadcast_arrays(np.cos(a) * .6, np.sin(a) * .6, x * .5), -1))
     f = ((x + .10 * np.sin(2 * a)) % .46) / .46 - .5
@@ -385,13 +391,13 @@ def corte(b):
     P_, ix_ = _asas(asas)
     E.malla("asas", P_, ix_, E.m("asas", lambda: V.tejido("asas", (.84, .42, .36), (.62, .20, .17), dens=0, vasos=.6, vaso=(.55, .03, .04), relieve=.18, sss=.5, radio=.3, rug=.34, mojado=.8)), P_ * .8)
     z = (b - 14) / 13
-    f = v3(mez(-.55, .45, z) + .10 * xw, .15, .0)
+    f = v3(mez(-.55, .45, z) + .10 * xluz(b), .15, .0)
     o = f + v3(-1.1 + 2.0 * z, -7.0 + .5 * z, 1.5 - .4 * z)
     E.camara(o, f, (0, 0, 1), 46, np.linalg.norm(v3(f[0], .1, 0) - o), 9.)
     E.foco("cam", o + v3(-2.5, .5, 2.5), 700, (1., .94, .86), 1.6)
     E.foco("lado", (4.5, -4., 1.), 420, (1., .70, .50), 1.2)
     E.foco("contra", (-3, 2.2, 4.4), 320, (.60, .75, 1.), 1.)
-    E.foco("dentro", (xw + 1.2, -.9, .3), 50, (1., .85, .65), .4)
+    E.foco("dentro", (xluz(b) + 1.2, -.9, .3), 50, (1., .85, .65), .4)
 
 
 _asas_ = {}
