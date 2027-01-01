@@ -79,3 +79,13 @@ Nada falso ni exagerado: dos fuentes serias por dato, sin prometer curas ni asus
 | Emoción | Risa y alivio | Sorpresa y alivio | Asombro |
 | Se lo manda a | Quien pasó vergüenza en clase | Quien aguanta la respiración al hacer fuerza | Quien tiene un lado flojo |
 | Se lleva | Es normal; con comida suena menos | Soltar el aire al volver | De a un brazo, primero el flojo |
+
+| | 039 cadera que cruje | 040 transpirar tanto | 041 se prende antes |
+|---|---|---|---|
+| Ya lo sintió | El clac de la cadera en los círculos | Terminar empapado al lado de alguien seco | Que le repitan "activá el abdomen" |
+| Pregunta | ¿Por qué me cruje? | ¿Por qué transpiro tanto? | ¿Cómo que se prende antes? |
+| Creencia | El hueso se está gastando | Sudar más es quemar más grasa | Activar es meter la panza con fuerza |
+| Imagen nueva | El tendón trepando un borde y saltando; la burbuja en la cadera en corte | Viajar por dentro del tubito del sudor y salir por el poro | La cintura en corte con su cinturón y la carrera de dos órdenes |
+| Emoción | Susto que se vuelve alivio | Asombro y alivio | Asombro por el propio cuerpo |
+| Se lo manda a | A quien le cruje todo | Quien termina empapado | Quien escucha eso en cada clase |
+| Se lleva | Círculos más chicos, pelvis quieta | Rodillas en línea con los pies al caer | Tronco quieto, solo van y vienen las rodillas |
