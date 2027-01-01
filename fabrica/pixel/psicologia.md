@@ -69,3 +69,13 @@ Nada falso ni exagerado: dos fuentes serias por dato, sin prometer curas ni asus
 | Emoción | Asombro | Risa y alivio | Reconocimiento y alivio |
 | Se lo manda a | Quien siente su corazón al entrenar | Quien termina como un tomate | Quien se queja del cuello en clase |
 | Se lleva | Soltar el aire al empujar | Caer doblando las rodillas | Subir el pecho, mentón apenas adentro |
+
+| | 036 panza que suena | 037 falta el aire | 038 un lado más fuerte |
+|---|---|---|---|
+| Ya lo sintió | La panza que suena en plena clase silenciosa | Quedarse sin aire en la plancha | Un brazo llega y el otro tiembla |
+| Pregunta | ¿Por qué me suena la panza? | ¿Por qué me falta el aire? | ¿Por qué un lado es más fuerte? |
+| Creencia | Es siempre hambre | Me falta oxígeno | Me falta músculo de ese lado |
+| Imagen nueva | El intestino por dentro apretando gas y líquido | El dióxido de carbono juntándose y las neuronas de alarma | Los cables que se cruzan y dos músculos con distinta cantidad de fibras encendidas |
+| Emoción | Risa y alivio | Sorpresa y alivio | Asombro |
+| Se lo manda a | Quien pasó vergüenza en clase | Quien aguanta la respiración al hacer fuerza | Quien tiene un lado flojo |
+| Se lleva | Es normal; con comida suena menos | Soltar el aire al volver | De a un brazo, primero el flojo |

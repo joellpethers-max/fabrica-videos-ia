@@ -52,7 +52,7 @@ CORTES3D = ((5, (200, 90, 60), .28), (14, (220, 120, 90), .26), (27, (255, 246, 
 NOTAS = [(5.3, 9.4, "ANATOMÍA", "INTESTINO DELGADO", "Pliegues y vellosidades\npara absorber"), (9.7, 13.7, "FISIOLOGÍA", "PERISTALTISMO", "El músculo aprieta\ny empuja hacia adelante"), (14.4, 21.2, "FISIOLOGÍA", "DE DÓNDE SALE", "Gas y líquido juntos\npor un paso angosto"), (21.5, 26.7, "FISIOLOGÍA", "PANZA LLENA", "La comida amortigua\nel ruido"),
          (27.4, 34, "BIOMECÁNICA", "MUSLOS Y PANZA", "Al doblar la cadera\nbaja el espacio"), (34.6, 41, "BIOMECÁNICA", "ERROR: DE MÁS", "La pelvis rueda y la\ncintura se dobla"), (41.6, 50.8, "BIOMECÁNICA", "BIEN: HASTA AHÍ", "Rodillas cerca,\ncola apoyada")]
 FLECHAS = []
-RUTA = [(5.1, 78, 90), (14, 78, 90), (27, 78, 90)]
+RUTA = [(5.1, 75, 122), (14, 75, 122), (27, 75, 122)]
 PUNTO = lambda b: (120, 220, 255) if b < 27 else (255, 170, 90)
 
 

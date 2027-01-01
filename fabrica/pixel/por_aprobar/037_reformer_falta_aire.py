@@ -51,7 +51,7 @@ CORTES3D = ((5, (190, 50, 40), .28), (14, (90, 90, 220), .26), (24, (255, 246, 2
 NOTAS = [(5.3, 9.2, "FISIOLOGÍA", "DENTRO DE LA SANGRE", "Violeta: dióxido\nde carbono"), (9.5, 13.7, "FISIOLOGÍA", "SIN SOLTAR EL AIRE", "No sale por el pulmón\ny se acumula"), (14.4, 18.8, "ANATOMÍA", "BASE DEL CEREBRO", "Neuronas que miden\nla acidez de la sangre"), (19.1, 23.7, "FISIOLOGÍA", "LA ALARMA", "Cuanto más se junta,\nmás seguido disparan"),
          (24.4, 27.8, "ANATOMÍA", "NERVIO FRÉNICO", "Del cuello\nal diafragma"), (28.3, 34, "BIOMECÁNICA", "ERROR: SIN AIRE", "La cintura cae y\ncarga la espalda"), (34.6, 43.8, "BIOMECÁNICA", "BIEN: EN LÍNEA", "Hombro, cadera y tobillo,\nsoltando el aire")]
 FLECHAS = []
-RUTA = [(5.1, 78, 90), (14, 78, 90), (24, 78, 90)]
+RUTA = [(5.1, 78, 90), (13.7, 78, 90), (14.1, 75, 42), (24, 75, 42)]
 PUNTO = lambda b: (190, 150, 255) if b < 14 else (255, 150, 80) if b < 24 else (255, 200, 120)
 
 
