@@ -183,6 +183,8 @@ def tubito(b):
     o = P0[0] + .22 * math.sin(b * .9) * A0[0] + .22 * math.cos(b * .7) * B0[0]
     f = P0[1]
     bola(E, "sol", cam.en(np.array([cam.L]))[0][0] + v3(0, 0, 3.), 3.4, E.m("solh", lambda: X.luz("solh", (1., .90, .74), 3.)))
+    fin = cam.en(np.array([cam.L - .05, cam.L]))
+    bola(E, "sol2", fin[0][1] + 31. * fin[1][1], 30., E.m("solh", None))      # que no se vea el vacío al costado de la luz
     E.camara(o, f, A0[0], 82, 2.8, 7.)
     V.linterna(o, f, A0[0], 130, (1., .95, .90), .5, .2)
     E.foco("adel", P0[2] if s0 + 7 < cam.L else cam.en(np.array([cam.L]))[0][0], 70, mez(np.array((.45, .72, 1.)), np.array((1., .70, .50)), float(sua(b, 12, 4))), .5)
@@ -342,6 +344,7 @@ def puntos(b):
 
 
 def tomar(b):
+    b += .032 * float(np.clip((b - 71.7) / .24, 0, 1))                    # el bucle corta en plena caída: los últimos cuadros se adelantan un poco para enlazar
     if b < 6: cuarto(b)
     elif b < 20: tubito(b)
     elif b < 30: piel(b)
